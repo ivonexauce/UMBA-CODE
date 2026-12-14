@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose a tab — UMBA CODE Browser</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="picker">
+    <header class="brand">
+      <img src="icons/icon-64.png" alt="" />
+      <div>
+        <div class="name">UMBA CODE</div>
+        <div class="tag" id="subtitle">Choose a tab to lend</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge" id="mode-badge">interact</span>
+    </header>
+
+    <main class="wrap">
+      <div id="banner" class="notice hidden" role="status"></div>
+
+      <section class="card" aria-labelledby="request-title">
+        <h2 id="request-title">Request</h2>
+        <p id="request-reason" class="small">An agent is asking for a tab.</p>
+        <p class="small muted" id="request-session"></p>
+        <div class="mode" style="margin-top: 10px">
+          <label><input type="radio" name="mode" value="read" /> Read only<small>Inspect content, no clicks or typing</small></label>
+          <label><input type="radio" name="mode" value="interact" checked /> Interact<small>Click, type and navigate within policy</small></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tabs-title">
+        <h2 id="tabs-title">Open tabs</h2>
+        <div class="search">
+          <input type="text" id="search" placeholder="Filter by title or address" spellcheck="false" aria-label="Filter tabs" />
+        </div>
+        <div class="tablist" id="tablist" role="listbox" aria-label="Open tabs">
+          <p class="small muted">Loading tabs…</p>
+        </div>
+      </section>
+
+      <div class="notice small">
+        Only the tab you choose is lent. Chrome asks for access to that site. The agent cannot read cookies, passwords or other tabs, and it stops when you revoke or close the tab.
+      </div>
+    </main>
+
+    <footer>
+      <button id="cancel">Cancel</button>
+      <span style="flex: 1"></span>
+      <span class="small muted" id="selected-label">No tab selected</span>
+      <button class="primary" id="lend" disabled>Lend tab</button>
+    </footer>
+
+    <script src="dist/picker.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "@umba/chrome-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE Chrome MV3 extension for the local browser bridge",
+  "license": "MIT",
+  "scripts": {
+    "build": "bun run build.ts",
+    "check": "bun run build.ts --check",
+    "package": "bun run build.ts --zip",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/chrome": "0.1.31",
+    "typescript": "catalog:"
+  }
+}

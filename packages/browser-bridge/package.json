@@ -1,0 +1,26 @@
+{
+  "name": "@umba/browser-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE local browser bridge: protocol, policy, daemon and CLI",
+  "license": "MIT",
+  "bin": {
+    "umba-browser": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./policy": "./src/policy.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts start",
+    "test": "bun test",
+    "typecheck": "bun check --no-script"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UMBA CODE Browser — Options</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="page">
+    <header class="brand">
+      <img src="icons/icon-64.png" alt="" />
+      <div>
+        <div class="name">UMBA CODE Browser</div>
+        <div class="tag">Local browser bridge — options</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="small muted mono" id="extension-id"></span>
+    </header>
+
+    <main class="wrap">
+      <div id="banner" class="notice error hidden" role="status"></div>
+
+      <section class="card" aria-labelledby="connection-title">
+        <div class="row between">
+          <h2 id="connection-title">Connection</h2>
+          <button id="reconnect">Reconnect</button>
+        </div>
+        <div class="status">
+          <span class="dot disconnected" id="status-dot"></span>
+          <strong id="status-text">Checking…</strong>
+        </div>
+        <div class="grid small">
+          <div><span class="muted">Bridge</span><div class="mono" id="connection-url">—</div></div>
+          <div><span class="muted">Bridge version</span><div id="bridge-version">—</div></div>
+          <div><span class="muted">Agent sessions</span><div id="session-count">0</div></div>
+          <div><span class="muted">Lent tabs</span><div id="grant-count">0</div></div>
+        </div>
+        <div class="notice error small hidden" id="connection-error"></div>
+      </section>
+
+      <section class="card" aria-labelledby="pairing-title">
+        <h2 id="pairing-title">Pairing</h2>
+        <p class="small">The bridge accepts only loopback connections and requires a token. Run <span class="mono">umba-browser pair</span> on the same machine, then paste the token here. Tokens are stored in local extension storage, never synced to your Google account.</p>
+        <form id="settings-form" class="stack" autocomplete="off">
+          <label class="field">Bridge URL
+            <input type="url" id="bridge-url" placeholder="ws://127.0.0.1:4517/extension" spellcheck="false" />
+          </label>
+          <label class="field">Pairing token
+            <input type="password" id="token" placeholder="Paste the token printed by umba-browser pair" spellcheck="false" />
+          </label>
+          <div class="row">
+            <button type="button" class="ghost" id="toggle-token">Show token</button>
+            <button type="button" class="ghost" id="clear-token">Clear token</button>
+          </div>
+          <label class="field">Profile name
+            <input type="text" id="profile-name" maxlength="40" placeholder="Chrome" />
+          </label>
+          <label class="row small" style="gap: 8px">
+            <input type="checkbox" id="indicator" />
+            Show the in-page access badge on lent tabs
+          </label>
+          <div class="row">
+            <button type="submit" class="primary">Save and reconnect</button>
+            <span class="small muted" id="save-status"></span>
+          </div>
+        </form>
+        <hr />
+        <p class="small muted">Only one bridge token is valid at a time. Rotating the token on the bridge disconnects this extension until you paste the new one. The extension never sends the token anywhere except the loopback bridge.</p>
+      </section>
+
+      <section class="card" aria-labelledby="sites-title">
+        <h2 id="sites-title">Site access</h2>
+        <p class="small">Chrome grants site access one origin at a time. Adding an origin here lets the tab picker lend it without a second prompt. Removing access does not revoke a tab already lent; revoke it from the popup.</p>
+        <ul class="plain" id="origin-list"><li class="small muted">Loading…</li></ul>
+        <form id="origin-form" class="row" style="margin-top: 12px">
+          <input type="text" id="origin-input" placeholder="https://example.com" spellcheck="false" aria-label="Site origin" />
+          <button type="submit">Add site</button>
+        </form>
+        <p class="small muted" style="margin-bottom: 0">Use the exact scheme you need. <span class="mono">http://</span> and <span class="mono">https://</span> are separate grants. Wildcard hosts such as <span class="mono">*://*/*</span> are never requested.</p>
+      </section>
+
+      <section class="card" aria-labelledby="diagnostics-title">
+        <h2 id="diagnostics-title">Diagnostics and full-page capture</h2>
+        <p class="small">Optional. The extension can attach Chrome's debugger to lent tabs to capture console messages, page errors, network request metadata and full-page screenshots. Headers, cookies, bodies and credentials are never read or returned. Chrome shows a debugger infobar while attached and DevTools cannot be open on the same tab.</p>
+        <div class="row">
+          <button id="enable-debugger" class="primary">Enable diagnostics</button>
+          <button id="disable-debugger">Disable and detach</button>
+        </div>
+        <p class="small muted" id="debugger-state" style="margin-bottom: 0">Checking permission…</p>
+      </section>
+
+      <section class="card" aria-labelledby="policy-title">
+        <h2 id="policy-title">Bridge policy</h2>
+        <div class="grid small">
+          <div><span class="muted">Allowed domains</span><div class="mono" id="allowed-domains">—</div></div>
+          <div><span class="muted">Indicator</span><div id="policy-indicator">—</div></div>
+          <div><span class="muted">Max tabs per session</span><div id="policy-tabs">—</div></div>
+          <div><span class="muted">Protocol</span><div id="protocol-version">—</div></div>
+        </div>
+        <hr />
+        <p class="small" style="margin-top: 0">Bridge allowlist — the bridge-level automation scope, separate from Chrome site access. Remove is immediate; a lent tab on a removed domain stops working.</p>
+        <ul class="plain" id="allowlist"><li class="small muted">Loading…</li></ul>
+        <form id="allowlist-form" class="row" style="margin-top: 10px">
+          <input type="text" id="allowlist-input" placeholder="example.com or *.example.com" spellcheck="false" aria-label="Bridge allowed domain" />
+          <button type="submit">Allow domain</button>
+        </form>
+        <p class="small muted" style="margin-bottom: 0">The bridge re-checks every URL and every tool call. The extension is a second check, not the only one. Keep this list narrow.</p>
+      </section>
+
+      <section class="card" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <div class="grid small">
+          <div><span class="muted">Extension version</span><div id="extension-version">—</div></div>
+          <div><span class="muted">Extension ID</span><div class="mono" id="extension-id-about">—</div></div>
+        </div>
+        <p class="small muted">UMBA CODE is built by UMBA Consulting Engineers on an MIT-licensed engine. This extension has no analytics, no remote code and no network destination other than the loopback bridge you configure.</p>
+        <p class="small"><a href="https://docs.code.umbaconsulting.com" target="_blank" rel="noopener noreferrer">Documentation</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <a id="popup-hint">Pin the extension to lend tabs from the toolbar.</a>
+      <span style="flex: 1"></span>
+      <span>Local only · no telemetry</span>
+    </footer>
+
+    <script src="dist/options.js"></script>
+  </body>
+</html>

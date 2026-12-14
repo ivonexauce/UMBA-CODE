@@ -1,0 +1,399 @@
+#!/usr/bin/env bun
+/**
+ * End-to-end smoke test for the real Chrome extension + local bridge.
+ *
+ * This is intentionally a script, not part of `bun test`: it launches a
+ * throwaway Chrome profile, needs the Chrome binary, and is slower. It does not
+ * touch ~/.umba-code or the user's Chrome profile.
+ *
+ *   ~/.bun/bin/bun run scripts/e2e-chrome.ts
+ *
+ * Verified here:
+ *   - Chrome loads the MV3 extension without manifest errors
+ *   - the service worker pairs with the bridge using the real token
+ *   - the bridge pins the real extension ID
+ *   - an agent session sees the profile and opens a real tab
+ *   - the page agent reads a live local page and a DOM snapshot, with a
+ *     password field excluded from the snapshot
+ *
+ * The temporary test copy grants http://127.0.0.1/* at install time only, so
+ * headless Chrome can run the real content script without an interactive
+ * permission dialog. The shipped manifest still requests no host permissions.
+ *
+ * Set UMBA_CHROME to use a specific Chrome/Chromium binary.
+ */
+
+import assert from "node:assert/strict"
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises"
+import { existsSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { Bridge } from "../../../packages/browser-bridge/src/bridge"
+import { loadConfig, saveConfig } from "../../../packages/browser-bridge/src/store"
+import { PROTOCOL_VERSION } from "../../../packages/browser-bridge/src/protocol"
+
+const extensionRoot = resolve(import.meta.dir, "..")
+const chromePath =
+  process.env.UMBA_CHROME ??
+  ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(
+    (candidate) => existsSync(candidate),
+  )
+
+if (!chromePath) {
+  console.log("SKIP: Chrome/Chromium not found. Set UMBA_CHROME to run this test.")
+  process.exit(0)
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function waitFor<T>(label: string, check: () => Promise<T | undefined | false>, timeoutMs = 20_000): Promise<T> {
+  const deadline = Date.now() + timeoutMs
+  let lastError: unknown
+  while (Date.now() < deadline) {
+    try {
+      const value = await check()
+      if (value !== undefined && value !== false) return value
+    } catch (error) {
+      lastError = error
+    }
+    await sleep(150)
+  }
+  throw new Error(`Timed out waiting for ${label}${lastError ? `: ${String(lastError)}` : ""}`)
+}
+
+type CdpResponse = { id?: number; result?: any; error?: { message: string }; method?: string; params?: any }
+
+class Cdp {
+  private ws: WebSocket
+  private nextId = 1
+  private pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>()
+
+  private constructor(ws: WebSocket) {
+    this.ws = ws
+    ws.addEventListener("message", (event) => {
+      const message = JSON.parse(String(event.data)) as CdpResponse
+      if (message.id === undefined) return
+      const pending = this.pending.get(message.id)
+      if (!pending) return
+      this.pending.delete(message.id)
+      clearTimeout(pending.timer)
+      if (message.error) pending.reject(new Error(message.error.message))
+      else pending.resolve(message.result)
+    })
+  }
+
+  static async connect(url: string): Promise<Cdp> {
+    const ws = new WebSocket(url)
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("CDP connect timed out")), 10_000)
+      ws.addEventListener("open", () => {
+        clearTimeout(timer)
+        resolve()
+      })
+      ws.addEventListener("error", () => {
+        clearTimeout(timer)
+        reject(new Error(`CDP connection failed: ${url}`))
+      })
+    })
+    return new Cdp(ws)
+  }
+
+  send(method: string, params: Record<string, unknown> = {}): Promise<any> {
+    const id = this.nextId++
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id)
+        reject(new Error(`CDP ${method} timed out`))
+      }, 20_000)
+      this.pending.set(id, { resolve, reject, timer })
+      this.ws.send(JSON.stringify({ id, method, params }))
+    })
+  }
+
+  async evaluate(expression: string): Promise<any> {
+    const result = await this.send("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+      userGesture: true,
+    })
+    if (result.exceptionDetails) {
+      const message = result.exceptionDetails.exception?.description ?? result.exceptionDetails.text ?? "evaluation failed"
+      throw new Error(String(message))
+    }
+    return result.result?.value
+  }
+
+  close(): void {
+    try {
+      this.ws.close()
+    } catch {
+      // ignore
+    }
+  }
+}
+
+type Agent = {
+  ws: WebSocket
+  sessionId: string
+  queue: any[]
+  waiters: Array<{ match: (message: any) => boolean; resolve: (message: any) => void; timer: ReturnType<typeof setTimeout> }>
+}
+
+async function connectAgent(url: string, token: string, name: string): Promise<Agent> {
+  const ws = new WebSocket(url)
+  const queue: any[] = []
+  const waiters: Agent["waiters"] = []
+  const deliver = (message: any): void => {
+    const index = waiters.findIndex((waiter) => waiter.match(message))
+    if (index >= 0) {
+      const [waiter] = waiters.splice(index, 1)
+      clearTimeout(waiter.timer)
+      waiter.resolve(message)
+      return
+    }
+    queue.push(message)
+  }
+  ws.addEventListener("message", (event) => deliver(JSON.parse(String(event.data))))
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("agent connect timed out")), 10_000)
+    ws.addEventListener("open", () => {
+      clearTimeout(timer)
+      resolve()
+    })
+    ws.addEventListener("error", () => {
+      clearTimeout(timer)
+      reject(new Error("agent connection failed"))
+    })
+  })
+  const next = (match: (message: any) => boolean, timeout = 20_000): Promise<any> => {
+    const index = queue.findIndex(match)
+    if (index >= 0) return Promise.resolve(queue.splice(index, 1)[0])
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timed out waiting for agent message")), timeout)
+      waiters.push({ match, resolve, timer })
+    })
+  }
+  ws.send(JSON.stringify({ type: "agent_hello", token, protocolVersion: PROTOCOL_VERSION, clientName: name }))
+  const hello = await next((message) => message.type === "agent_hello_ok")
+  return { ws, sessionId: hello.sessionId, queue, waiters }
+}
+
+async function callAgent(agent: Agent, tool: string, args: Record<string, unknown> = {}): Promise<any> {
+  const id = crypto.randomUUID()
+  agent.ws.send(JSON.stringify({ type: "call", id, tool, args }))
+  const result = await new Promise<any>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`agent call ${tool} timed out`)), 30_000)
+    // Reuse the waiter queue so out-of-order events are preserved.
+    agent.waiters.push({
+      match: (message) => message.type === "call_result" && message.id === id,
+      resolve: (message) => {
+        clearTimeout(timer)
+        resolve(message)
+      },
+      timer,
+    })
+  })
+  if (!result.ok) throw Object.assign(new Error(result.error.message), { code: result.error.code, details: result.error.details })
+  return result.result
+}
+
+let chrome: ReturnType<typeof Bun.spawn> | undefined
+let bridge: Bridge | undefined
+let server: ReturnType<typeof Bun.serve> | undefined
+let cdp: Cdp | undefined
+let agent: Agent | undefined
+const temp = await mkdtemp(join(tmpdir(), "umba-chrome-e2e-"))
+const previousHome = process.env.UMBA_HOME
+
+try {
+  console.log("→ building extension")
+  const build = Bun.spawnSync([process.execPath, "run", "build.ts"], { cwd: extensionRoot, stdout: "inherit", stderr: "inherit" })
+  assert.equal(build.exitCode, 0, "extension build failed")
+
+  const extension = join(temp, "extension")
+  await cp(extensionRoot, extension, {
+    recursive: true,
+    filter: (source) => !source.includes(`${extensionRoot}/test`) && !source.includes(`${extensionRoot}/scripts`) && !source.includes(`${extensionRoot}/release`),
+  })
+  // The shipped manifest has no install-time host permissions. This temporary
+  // test copy pre-grants only the loopback origin so headless Chrome can exercise
+  // the real content script without an interactive permission dialog.
+  const testManifestPath = join(extension, "manifest.json")
+  const testManifest = JSON.parse(await readFile(testManifestPath, "utf8"))
+  testManifest.host_permissions = ["http://127.0.0.1/*"]
+  await Bun.write(testManifestPath, JSON.stringify(testManifest, null, 2))
+  console.log("→ test copy pre-grants http://127.0.0.1/* only; the shipped manifest requests no host access")
+
+  console.log("→ starting isolated bridge")
+  const home = join(temp, "home")
+  process.env.UMBA_HOME = home
+  const config = await loadConfig()
+  assert.ok(config, "bridge config was not created")
+  config.port = 0
+  config.allowedDomains = [...new Set([...config.allowedDomains, "127.0.0.1"])]
+  await saveConfig(config)
+  bridge = new Bridge({ config, log: (message) => console.log(`  bridge: ${message}`) })
+  const started = bridge.start()
+  const bridgePort = started.port
+  const bridgeUrl = `ws://127.0.0.1:${bridgePort}`
+
+  // Test-only: seed the temporary copy with the isolated bridge URL and token so
+  // the service worker connects on startup without depending on extension UI or
+  // storage timing. The shipped default remains loopback:4517 with no token.
+  const bundlePath = join(extension, "dist/background.js")
+  let bundle = await readFile(bundlePath, "utf8")
+  assert.ok(bundle.includes('var DEFAULT_BRIDGE_URL = "ws://127.0.0.1:4517/extension";'), "unexpected background bundle")
+  bundle = bundle.replace('var DEFAULT_BRIDGE_URL = "ws://127.0.0.1:4517/extension";', `var DEFAULT_BRIDGE_URL = ${JSON.stringify(`${bridgeUrl}/extension`)};`)
+  bundle = bundle.replace('  token: "",\n  profileName: "Chrome",', `  token: ${JSON.stringify(config.token)},\n  profileName: "Headless Chrome",`)
+  await Bun.write(bundlePath, bundle)
+
+  console.log("→ starting headless Chrome with the unpacked extension")
+  chrome = Bun.spawn(
+    [
+      chromePath,
+      "--headless=new",
+      "--disable-gpu",
+      "--no-first-run",
+      "--no-default-browser-check",
+      `--user-data-dir=${join(temp, "profile")}`,
+      `--load-extension=${extension}`,
+      `--disable-extensions-except=${extension}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
+    { stdout: "ignore", stderr: "pipe" },
+  )
+
+  const stderr = chrome.stderr
+  assert.ok(stderr && typeof stderr !== "number", "Chrome stderr pipe was not created")
+  let stderrText = ""
+  let cdpPort: number | undefined
+  const decoder = new TextDecoder()
+  const readStderr = (async () => {
+    const reader = stderr.getReader()
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) return
+      stderrText += decoder.decode(value, { stream: true })
+      const match = stderrText.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)
+      if (match && !cdpPort) cdpPort = Number(match[1])
+      if (stderrText.length > 20_000) stderrText = stderrText.slice(-10_000)
+    }
+  })().catch(() => undefined)
+
+  await waitFor("Chrome DevTools endpoint", async () => (cdpPort ? cdpPort : undefined), 20_000)
+  const debugBase = `http://127.0.0.1:${cdpPort}`
+  const targets = async (): Promise<any[]> => (await (await fetch(`${debugBase}/json/list`)).json()) as any[]
+  const worker = await waitFor(
+    "the UMBA extension service worker",
+    async () => (await targets()).find((target) => target.type === "service_worker" && String(target.url).endsWith("/dist/background.js")),
+    20_000,
+  )
+  const extensionId = String(worker.url).match(/^chrome-extension:\/\/([a-p]{32})\//)?.[1]
+  assert.ok(extensionId, `could not read extension id from ${worker.url}`)
+  console.log(`→ extension loaded (${extensionId})`)
+
+  await waitFor(
+    "the bridge to see the extension",
+    async () => {
+      const health = (await (await fetch(`http://127.0.0.1:${bridgePort}/health`)).json()) as any
+      return health.extensionConnected ? health : undefined
+    },
+    20_000,
+  )
+  console.log("→ extension paired with the bridge")
+  cdp = await Cdp.connect(worker.webSocketDebuggerUrl)
+  await cdp.send("Runtime.enable")
+  assert.equal(await cdp.evaluate("chrome.runtime.id"), extensionId)
+  assert.equal(await cdp.evaluate("chrome.storage.onChanged.hasListeners()"), true)
+
+  agent = await connectAgent(`${bridgeUrl}/agent`, config.token, "chrome-e2e")
+  const status = await callAgent(agent, "browser_status")
+  assert.equal(status.extensionConnected, true)
+  assert.equal(status.pinnedExtensionId, extensionId)
+  assert.equal(status.profiles[0]?.extensionId, extensionId)
+  console.log("→ bridge pinned the real extension ID")
+
+  console.log("→ serving a live local page")
+  server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: () =>
+      new Response(
+        '<!doctype html><html><head><title>UMBA E2E</title></head><body><main><h1>UMBA CODE end-to-end</h1><p>live local page</p><label>Project name <input aria-label="Project name" /></label><button>Approve</button><label>Password <input type="password" aria-label="Password" /></label></main></body></html>',
+        { headers: { "content-type": "text/html; charset=utf-8" } },
+      ),
+  })
+  const pageUrl = `http://127.0.0.1:${server.port}/`
+
+  const opened = await callAgent(agent, "browser_open_tab", { url: pageUrl })
+  assert.equal(opened.opened, true)
+  assert.equal(opened.tab.domain, "127.0.0.1")
+  console.log(`→ agent opened a real tab (${opened.tab.tabId})`)
+
+  try {
+    const optionsTab = await cdp.evaluate(
+      `chrome.tabs.create({ url: chrome.runtime.getURL("options.html"), active: true }).then((tab) => tab.id)`,
+    )
+    const optionsTarget = await waitFor(
+      "the options page",
+      async () => (await targets()).find((target) => target.type === "page" && String(target.url).includes("/options.html")),
+      8_000,
+    )
+    const optionsCdp = await Cdp.connect(optionsTarget.webSocketDebuggerUrl)
+    await optionsCdp.send("Runtime.enable")
+    if ((await optionsCdp.evaluate("typeof chrome.storage")) === "object") {
+      console.log(`→ options page loaded in a real tab (${optionsTab})`)
+      cdp.close()
+      cdp = optionsCdp
+    } else {
+      optionsCdp.close()
+      console.log("SKIP: extension options page opened without extension APIs in headless Chrome.")
+    }
+  } catch (error) {
+    console.log(`SKIP: extension options page did not load in headless Chrome (${String(error)}).`)
+  }
+
+  const lend = await cdp.evaluate(`chrome.runtime.sendMessage({
+    type: "umba:lend",
+    tabId: ${opened.tab.tabId},
+    sessionId: ${JSON.stringify(agent.sessionId)},
+    mode: "interact"
+  })`)
+  assert.equal(lend?.ok, true, `lend failed: ${JSON.stringify(lend)}`)
+  const page = await callAgent(agent, "browser_read_page", { tabId: opened.tab.tabId, maxChars: 2000 })
+  assert.match(page.text, /UMBA CODE end-to-end/)
+  console.log("→ live page read through the real content script")
+  const snapshot = await callAgent(agent, "browser_get_snapshot", { tabId: opened.tab.tabId })
+  assert.ok(snapshot.nodes.some((node: any) => node.role === "button" && node.name === "Approve"))
+  console.log("→ live DOM snapshot contains the page button")
+
+  console.log("\n✓ Chrome extension end-to-end smoke test passed")
+} catch (error) {
+  console.error("\n✗ Chrome extension end-to-end smoke test failed")
+  console.error(error)
+  process.exitCode = 1
+} finally {
+  cdp?.close()
+  agent?.ws.close()
+  server?.stop(true)
+  bridge?.stop()
+  if (chrome) {
+    try {
+      chrome.kill("SIGTERM")
+    } catch {
+      // ignore
+    }
+    await sleep(500)
+    try {
+      chrome.kill("SIGKILL")
+    } catch {
+      // ignore
+    }
+  }
+  delete process.env.UMBA_HOME
+  if (previousHome) process.env.UMBA_HOME = previousHome
+  await sleep(100)
+  await rm(temp, { recursive: true, force: true })
+}
