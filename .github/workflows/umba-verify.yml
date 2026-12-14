@@ -1,0 +1,174 @@
+name: UMBA verify
+
+on:
+  push:
+    branches:
+      - umba-rebrand
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: umba-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.5"
+  NODE_VERSION: "24"
+
+jobs:
+  unit:
+    name: Brand, extension and browser stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Brand assets
+        working-directory: branding
+        run: |
+          npm ci
+          npm run check
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Browser bridge tests
+        run: bun test
+        working-directory: packages/browser-bridge
+
+      - name: Browser MCP tests
+        run: bun test
+        working-directory: packages/browser-mcp
+
+      - name: DevOps tests
+        run: bun test
+        working-directory: packages/devops
+
+      - name: Website tests and build
+        working-directory: apps/website
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Web console tests and build
+        working-directory: apps/web-console
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Chrome extension tests and build
+        working-directory: extensions/chrome
+        run: |
+          bun test
+          bun run build.ts --check
+          bun x tsc --noEmit -p tsconfig.json
+
+      - name: Typecheck browser bridge and MCP
+        run: |
+          bun x tsc --noEmit -p packages/browser-bridge/tsconfig.json
+          bun x tsc --noEmit -p packages/browser-mcp/tsconfig.json
+          bun x tsc --noEmit -p packages/devops/tsconfig.json
+
+  manifests:
+    name: Compose, Kubernetes and Helm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose validation
+        run: |
+          mkdir -p deploy/compose/secrets
+          openssl rand -base64 32 > deploy/compose/secrets/opencode_password.txt
+          chmod 600 deploy/compose/secrets/opencode_password.txt
+          docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.dev.yaml config > /dev/null
+          docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.staging.yaml config > /dev/null
+          UMBA_IMAGE=ghcr.io/umba-consulting-engineers/umba-code UMBA_TAG=v0.0.0-verify \
+            docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.prod.yaml config > /dev/null
+
+      - name: Helm lint
+        run: helm lint deploy/helm/umba-code --set serverPassword=verify
+
+      - name: Render manifests
+        run: |
+          mkdir -p .verify
+          kubectl kustomize deploy/kubernetes/overlays/local > .verify/local.yaml
+          kubectl kustomize deploy/kubernetes/overlays/staging > .verify/staging.yaml
+          kubectl kustomize deploy/kubernetes/overlays/production > .verify/production.yaml
+          helm template umba deploy/helm/umba-code --namespace umba-code --set serverPassword=verify > .verify/helm.yaml
+
+      - name: Validate Kubernetes schemas
+        run: |
+          docker run --rm -v "$PWD/.verify:/work" ghcr.io/yannh/kubeconform:latest \
+            -strict -summary -ignore-missing-schemas /work/local.yaml /work/staging.yaml /work/production.yaml /work/helm.yaml
+
+  image:
+    name: Build container image
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          platforms: linux/amd64
+          push: false
+          build-args: |
+            OPENCODE_VERSION=0.0.0-verify
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  security:
+    name: Secret and vulnerability scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: "0"
+
+      - name: Upload Trivy results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy

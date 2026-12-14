@@ -1,0 +1,175 @@
+# UMBA CODE Helm values.
+#
+# SQLite is a single-writer store, so `replicaCount` must stay 1 and
+# `autoscaling.enabled` must stay false until a shared database backend ships.
+
+image:
+  repository: ghcr.io/umba-consulting-engineers/umba-code
+  # Prefer an immutable tag. Set `digest` to pin by digest instead.
+  tag: "2.5.1-umba.0"
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+# Existing secret with the server password under `password`. When empty, the
+# chart creates a secret from `serverPassword` (not recommended for production).
+existingSecret: ""
+serverPassword: ""
+
+# Provider API keys. Prefer an existing secret managed by External Secrets.
+providerCredentials:
+  existingSecret: ""
+  # Only used when existingSecret is empty.
+  env: {}
+  #   ANTHROPIC_API_KEY: ""
+
+environment: production
+
+config: |
+  {
+    "$schema": "https://code.umbaconsulting.com/config.json",
+    "autoupdate": false,
+    "share": "disabled",
+    "permission": {
+      "edit": "ask",
+      "bash": { "*": "ask", "git status*": "allow", "git diff*": "allow", "ls*": "allow", "pwd": "allow" },
+      "webfetch": "ask"
+    }
+  }
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 4096
+
+ingress:
+  enabled: false
+  className: nginx
+  host: app.code.umbaconsulting.com
+  path: /
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  tls:
+    enabled: true
+    secretName: umba-code-tls
+    certManagerIssuer: ""
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+    ephemeral-storage: 1Gi
+  limits:
+    cpu: "4"
+    memory: 6Gi
+    ephemeral-storage: 8Gi
+
+persistence:
+  data:
+    enabled: true
+    size: 10Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    existingClaim: ""
+    annotations: {}
+  workspace:
+    enabled: true
+    size: 50Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    existingClaim: ""
+    annotations: {}
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  timeZone: Etc/UTC
+  retentionDays: 14
+  size: 20Gi
+  storageClass: ""
+  existingClaim: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Keep false. See the warning in optional/hpa.yaml: SQLite cannot be shared.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+networkPolicy:
+  enabled: true
+  ingressNamespace: ingress-nginx
+  # The agent must reach model providers and git remotes. Add internal
+  # destinations here for self-hosted gateways; never widen to all ports.
+  egress:
+    - ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 22
+      except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+
+probes:
+  startup:
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 36
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 4

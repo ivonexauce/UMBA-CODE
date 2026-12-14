@@ -1,0 +1,20 @@
+# UMBA CODE server configuration mounted at /config/opencode/opencode.json.
+# Keep secrets out of this file: provider keys come from environment variables
+# or the platform's secret store.
+{
+  "$schema": "https://code.umbaconsulting.com/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "permission": {
+    "edit": "ask",
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "ls*": "allow",
+      "pwd": "allow"
+    },
+    "webfetch": "ask"
+  }
+}

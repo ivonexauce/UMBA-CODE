@@ -1,0 +1,63 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "umba-code.fullname" . }}-backup
+  labels:
+    {{- include "umba-code.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  timeZone: {{ .Values.backup.timeZone }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            {{- include "umba-code.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: backup
+              image: {{ include "umba-code.image" . | quote }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  set -eu
+                  timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+                  target="/backup/opencode-${timestamp}.db"
+                  sqlite3 /data/opencode/opencode.db ".backup '${target}'"
+                  sqlite3 "${target}" "PRAGMA integrity_check;" | grep -qx ok
+                  find /backup -name 'opencode-*.db' -type f -mtime +{{ .Values.backup.retentionDays }} -delete
+                  ls -lh /backup
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              resources:
+                {{- toYaml .Values.backup.resources | nindent 16 }}
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: backup
+                  mountPath: /backup
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: {{ include "umba-code.dataClaimName" . }}
+            - name: backup
+              persistentVolumeClaim:
+                claimName: {{ include "umba-code.backupClaimName" . }}
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi
+{{- end }}

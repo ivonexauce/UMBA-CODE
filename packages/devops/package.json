@@ -1,0 +1,26 @@
+{
+  "name": "@umba/devops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE DevOps control plane: local Docker, Compose and Kubernetes inspection with approval-gated changes",
+  "license": "MIT",
+  "bin": {
+    "umba-devops": "./src/cli.ts",
+    "umba-devops-mcp": "./src/mcp.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./mcp": "./src/mcp.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun check --no-script",
+    "mcp": "bun run src/mcp.ts",
+    "status": "bun run src/cli.ts status"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

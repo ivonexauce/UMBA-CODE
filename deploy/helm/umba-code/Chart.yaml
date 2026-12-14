@@ -1,0 +1,21 @@
+apiVersion: v2
+name: umba-code
+description: UMBA CODE — Your AI Engineering Workforce. Server runtime.
+type: application
+version: 0.1.0
+appVersion: "2.5.1-umba.0"
+kubeVersion: ">=1.27.0-0"
+home: https://code.umbaconsulting.com
+sources:
+  - https://github.com/umba-consulting-engineers/umba-code
+keywords:
+  - ai
+  - coding-agent
+  - devops
+  - umba
+maintainers:
+  - name: UMBA Consulting Engineers
+    url: https://umbaconsulting.com
+annotations:
+  category: Developer Tools
+  licenses: MIT

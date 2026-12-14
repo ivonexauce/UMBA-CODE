@@ -1,0 +1,25 @@
+{{- if .Values.autoscaling.enabled }}
+{{- if le (int .Values.replicaCount) 1 }}
+{{- fail "autoscaling requires a shared database backend; SQLite cannot be shared across replicas" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "umba-code.fullname" . }}
+  labels:
+    {{- include "umba-code.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "umba-code.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}

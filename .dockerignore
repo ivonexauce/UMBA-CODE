@@ -1,12 +1,16 @@
+# Build context hygiene. Keep the image build reproducible and small.
 .git
-.opencode
-.sst
-.turbo
-.wrangler
-node_modules
+.cache
 **/node_modules
-**/.output
 **/dist
+**/target
 **/.turbo
-**/.vite
-**/coverage
+**/.next
+**/.output
+**/.venv
+**/__pycache__
+branding/node_modules
+screenshot-uk.png
+**/.DS_Store
+deploy/kubernetes
+docs

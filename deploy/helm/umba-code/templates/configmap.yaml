@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "umba-code.fullname" . }}-config
+  labels:
+    {{- include "umba-code.labels" . | nindent 4 }}
+data:
+  UMBA_ENV: {{ .Values.environment | quote }}
+  OPENCODE_PORT: {{ .Values.service.port | quote }}
+  OPENCODE_DISABLE_AUTOUPDATE: "1"
+  OPENCODE_DISABLE_CHANNEL_DB: "1"
+  OPENCODE_CONFIG_DIR: /config/opencode
+  opencode.json: |
+    {{- .Values.config | nindent 4 }}

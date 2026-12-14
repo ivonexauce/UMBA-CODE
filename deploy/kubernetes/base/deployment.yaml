@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umba-code
+  labels:
+    app.kubernetes.io/name: umba-code
+    app.kubernetes.io/part-of: umba-code
+spec:
+  # SQLite is a single-writer store. Recreate avoids two pods mounting the same
+  # ReadWriteOnce volume during a rolling update. Do not raise this without an
+  # external database backend.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: umba-code
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: umba-code
+        app.kubernetes.io/part-of: umba-code
+    spec:
+      serviceAccountName: umba-code
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: server
+          image: ghcr.io/umba-consulting-engineers/umba-code:2.5.1-umba.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 4096
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: umba-code-config
+            - secretRef:
+                name: umba-code-provider-credentials
+                optional: true
+          env:
+            - name: OPENCODE_PASSWORD_FILE
+              value: /run/secrets/opencode_password
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "4"
+              memory: 6Gi
+              ephemeral-storage: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            exec:
+              command: ["/usr/local/bin/umba-healthcheck"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec:
+              command: ["/usr/local/bin/umba-healthcheck"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["/usr/local/bin/umba-healthcheck"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 4
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: workspace
+              mountPath: /workspace
+            - name: config
+              mountPath: /config/opencode
+              readOnly: true
+            - name: server-password
+              mountPath: /run/secrets
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: umba-code-data
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: umba-code-workspace
+        - name: config
+          configMap:
+            name: umba-code-config
+            items:
+              - key: opencode.json
+                path: opencode.json
+        - name: server-password
+          secret:
+            secretName: umba-code-server-password
+            defaultMode: 0440
+            items:
+              - key: password
+                path: opencode_password
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi

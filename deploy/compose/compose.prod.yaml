@@ -1,0 +1,34 @@
+# Production overlay.
+#
+# Requires an explicit immutable tag (`UMBA_TAG=v2.5.1-umba.1`) or digest. The
+# `:?` interpolation makes Compose fail closed rather than silently pulling a
+# floating tag. Public traffic is expected through the `tls` profile or an
+# external load balancer; the container port stays on loopback.
+
+services:
+  umba-code:
+    image: "${UMBA_IMAGE:?set UMBA_IMAGE to the registry repository}:${UMBA_TAG:?set UMBA_TAG to an immutable release tag or digest}"
+    environment:
+      UMBA_ENV: production
+    ports:
+      - "127.0.0.1:4096:4096"
+    deploy:
+      resources:
+        limits:
+          cpus: "8"
+          memory: 12g
+          pids: 4096
+        reservations:
+          cpus: "1"
+          memory: 2g
+    ulimits:
+      nofile:
+        soft: 131072
+        hard: 131072
+    stop_grace_period: 60s
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "10"

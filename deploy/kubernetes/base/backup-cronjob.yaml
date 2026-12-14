@@ -1,0 +1,81 @@
+# Online SQLite backup. `sqlite3 .backup` is safe while the server is running
+# (it uses the backup API, not a file copy) and the job verifies each snapshot.
+# Restore: scale the Deployment to zero, copy the snapshot to
+# /data/opencode/opencode.db on the data volume, then scale back up.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: umba-code-backup
+  labels:
+    app.kubernetes.io/name: umba-code
+    app.kubernetes.io/component: backup
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: umba-code
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: ghcr.io/umba-consulting-engineers/umba-code:2.5.1-umba.0
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  set -eu
+                  timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+                  target="/backup/opencode-${timestamp}.db"
+                  sqlite3 /data/opencode/opencode.db ".backup '${target}'"
+                  sqlite3 "${target}" "PRAGMA integrity_check;" | grep -qx ok
+                  find /backup -name 'opencode-*.db' -type f -mtime +14 -delete
+                  ls -lh /backup
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: backup
+                  mountPath: /backup
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: umba-code-data
+            - name: backup
+              persistentVolumeClaim:
+                claimName: umba-code-backup
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

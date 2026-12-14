@@ -1,0 +1,28 @@
+# Gitleaks configuration for the UMBA CODE repository.
+#
+# Upstream test fixtures contain fake credentials; the allowlist keeps the scan
+# focused on real-looking secrets while still flagging live provider keys.
+title = "UMBA CODE"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known test fixtures and documentation placeholders"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)test/''',
+  '''(^|/)tests/''',
+  '''\.test\.ts$''',
+  '''\.spec\.ts$''',
+  '''(^|/)docs/''',
+  '''(^|/)branding/generated/''',
+  '''(^|/)deploy/kubernetes/example/''',
+  '''\.env\.example$''',
+]
+regexes = [
+  '''replace-with-''',
+  '''change-me''',
+  '''example\.com''',
+  '''sk-test-''',
+]

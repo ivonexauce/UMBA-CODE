@@ -1,0 +1,19 @@
+# Development overlay: build from this checkout, expose the API on loopback,
+# keep the workspace volume separate from any production data.
+services:
+  umba-code:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        OPENCODE_VERSION: "${OPENCODE_VERSION:-2.5.1-umba.dev}"
+    image: umba-code:dev
+    environment:
+      UMBA_ENV: development
+    ports:
+      - "127.0.0.1:4096:4096"
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"

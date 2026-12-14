@@ -1,0 +1,84 @@
+name: UMBA deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: "Immutable image tag, for example v2.5.1-umba.1"
+        required: true
+        type: string
+      confirm:
+        description: 'Type DEPLOY to confirm'
+        required: true
+        type: string
+
+concurrency:
+  group: umba-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.environment }}
+    if: inputs.confirm == 'DEPLOY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/umba-code
+      NAMESPACE: ${{ inputs.environment == 'production' && 'umba-code' || 'umba-code-staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.36.3
+
+      - name: Install kustomize
+        uses: imranismail/setup-kustomize@v2
+        with:
+          kustomize-version: 5.8.1
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.KUBE_CONFIG_PRODUCTION || secrets.KUBE_CONFIG_STAGING }}
+        run: |
+          install -d -m 700 "$HOME/.kube"
+          printf '%s' "$KUBE_CONFIG" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+          kubectl version --client
+          kubectl auth can-i get deployments -n "$NAMESPACE"
+
+      - name: Render and validate
+        working-directory: deploy/kubernetes/overlays/${{ inputs.environment }}
+        run: |
+          kustomize edit set image "${IMAGE}=${IMAGE}:${{ inputs.image_tag }}"
+          kustomize build . > /tmp/umba.yaml
+          kubectl apply --dry-run=server -f /tmp/umba.yaml
+
+      - name: Apply
+        run: kubectl apply -f /tmp/umba.yaml
+
+      - name: Roll out
+        run: |
+          kubectl -n "$NAMESPACE" rollout status deployment/umba-code --timeout=10m
+          kubectl -n "$NAMESPACE" get pods -o wide
+          kubectl -n "$NAMESPACE" get ingress
+
+      - name: Roll back on failure
+        if: failure()
+        run: |
+          kubectl -n "$NAMESPACE" rollout undo deployment/umba-code || true
+          kubectl -n "$NAMESPACE" rollout status deployment/umba-code --timeout=5m || true
+          kubectl -n "$NAMESPACE" describe deployment/umba-code || true
+          kubectl -n "$NAMESPACE" get events --sort-by=.lastTimestamp | tail -40 || true

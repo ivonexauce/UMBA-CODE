@@ -1,0 +1,32 @@
+# Opt-in horizontal autoscaling.
+#
+# SQLite is a single-writer store on a ReadWriteOnce volume. Scaling above one
+# replica requires a shared database backend (not yet implemented). Applying
+# this file before then will produce Pending pods and failed writes.
+#
+# Only use after the database backend work lands:
+#   kubectl apply -f deploy/kubernetes/optional/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: umba-code
+  labels:
+    app.kubernetes.io/name: umba-code
+    app.kubernetes.io/part-of: umba-code
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: umba-code
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300

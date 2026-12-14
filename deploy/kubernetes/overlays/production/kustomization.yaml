@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: umba-code
+
+resources:
+  - namespace.yaml
+  - ../../base
+  - ingress.yaml
+
+# CI replaces the tag with an immutable release tag before applying, for
+# example: kustomize edit set image \
+#   ghcr.io/umba-consulting-engineers/umba-code=...:v2.5.1-umba.1
+images:
+  - name: ghcr.io/umba-consulting-engineers/umba-code
+    newTag: 2.5.1-umba.0

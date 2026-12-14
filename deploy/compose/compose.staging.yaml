@@ -1,0 +1,33 @@
+# Staging overlay: immutable staging tag, loopback port for a host reverse
+# proxy or SSH tunnel, bounded resources and log rotation.
+services:
+  umba-code:
+    image: "${UMBA_IMAGE:-ghcr.io/umba-consulting-engineers/umba-code}:${UMBA_TAG:-staging}"
+    environment:
+      UMBA_ENV: staging
+    ports:
+      - "127.0.0.1:4096:4096"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/umba-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 6g
+          pids: 2048
+        reservations:
+          cpus: "0.5"
+          memory: 1g
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"

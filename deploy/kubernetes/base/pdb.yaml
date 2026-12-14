@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: umba-code
+  labels:
+    app.kubernetes.io/name: umba-code
+spec:
+  # One replica is all SQLite supports, so a voluntary disruption is downtime.
+  # This budget lets cluster drains proceed instead of hanging forever.
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: umba-code

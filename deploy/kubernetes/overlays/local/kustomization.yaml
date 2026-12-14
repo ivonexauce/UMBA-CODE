@@ -1,0 +1,82 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: umba-code-local
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+images:
+  - name: ghcr.io/umba-consulting-engineers/umba-code
+    newTag: dev
+
+patches:
+  - target:
+      kind: Deployment
+      name: umba-code
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+            ephemeral-storage: 512Mi
+          limits:
+            cpu: "2"
+            memory: 3Gi
+            ephemeral-storage: 4Gi
+  - target:
+      kind: ConfigMap
+      name: umba-code-config
+    patch: |-
+      - op: replace
+        path: /data/UMBA_ENV
+        value: development
+  - target:
+      kind: Service
+      name: umba-code
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30496
+  - target:
+      kind: PersistentVolumeClaim
+      name: umba-code-data
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 2Gi
+  - target:
+      kind: PersistentVolumeClaim
+      name: umba-code-workspace
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 10Gi
+  - target:
+      kind: PersistentVolumeClaim
+      name: umba-code-backup
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 5Gi
+  # A kind NodePort arrives from the host, not from an ingress namespace, so the
+  # base policy would block the documented smoke test. Local only.
+  - target:
+      kind: NetworkPolicy
+      name: umba-code
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - ipBlock:
+                cidr: 0.0.0.0/0
+          ports:
+            - protocol: TCP
+              port: 4096

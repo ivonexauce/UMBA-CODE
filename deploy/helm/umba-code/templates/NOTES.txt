@@ -1,0 +1,31 @@
+UMBA CODE is deploying.
+
+1. The server requires a secret named {{ include "umba-code.secretName" . }} with
+   a key `password` (unless existingSecret is set). Create one with:
+
+   kubectl -n {{ .Release.Namespace }} create secret generic {{ include "umba-code.secretName" . }} \
+     --from-literal=password="$(openssl rand -base64 48)"
+
+2. Provider credentials are read from
+   {{- if .Values.providerCredentials.existingSecret }}
+   the existing secret {{ .Values.providerCredentials.existingSecret }}.
+   {{- else }}
+   an optional `{{ include "umba-code.fullname" . }}-provider-credentials` secret.
+   {{- end }}
+
+3. Reach the API locally:
+
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "umba-code.fullname" . }} 4096:{{ .Values.service.port }}
+
+   Then send Basic auth as user `opencode` with the password above, for example:
+
+   curl -u "opencode:$PASSWORD" http://127.0.0.1:4096/api/info
+
+{{- if .Values.ingress.enabled }}
+
+4. Ingress host: https://{{ .Values.ingress.host }}
+   TLS secret: {{ .Values.ingress.tls.secretName }}
+{{- end }}
+
+SQLite is a single-writer store: keep replicaCount at 1. Backups run
+{{ if .Values.backup.enabled }}on `{{ .Values.backup.schedule }}` into the backup PVC.{{ else }}disabled.{{ end }}
