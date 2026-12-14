@@ -15,8 +15,8 @@ use opencode_kernel::Slot;
 use rune::machine::Effects;
 use rune::time::Instant;
 use rune::{
-    Anim, Color, Cx, Direction, Easing, El, LineCap, LineJoin, Path, Shape, StrokeStyle,
-    Transition, Tx, canvas, el,
+    Align, Anim, Color, Cx, Direction, Easing, El, TextStyle, LineCap, LineJoin, Path, Shape,
+    StrokeStyle, Transition, Tx, canvas, col, el, text,
 };
 
 use crate::palette::Pal;
@@ -541,6 +541,27 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
             )
     });
 
+    let brand = (mark_w > 0.0 && mark_h > 0.0).then(|| {
+        col()
+            .key("first-launch-splash-brand")
+            .absolute(mark_x, mark_y + mark_h + 22.0)
+            .w(mark_w)
+            .items_center()
+            .gap(7.0)
+            .child(
+                text("UMBA CODE")
+                    .font(TextStyle::new(24.0, 620.0).tracking(3.0))
+                    .color(p.text)
+                    .align(Align::Center),
+            )
+            .child(
+                text("Your AI Engineering Workforce.")
+                    .font(TextStyle::new(12.0, 440.0).tracking(0.5))
+                    .color(p.muted)
+                    .align(Align::Center),
+            )
+    });
+
     let mut overlay = el()
         .key("first-launch-splash")
         .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
@@ -557,7 +578,8 @@ pub(super) fn view(s: &App, p: &Pal, cx: &Cx<App>, safe: [f32; 4], reduced_motio
                 .window_drag()
                 .unmirrored()
         }))
-        .children(mark);
+        .children(mark)
+        .children(brand);
     if fading {
         overlay = overlay.inert();
     }

@@ -182,7 +182,7 @@ pub fn finish_quit() {
 }
 
 pub fn shared_enabled() -> bool {
-    with_shared(|svc| svc.borrow().snapshot().state != View::Disabled).unwrap_or(false)
+    crate::UPDATES_ENABLED && with_shared(|svc| svc.borrow().snapshot().state != View::Disabled).unwrap_or(false)
 }
 
 pub fn start_decision() -> Decision {
@@ -203,7 +203,7 @@ fn decide_now(rooted: bool, harness_writes: bool) -> Decision {
 }
 
 pub fn is_suppressed() -> bool {
-    !start_decision().allowed()
+    !crate::UPDATES_ENABLED || !start_decision().allowed()
 }
 
 pub(crate) fn disabled_view() -> StateView {
@@ -229,7 +229,7 @@ fn log_suppressed_once(decision: Decision) {
 }
 
 pub fn poll_owed(s: &mut dyn UpdaterHost) {
-    if !matches!(s.updater().state, Lifecycle::WaitingProfile) {
+    if !crate::UPDATES_ENABLED || !matches!(s.updater().state, Lifecycle::WaitingProfile) {
         return;
     }
     let Some(holds_profile) = opencode_storage::holds_profile() else {
@@ -251,6 +251,9 @@ pub fn poll_owed(s: &mut dyn UpdaterHost) {
 }
 
 pub fn start_if_packaged(s: &mut dyn UpdaterHost) {
+    if !crate::UPDATES_ENABLED {
+        return;
+    }
     let decision = start_decision();
     let allowed = decision.allowed();
     if !allowed {

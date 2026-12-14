@@ -101,6 +101,10 @@ pub trait UpdaterHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     }
 }
 
+/// UMBA builds accept no update feed until UMBA signing and update infrastructure exist.
+/// Upstream OpenCode feeds and signing identities must never be trusted by a UMBA build.
+pub const UPDATES_ENABLED: bool = false;
+
 static CONFIG: OnceLock<UpdaterConfig> = OnceLock::new();
 pub(crate) static AUTO_CHECK_PREF: AtomicBool = AtomicBool::new(true);
 pub(crate) static INSTALL_ON_QUIT_PREF: AtomicBool = AtomicBool::new(false);
@@ -110,9 +114,9 @@ const DEFAULT_BUILD: BuildInfo = BuildInfo {
     version: "0.0.0",
     commit: None,
     product_name: match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-        Some(ch) if matches!(ch.as_bytes(), b"stable") => "OpenCode",
-        Some(ch) if matches!(ch.as_bytes(), b"beta") => "OpenCode (Rune) Beta",
-        _ => "OpenCode Dev",
+        Some(ch) if matches!(ch.as_bytes(), b"stable") => "UMBA CODE",
+        Some(ch) if matches!(ch.as_bytes(), b"beta") => "UMBA CODE Beta",
+        _ => "UMBA CODE Dev",
     },
 };
 

@@ -99,7 +99,7 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .dir(rune::Direction::Ltr)
         .font(BODY)
         .color(p.faint)
-        .link(Link::new(0..site_words.len(), "https://opencode.ai").role("link").label(site_words).hover(link_hover))
+        .link(Link::new(0..site_words.len(), "https://code.umbaconsulting.com").role("link").label(site_words).hover(link_hover))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let notices_words = t!("settings.about.notices.title");
     let notices = text(notices_words)
@@ -188,21 +188,32 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
     col().key("settings-about").w_full().px(24.0).items_center().child(content)
 }
 
-/// The wordmark's letters, as `AnimatedWordmark` spells it: o p e n c o d e.
-const TARGET: [u8; 8] = [0, 1, 2, 3, 4, 0, 5, 2];
-/// The letters a scramble draws from: o, p, e, n, c, d.
-const CHOICES: u8 = 6;
+/// The wordmark's letters: U M B A C O D E.
+const TARGET: [u8; 8] = [0, 1, 2, 3, 4, 5, 6, 7];
+/// The letters a scramble draws from.
+const CHOICES: u8 = 8;
 /// Each letter's rects in its 24 by 42 cell (`settings-about-letter-*`), `true` for its shadow.
 type LetterRect = (f32, f32, f32, f32, bool);
 
-const LETTERS: [&[LetterRect]; 6] = [
+const LETTERS: [&[LetterRect]; 8] = [
+    // U
+    &[(0., 6., 6., 30., false), (18., 6., 6., 30., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
+    // M
+    &[(0., 6., 6., 30., false), (18., 6., 6., 30., false), (6., 6., 6., 12., false), (12., 6., 6., 12., false), (9., 18., 6., 18., true)],
+    // B
+    &[(0., 6., 6., 30., false), (6., 6., 12., 6., false), (6., 18., 12., 6., false), (6., 30., 12., 6., false), (18., 12., 6., 6., false), (18., 24., 6., 6., false)],
+    // A
+    &[(0., 12., 6., 24., false), (18., 12., 6., 24., false), (0., 6., 24., 6., false), (6., 18., 12., 6., false), (6., 24., 12., 6., true)],
+    // C
+    &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (6., 30., 18., 6., false), (6., 18., 12., 12., true)],
+    // O
     &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 30., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 12., false), (6., 18., 12., 6., false), (6., 30., 18., 6., false), (6., 24., 18., 6., true)],
-    &[(0., 6., 18., 6., false), (0., 12., 6., 24., false), (18., 12., 6., 24., false), (6., 18., 12., 18., true)],
-    &[(0., 6., 24., 6., false), (0., 12., 6., 18., false), (0., 30., 24., 6., false), (6., 18., 18., 12., true)],
-    &[(0., 6., 18., 6., false), (18., 0., 6., 36., false), (0., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
+    // D
+    &[(0., 6., 18., 6., false), (0., 12., 6., 30., false), (18., 12., 6., 24., false), (6., 30., 12., 6., false), (6., 18., 12., 12., true)],
+    // E
+    &[(0., 6., 24., 6., false), (0., 12., 6., 24., false), (6., 18., 12., 6., false), (6., 30., 18., 6., false), (6., 24., 18., 6., true)],
 ];
+
 /// A scramble's step (`tick * 75` ms).
 const TICK: f64 = 0.075;
 
@@ -257,7 +268,7 @@ impl Wordmark {
 
     /// Formats the current 8 letters as a string (for diagnostic traces).
     pub fn letters_string(&self) -> String {
-        const NAMES: [char; 6] = ['o', 'p', 'e', 'n', 'c', 'd'];
+        const NAMES: [char; 8] = ['u', 'm', 'b', 'a', 'c', 'o', 'd', 'e'];
         self.letters.iter().map(|&l| NAMES[usize::from(l) % NAMES.len()]).collect()
     }
 
