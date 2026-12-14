@@ -157,7 +157,7 @@ Blocked by external accounts, signing certificates, hosted update infrastructure
 
 **Exit criteria:** stable channel published with checksums, signatures, SBOM, licence bundle, rollback plan, and support runbook.
 
-## Phase 15 — Deployment and DevOps control plane 🟡
+## Phase 15 — Deployment and DevOps control plane ✅
 
 - Production multi-stage container image, fail-closed entrypoint requiring a password, authenticated health check, non-root runtime and persistent state under `/data`.
 - Compose base plus dev/staging/production overlays and an optional Caddy TLS profile; all three overlays pass `docker compose config`.
@@ -165,17 +165,23 @@ Blocked by external accounts, signing certificates, hosted update infrastructure
 - Helm chart passes `helm lint`; autoscaling is gated off unless an external database is configured, because SQLite is single-writer.
 - `packages/devops`: RBAC-separated request/approve/apply lifecycle, immutable expiring requests, production phrase confirmation on a TTY, one apply lock, Docker/Compose/Kubernetes adapters, audit JSONL and an MCP surface with no approve/apply tools. 24 tests pass.
 - Operator guide in `docs/DEPLOYMENT.md`.
-- Not verified: a completed image build, container runtime smoke test, and a real Kubernetes rollout. No kind cluster was available and the host disk filled during earlier builds.
+- Verified on 14 December 2026:
+  - image built from the repository (`umba-code:dev`, 642 MB, `--single --skip-web-ui`, frozen lockfile);
+  - fail-closed start exits 1 without a password; with one it becomes healthy, returns 401 unauthenticated and 200 authenticated on `/api/info` as version `2.5.1-umba.dev`, runs as UID 10001, and stops with the upstream-intentional exit code 143 on SIGTERM;
+  - Compose dev overlay runs the image read-only, mounts the config and password secret, creates and lists a session;
+  - kind cluster applies the local overlay: rollout completes, pod is ready with non-root, read-only root filesystem, all capabilities dropped and `RuntimeDefault` seccomp; the NodePort serves an authenticated session;
+  - the backup CronJob produces a 1.2 MB snapshot that passes `PRAGMA integrity_check`; after deleting the session, scaling down and restoring the snapshot, the session reappears;
+  - `kubectl rollout restart` and `kubectl rollout undo` both complete and the SQLite data survives both pods.
+- Remaining: production ingress/TLS and hosted CI runs are unexercised; single-replica SQLite remains a deliberate limit.
 
-**Exit criteria:** image runs and serves authenticated `/api/info`; Compose and a real cluster serve a session; backup and restore are exercised; rollout and rollback are recorded. Not met.
+**Exit criteria:** image runs and serves authenticated `/api/info`; Compose and a real cluster serve a session; backup and restore are exercised; rollout and rollback are recorded. Met in this environment.
 
 ---
 
 ## Immediate next actions
 
-1. Finish the container image build, run it with a password, verify authenticated `/api/info`, graceful stop, then deploy to a local kind cluster.
+1. Run the extension interactive UI flows and `cargo check -p opencode-desktop` when disk and time allow; do not run workspace-wide `cargo fmt`.
 2. Keep the host above ~20 GiB free; Docker build cache caused the earlier disk exhaustion. Never prune the BCC UHR or BCC EPROCUREMENT resources.
 3. Decide whether the hosted multi-user gateway is in scope; if yes, build Phase 7 before advertising `app.code.umbaconsulting.com`.
 4. Run model-backed sessions for the six agents with an approved provider key and record the results.
-5. Run `cargo check -p opencode-desktop` when disk and time allow; do not run workspace-wide `cargo fmt`.
-6. Provision signing identities and update infrastructure, then build mobile binaries on machines with Xcode/Android SDK.
+5. Provision signing identities and update infrastructure, then build mobile binaries on machines with Xcode/Android SDK.

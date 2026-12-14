@@ -283,3 +283,28 @@ keys.
 - the deploy workflow needs a reachable cluster and environment secrets, neither
   of which exists in this repository,
 - Windows containers are not supported; the runtime image is Debian-based.
+
+## 11. Verification record (14 December 2026)
+
+Environment: macOS arm64, Docker 29.9.3, kind v0.33.0, kubectl 1.34 client,
+Helm v4.3.0. The kind cluster and its volumes were deleted after the run; the
+`umba-code:dev` image was kept.
+
+| Check | Command | Observed result |
+| --- | --- | --- |
+| Image build | `docker build -f deploy/docker/Dockerfile -t umba-code:dev .` | exit 0, 642 MB image, frozen lockfile install |
+| Fail-closed start | `docker run --rm umba-code:dev` | exit 1: "set OPENCODE_PASSWORD or OPENCODE_PASSWORD_FILE" |
+| Runtime auth | run with `OPENCODE_PASSWORD` | health `healthy`; `/api/info` 401 unauthenticated, 200 authenticated; version `2.5.1-umba.dev` |
+| Runtime user | `docker exec … id` | `uid=10001(umba)` |
+| Stop | `docker stop -t 20 …` | exit 143; upstream `packages/cli/src/index.ts` deliberately maps SIGTERM teardown to 143 |
+| Compose | `docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.dev.yaml up -d --no-build` | container healthy, 401/200 auth, session created in `/workspace` and listed |
+| Kind apply | `kind create cluster …`; `kubectl apply -k deploy/kubernetes/overlays/local` | rollout completed, pod 1/1 ready |
+| Cluster API | `curl -u opencode:… http://127.0.0.1:30496/api/info` | 401 unauthenticated, 200 authenticated, session created |
+| Pod security | `kubectl get pod -o jsonpath=…` | non-root, read-only root filesystem, all capabilities dropped, `RuntimeDefault` seccomp |
+| Backup | `kubectl create job --from=cronjob/umba-code-backup …` | 1.2 MB snapshot, `PRAGMA integrity_check` returned `ok`, retention applied |
+| Restore | scale to 0, copy snapshot over the data volume, scale to 1 | previously deleted session reappeared in `/api/session` |
+| Rollout | `kubectl rollout restart`; `kubectl rollout undo` | both completed; SQLite data survived both pods |
+
+Not exercised in this record: the production ingress/TLS overlay, hosted CI,
+multi-node failure injection, and external-database scaling. SQLite remains
+single-writer, so one replica with `Recreate` is still the required default.
