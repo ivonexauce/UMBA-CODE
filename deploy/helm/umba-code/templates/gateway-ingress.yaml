@@ -1,0 +1,35 @@
+{{- if and .Values.gateway.enabled .Values.gateway.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "umba-code.fullname" . }}-gateway
+  labels:
+    {{- include "umba-code.gatewayLabels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    {{- if .Values.gateway.ingress.certManagerIssuer }}
+    cert-manager.io/cluster-issuer: {{ .Values.gateway.ingress.certManagerIssuer }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.gateway.ingress.className }}
+  {{- if .Values.gateway.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.gateway.ingress.host }}
+      secretName: {{ .Values.gateway.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.gateway.ingress.host }}
+      http:
+        paths:
+          - path: {{ .Values.gateway.ingress.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "umba-code.fullname" . }}-gateway
+                port:
+                  name: http
+{{- end }}

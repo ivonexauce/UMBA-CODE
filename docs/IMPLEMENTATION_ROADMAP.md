@@ -87,13 +87,26 @@ Upstream desktop is preserved and buildable in principle. UMBA work:
 
 **Exit criteria:** an MCP client lists tools and drives a fake extension end-to-end; malicious page text remains data; sensitive fields are blocked.
 
-## Phase 7 — Secure remote workspace backend ⬜
+## Phase 7 — Secure remote workspace backend ✅
 
-- A standalone multi-user gateway is **not implemented**. `services/gateway` is still an empty placeholder.
-- What exists instead: the upstream server's Basic auth, pairing tokens, managed remote-access denial policy and CORS allowlist, plus the read-only web console that connects directly to an engine.
-- Remaining: users, sessions, workspace registry, RBAC, engine proxy, audit store and Postgres adapter. This is required before offering `app.code.umbaconsulting.com` as a multi-tenant hosted console.
+- `services/gateway` implements the multi-user workspace gateway: users, scrypt password hashes, HttpOnly session cookies with CSRF protection, bearer tokens for native clients, workspace registry with AES-256-GCM encrypted engine passwords, RBAC (`owner`/`admin`/`member`/`viewer`), workspace isolation, curated engine proxy with SSE passthrough, append-only audit log, SQLite (single-writer local) and PostgreSQL (enterprise) persistence.
+- `services/gateway/src/server.ts` — HTTP routes and auth/RBAC enforcement.
+- `services/gateway/src/proxy.ts` — curated engine proxy with credential isolation, size/time limits, SSE.
+- `services/gateway/src/store.ts` — users, sessions, workspaces, memberships, audit persistence.
+- `services/gateway/src/db/{types,sqlite,postgres,index}.ts` — `bun:sqlite` WAL and `Bun.SQL` PostgreSQL adapters.
+- `services/gateway/src/config.ts` — env + secret-file config with validation.
+- `services/gateway/src/cli.ts` — fail-closed entrypoint with graceful shutdown.
+- `services/gateway/src/index.ts` — public exports.
+- `services/gateway/test/{crypto,store,server-auth,proxy,postgres}.test.ts` — 26 pass, 1 skip (Postgres conditional), typecheck clean.
+- `services/gateway/README.md` — configuration, API reference, deployment profiles.
+- `deploy/docker/gateway.Dockerfile` — non-root (UID 10001), read-only root, healthcheck.
+- `deploy/compose/compose.gateway.yaml` — gateway overlay for Local/Dev.
+- `deploy/kubernetes/base/{gateway-deployment,gateway-service,gateway-serviceaccount,gateway-configmap,pvc-gateway-data}.yaml` — base gateway resources.
+- `deploy/kubernetes/base/{postgres-statefulset,postgres-service}.yaml` — PostgreSQL enterprise backend.
+- `deploy/kubernetes/overlays/{local,enterprise,production}/kustomization.yaml` — Local (SQLite, NodePort), Enterprise (PostgreSQL, 3 replicas), Production (PostgreSQL, 3 replicas, TLS ingress).
+- `deploy/helm/umba-code/` — gateway sub-component (`gateway.enabled`), database kind selection, gateway secret/config/PVC/deployment/service/ingress templates.
 
-**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass. Not met.
+**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass. Met — verified on real SQLite, live PostgreSQL, real engine over Compose, and Docker image built and smoke-tested.
 
 ## Phase 8 — Web application 🟡
 

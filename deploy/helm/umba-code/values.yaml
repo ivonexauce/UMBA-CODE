@@ -159,6 +159,92 @@ tolerations: []
 affinity: {}
 priorityClassName: ""
 
+# Gateway sub-component. When enabled, deploys the UMBA CODE workspace gateway
+# alongside the engine. SQLite is single-writer: set replicaCount to 1 when
+# database.kind is sqlite. PostgreSQL (database.kind: postgres) enables
+# multiple gateway replicas.
+gateway:
+  enabled: false
+  image:
+    repository: ghcr.io/umba-consulting-engineers/umba-gateway
+    tag: "0.1.0"
+    digest: ""
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  strategy:
+    type: Recreate
+  service:
+    type: ClusterIP
+    port: 8090
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+  existingSecret: ""
+  # Gateway admin password. When empty and existingSecret is empty, a random
+  # password is generated (not recommended for production).
+  adminPassword: ""
+  adminEmail: ""
+  adminName: "Owner"
+  bootstrapToken: ""
+  # Encryption key for workspace credentials (base64, 32 bytes). When empty, a
+  # key is generated at startup and persisted to the data volume.
+  encryptionKey: ""
+  persistence:
+    data:
+      enabled: true
+      size: 5Gi
+      storageClass: ""
+      accessMode: ReadWriteOnce
+      existingClaim: ""
+  podSecurityContext: {}
+  podLabels: {}
+  podAnnotations: {}
+  config:
+    UMBA_GATEWAY_HOST: "0.0.0.0"
+    UMBA_GATEWAY_PORT: "8090"
+    UMBA_GATEWAY_DATA_DIR: /data
+    UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES: "1"
+    UMBA_GATEWAY_ALLOW_INSECURE_ENGINES: "0"
+    UMBA_GATEWAY_COOKIE_SECURE: "false"
+    UMBA_GATEWAY_SESSION_TTL_SECONDS: "28800"
+    UMBA_GATEWAY_MAX_BODY_BYTES: "1048576"
+    UMBA_GATEWAY_PROXY_TIMEOUT_MS: "120000"
+    UMBA_GATEWAY_TRUST_PROXY: "false"
+  ingress:
+    enabled: false
+    className: nginx
+    host: app.code.umbaconsulting.com
+    path: /api/gateway
+    tls:
+      enabled: true
+      secretName: umba-gateway-tls
+      certManagerIssuer: ""
+
+# Database backend for the gateway. sqlite (single replica) or postgres
+# (multi-replica). PostgreSQL requires an external or deployed PostgreSQL.
+database:
+  kind: sqlite
+  # For postgres, set url to a postgres:// connection string. When using an
+  # in-cluster PostgreSQL, point at the umba-postgres service.
+  url: ""
+  existingSecret: ""
+  # Only used when existingSecret is empty and kind is postgres.
+  password: ""
+
 probes:
   startup:
     periodSeconds: 5

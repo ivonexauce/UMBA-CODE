@@ -1,0 +1,37 @@
+{{- if .Values.gateway.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "umba-code.fullname" . }}-gateway-config
+  labels:
+    {{- include "umba-code.gatewayLabels" . | nindent 4 }}
+data:
+  UMBA_GATEWAY_HOST: {{ .Values.gateway.config.UMBA_GATEWAY_HOST | quote }}
+  UMBA_GATEWAY_PORT: {{ .Values.gateway.config.UMBA_GATEWAY_PORT | quote }}
+  UMBA_GATEWAY_DATA_DIR: {{ .Values.gateway.config.UMBA_GATEWAY_DATA_DIR | quote }}
+  {{- if .Values.database.kind }}
+  UMBA_GATEWAY_DATABASE: {{ .Values.database.kind | quote }}
+  {{- end }}
+  {{- if .Values.database.url }}
+  UMBA_GATEWAY_DATABASE_URL: {{ .Values.database.url | quote }}
+  {{- end }}
+  UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES: {{ .Values.gateway.config.UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES | quote }}
+  UMBA_GATEWAY_ALLOW_INSECURE_ENGINES: {{ .Values.gateway.config.UMBA_GATEWAY_ALLOW_INSECURE_ENGINES | quote }}
+  UMBA_GATEWAY_COOKIE_SECURE: {{ .Values.gateway.config.UMBA_GATEWAY_COOKIE_SECURE | quote }}
+  UMBA_GATEWAY_SESSION_TTL_SECONDS: {{ .Values.gateway.config.UMBA_GATEWAY_SESSION_TTL_SECONDS | quote }}
+  UMBA_GATEWAY_MAX_BODY_BYTES: {{ .Values.gateway.config.UMBA_GATEWAY_MAX_BODY_BYTES | quote }}
+  UMBA_GATEWAY_PROXY_TIMEOUT_MS: {{ .Values.gateway.config.UMBA_GATEWAY_PROXY_TIMEOUT_MS | quote }}
+  UMBA_GATEWAY_TRUST_PROXY: {{ .Values.gateway.config.UMBA_GATEWAY_TRUST_PROXY | quote }}
+  {{- if .Values.gateway.adminEmail }}
+  UMBA_GATEWAY_ADMIN_EMAIL: {{ .Values.gateway.adminEmail | quote }}
+  {{- end }}
+  {{- if .Values.gateway.adminName }}
+  UMBA_GATEWAY_ADMIN_NAME: {{ .Values.gateway.adminName | quote }}
+  {{- end }}
+  {{- if .Values.gateway.bootstrapToken }}
+  UMBA_GATEWAY_BOOTSTRAP_TOKEN: {{ .Values.gateway.bootstrapToken | quote }}
+  {{- end }}
+  {{- if .Values.gateway.encryptionKey }}
+  UMBA_GATEWAY_ENCRYPTION_KEY: {{ .Values.gateway.encryptionKey | quote }}
+  {{- end }}
+{{- end }}

@@ -8,10 +8,11 @@ container. This guide covers the deployment assets in this repository:
 | `deploy/docker/Dockerfile` | Multi-stage production image (Debian build, Debian slim runtime) |
 | `deploy/docker/entrypoint.sh` | Fail-closed startup: no password, no server |
 | `deploy/docker/healthcheck.sh` | Authenticated `/api/info` probe |
-| `deploy/compose/` | Base stack plus dev, staging and production overlays, optional Caddy TLS |
-| `deploy/kubernetes/base` | Kustomize base: Deployment, Service, PVCs, probes, NetworkPolicy, PDB, backup CronJob |
-| `deploy/kubernetes/overlays` | Local (kind), staging and production overlays |
-| `deploy/helm/umba-code` | Helm chart for the same workload |
+| `deploy/docker/gateway.Dockerfile` | Non-root gateway image (UID 10001), read-only root filesystem, healthcheck |
+| `deploy/compose/compose.gateway.yaml` | Gateway overlay: SQLite, loopback engine, single replica |
+| `deploy/kubernetes/base` | Kustomize base: Deployment, Service, PVCs, probes, NetworkPolicy, PDB, backup CronJob, plus gateway Deployment/Service/ConfigMap/PVC and PostgreSQL StatefulSet/Service |
+| `deploy/kubernetes/overlays` | Local (kind, SQLite), Enterprise (PostgreSQL, 3 replicas) and Production (PostgreSQL, 3 replicas, TLS ingress) overlays |
+| `deploy/helm/umba-code` | Helm chart for the same workload, with `gateway.enabled` sub-component |
 | `packages/devops` | Local control plane: audited, approval-gated Docker/Compose/Kubernetes operations |
 | `.github/workflows` | Verify, release and deploy pipelines |
 
@@ -87,6 +88,53 @@ deployments; an external load balancer is equally valid.
 State lives in the `umba-data` and `umba-workspace` volumes. `docker compose
 down` keeps them; `down -v` destroys them.
 
+## 2b. Gateway overlay (Compose)
+
+The gateway is a separate service that authenticates users, registers workspaces
+(pointing at running engines), and proxies a curated engine API with RBAC and
+audit. It does not share the engine's SQLite volume.
+
+Create the gateway admin password secret once:
+
+```sh
+mkdir -p deploy/compose/secrets
+openssl rand -base64 48 > deploy/compose/secrets/gateway_admin_password.txt
+chmod 600 deploy/compose/secrets/gateway_admin_password.txt
+```
+
+Development (builds the gateway from this checkout; engine URL on the Compose
+network, plain HTTP allowed only inside the private network):
+
+```sh
+docker compose -f deploy/compose/compose.yaml \
+  -f deploy/compose/compose.dev.yaml \
+  -f deploy/compose/compose.gateway.yaml \
+  -p umba-code up -d --no-build
+```
+
+The gateway listens on `127.0.0.1:8090` (override with
+`UMBA_GATEWAY_LOOPBACK_PORT`). Sign in as the configured admin, then add a
+workspace:
+
+```sh
+curl -s -c gw.cookies -X POST http://127.0.0.1:8090/api/gateway/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email":"owner@example.com","password":"<gateway admin password>"}'
+CSRF=$(awk '$6=="umba_gateway_csrf"{print $7}' gw.cookies)
+curl -s -b gw.cookies -X POST http://127.0.0.1:8090/api/gateway/workspaces \
+  -H 'content-type: application/json' -H "x-umba-csrf: $CSRF" \
+  -d '{"name":"Local","engineUrl":"http://umba-code:4096","enginePassword":"<engine password>"}'
+```
+
+Proxy calls use the returned workspace ID:
+
+```sh
+curl -s -b gw.cookies "http://127.0.0.1:8090/api/gateway/workspaces/<id>/engine/session"
+```
+
+Fail-closed behaviour: without `UMBA_GATEWAY_ADMIN_*` or a bootstrap token the
+gateway exits with status 1 and serves nothing.
+
 ## 3. Kubernetes (Kustomize)
 
 ```sh
@@ -113,11 +161,19 @@ kubectl apply -k deploy/kubernetes/overlays/staging
 kubectl apply -k deploy/kubernetes/overlays/production
 ```
 
+Gateway overlays:
+
+- `overlays/local` — SQLite gateway, one replica, NodePort `30809`, loopback and insecure engine URLs enabled (local only).
+- `overlays/enterprise` — PostgreSQL gateway, three replicas, RollingUpdate, secure cookies, HTTPS origins.
+- `overlays/production` — PostgreSQL gateway, three replicas, RollingUpdate, secure cookies, TLS ingress at `app.code.umbaconsulting.com/api/gateway`.
+
 Set an immutable image tag before applying in CI:
 
 ```sh
 cd deploy/kubernetes/overlays/production
-kustomize edit set image ghcr.io/umba-consulting-engineers/umba-code=ghcr.io/umba-consulting-engineers/umba-code:v2.5.1-umba.1
+kustomize edit set image \
+  ghcr.io/umba-consulting-engineers/umba-code=ghcr.io/umba-consulting-engineers/umba-code:v2.5.1-umba.1 \
+  ghcr.io/umba-consulting-engineers/umba-gateway=ghcr.io/umba-consulting-engineers/umba-gateway:v0.1.0
 kustomize build . | kubectl apply -f -
 ```
 
@@ -157,6 +213,26 @@ The chart mirrors the Kustomize base and adds:
 - backup retention and schedule,
 - a hard `fail` when `autoscaling.enabled=true` while `replicaCount` is 1, because
   SQLite cannot be shared across replicas.
+
+Gateway sub-component (opt-in):
+
+```sh
+helm template umba deploy/helm/umba-code --namespace umba-code \
+  --set gateway.enabled=true \
+  --set gateway.adminPassword='<min-12-chars>' \
+  --set gateway.adminEmail='owner@example.com' \
+  --set database.kind=postgres \
+  --set database.url='postgres://postgres:<pw>@umba-postgres:5432/umba_gateway' \
+  --set serverPassword='<engine password>' \
+  > rendered.yaml
+kubectl apply -f rendered.yaml
+```
+
+- `gateway.enabled` deploys the gateway ServiceAccount, ConfigMap, Secret, PVC, Deployment, Service and optional Ingress.
+- `database.kind=sqlite` forces `replicaCount: 1` and `Recreate` (single-writer).
+- `database.kind=postgres` enables multiple gateway replicas with RollingUpdate.
+- `gateway.existingSecret` / `gateway.adminPassword` supply the admin password; the template fails when neither is set.
+- `gateway.ingress.enabled=true` adds a TLS ingress at `gateway.ingress.path` (default `/api/gateway`).
 
 ## 5. Backups and restore
 
@@ -304,7 +380,13 @@ Helm v4.3.0. The kind cluster and its volumes were deleted after the run; the
 | Backup | `kubectl create job --from=cronjob/umba-code-backup …` | 1.2 MB snapshot, `PRAGMA integrity_check` returned `ok`, retention applied |
 | Restore | scale to 0, copy snapshot over the data volume, scale to 1 | previously deleted session reappeared in `/api/session` |
 | Rollout | `kubectl rollout restart`; `kubectl rollout undo` | both completed; SQLite data survived both pods |
+| Gateway fail-closed | `docker run --rm umba-gateway:dev` | exit 1: "Set UMBA_GATEWAY_ADMIN_EMAIL..." |
+| Gateway auth | Docker run with `UMBA_GATEWAY_ADMIN_*` | health `ok`; `/api/info` 401/200; login 200; session cookie HttpOnly+CSRF |
+| Gateway engine proxy | Compose stack + real `opencode serve` engine | workspace created; `/engine/info` returns `2.5.1-umba.dev`; cross-workspace `404`; viewer write `403`; engine down `503 workspace_offline`; SSE stream `200 text/event-stream` |
+| Gateway PostgreSQL | Disposable `postgres:17.6` container | migration runs; user created and authenticated; workspace isolation; data intact across reconnect; container removed after test |
+| Gateway image | `docker build -f deploy/docker/gateway.Dockerfile -t umba-gateway:dev .` | exit 0, non-root UID 10001, read-only root, healthcheck passes |
 
 Not exercised in this record: the production ingress/TLS overlay, hosted CI,
-multi-node failure injection, and external-database scaling. SQLite remains
-single-writer, so one replica with `Recreate` is still the required default.
+multi-node failure injection, and external-database scaling beyond a single
+disposable PostgreSQL container. SQLite remains single-writer, so one replica
+with `Recreate` is still the required default for SQLite mode.

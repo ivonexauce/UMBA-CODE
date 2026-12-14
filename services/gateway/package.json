@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@umba/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE multi-user workspace gateway: identity, RBAC, workspace isolation, curated engine proxy and audit log",
+  "license": "MIT",
+  "bin": {
+    "umba-gateway": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test",
+    "typecheck": "bun check --no-script"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

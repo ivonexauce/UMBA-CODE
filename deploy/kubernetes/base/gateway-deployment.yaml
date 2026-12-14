@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: umba-gateway
+  labels:
+    app.kubernetes.io/name: umba-gateway
+    app.kubernetes.io/part-of: umba-code
+spec:
+  # SQLite is a single-writer store; keep replicas at 1 unless the database
+  # kind is postgres. Set replicas > 1 only via the enterprise/cloud overlays
+  # that switch UMBA_GATEWAY_DATABASE to postgres.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: umba-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: umba-gateway
+        app.kubernetes.io/part-of: umba-code
+    spec:
+      serviceAccountName: umba-gateway
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: ghcr.io/umba-consulting-engineers/umba-gateway:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: umba-gateway-config
+          env:
+            - name: UMBA_GATEWAY_ADMIN_PASSWORD_FILE
+              value: /run/secrets/gateway_admin_password
+            - name: UMBA_GATEWAY_ENCRYPTION_KEY_FILE
+              value: /run/secrets/gateway_encryption_key
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+              ephemeral-storage: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 4
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: gateway-secrets
+              mountPath: /run/secrets
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: umba-gateway-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: gateway-secrets
+          secret:
+            secretName: umba-gateway-secrets
+            defaultMode: 0440

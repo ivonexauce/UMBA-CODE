@@ -10,6 +10,8 @@ resources:
 images:
   - name: ghcr.io/umba-consulting-engineers/umba-code
     newTag: dev
+  - name: ghcr.io/umba-consulting-engineers/umba-gateway
+    newTag: dev
 
 patches:
   - target:
@@ -80,3 +82,59 @@ patches:
           ports:
             - protocol: TCP
               port: 4096
+  # Local gateway: SQLite, NodePort, loopback + insecure engine URLs allowed.
+  - target:
+      kind: Deployment
+      name: umba-gateway
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: "1"
+            memory: 512Mi
+  - target:
+      kind: ConfigMap
+      name: umba-gateway-config
+    patch: |-
+      - op: replace
+        path: /data/UMBA_GATEWAY_DATABASE
+        value: sqlite
+      - op: replace
+        path: /data/UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES
+        value: "1"
+      - op: replace
+        path: /data/UMBA_GATEWAY_ALLOW_INSECURE_ENGINES
+        value: "1"
+      - op: replace
+        path: /data/UMBA_GATEWAY_COOKIE_SECURE
+        value: "false"
+      - op: add
+        path: /data/UMBA_GATEWAY_PUBLIC_ORIGIN
+        value: "http://localhost:18092"
+      - op: add
+        path: /data/UMBA_GATEWAY_ALLOWED_ORIGINS
+        value: "http://localhost:18092"
+  - target:
+      kind: Service
+      name: umba-gateway
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: NodePort
+      - op: add
+        path: /spec/ports/0/nodePort
+        value: 30809
+  - target:
+      kind: PersistentVolumeClaim
+      name: umba-gateway-data
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 2Gi

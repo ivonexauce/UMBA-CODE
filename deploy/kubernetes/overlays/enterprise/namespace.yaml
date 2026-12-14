@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: umba-code-enterprise
+  labels:
+    app.kubernetes.io/part-of: umba-code
+    umba.consulting/environment: enterprise

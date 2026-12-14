@@ -1,0 +1,72 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: umba-code-enterprise
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+images:
+  - name: ghcr.io/umba-consulting-engineers/umba-code
+    newTag: 2.5.1-umba.0
+  - name: ghcr.io/umba-consulting-engineers/umba-gateway
+    newTag: 0.1.0
+
+patches:
+  # Enterprise gateway: PostgreSQL backend, multiple replicas, secure cookies.
+  - target:
+      kind: Deployment
+      name: umba-gateway
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+      - op: replace
+        path: /spec/strategy
+        value:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 1Gi
+  - target:
+      kind: ConfigMap
+      name: umba-gateway-config
+    patch: |-
+      - op: replace
+        path: /data/UMBA_GATEWAY_DATABASE
+        value: postgres
+      - op: add
+        path: /data/UMBA_GATEWAY_DATABASE_URL
+        value: "postgres://postgres:$(POSTGRES_PASSWORD)@umba-postgres:5432/umba_gateway"
+      - op: replace
+        path: /data/UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES
+        value: "0"
+      - op: replace
+        path: /data/UMBA_GATEWAY_ALLOW_INSECURE_ENGINES
+        value: "0"
+      - op: replace
+        path: /data/UMBA_GATEWAY_COOKIE_SECURE
+        value: "true"
+      - op: add
+        path: /data/UMBA_GATEWAY_PUBLIC_ORIGIN
+        value: "https://app.code.umbaconsulting.com"
+      - op: add
+        path: /data/UMBA_GATEWAY_ALLOWED_ORIGINS
+        value: "https://app.code.umbaconsulting.com,https://code.umbaconsulting.com"
+  - target:
+      kind: PersistentVolumeClaim
+      name: umba-gateway-data
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 20Gi

@@ -5,15 +5,24 @@ kind: Kustomization
 # there. This keeps local, staging and production clusters independent.
 resources:
   - serviceaccount.yaml
+  - gateway-serviceaccount.yaml
   - configmap.yaml
+  - gateway-configmap.yaml
   - pvc-data.yaml
   - pvc-workspace.yaml
   - pvc-backup.yaml
+  - pvc-gateway-data.yaml
   - deployment.yaml
+  - gateway-deployment.yaml
   - service.yaml
+  - gateway-service.yaml
   - networkpolicy.yaml
   - pdb.yaml
   - backup-cronjob.yaml
+  # PostgreSQL is present in the base but not enabled by default. Overlays that
+  # switch UMBA_GATEWAY_DATABASE to postgres should also enable this resource.
+  - postgres-statefulset.yaml
+  - postgres-service.yaml
 
 labels:
   - pairs:

@@ -1,0 +1,63 @@
+# UMBA CODE — gateway overlay.
+#
+# Use together with the base stack:
+#   docker compose -f deploy/compose/compose.yaml \
+#     -f deploy/compose/compose.gateway.yaml up -d
+#
+# Create the two secrets first:
+#   openssl rand -base64 48 > deploy/compose/secrets/gateway_admin_password.txt
+#   openssl rand -base64 48 > deploy/compose/secrets/opencode_password.txt
+#   chmod 600 deploy/compose/secrets/*.txt
+#
+# The gateway talks to the engine over the private Compose network. The engine
+# URL is plain HTTP inside that network, so the overlay explicitly enables
+# insecure engine URLs; never enable that for a public engine URL.
+
+name: umba-code
+
+services:
+  gateway:
+    image: "${UMBA_GATEWAY_IMAGE:-ghcr.io/umba-consulting-engineers/umba-gateway}:${UMBA_TAG:-dev}"
+    depends_on:
+      umba-code:
+        condition: service_healthy
+    environment:
+      UMBA_GATEWAY_HOST: "0.0.0.0"
+      UMBA_GATEWAY_PORT: "8090"
+      UMBA_GATEWAY_DATA_DIR: /data
+      UMBA_GATEWAY_DATABASE: sqlite
+      UMBA_GATEWAY_ADMIN_EMAIL: "${UMBA_GATEWAY_ADMIN_EMAIL:-owner@example.com}"
+      UMBA_GATEWAY_ADMIN_NAME: "${UMBA_GATEWAY_ADMIN_NAME:-Owner}"
+      UMBA_GATEWAY_ADMIN_PASSWORD_FILE: /run/secrets/gateway_admin_password
+      UMBA_GATEWAY_PUBLIC_ORIGIN: "${UMBA_GATEWAY_PUBLIC_ORIGIN:-http://localhost:8090}"
+      UMBA_GATEWAY_ALLOWED_ORIGINS: "${UMBA_GATEWAY_ALLOWED_ORIGINS:-http://localhost:8090}"
+      UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES: "0"
+      UMBA_GATEWAY_ALLOW_INSECURE_ENGINES: "1"
+      UMBA_GATEWAY_DEFAULT_WORKSPACE_NAME: "${UMBA_GATEWAY_DEFAULT_WORKSPACE_NAME:-Local workspace}"
+      UMBA_GATEWAY_DEFAULT_ENGINE_URL: "http://umba-code:4096"
+      UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD_FILE: /run/secrets/opencode_password
+    secrets:
+      - gateway_admin_password
+      - opencode_password
+    volumes:
+      - umba-gateway-data:/data
+    ports:
+      - "127.0.0.1:${UMBA_GATEWAY_LOOPBACK_PORT:-8090}:8090"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 20s
+    networks:
+      - umba
+
+volumes:
+  umba-gateway-data:
+
+secrets:
+  gateway_admin_password:
+    file: ./secrets/gateway_admin_password.txt
