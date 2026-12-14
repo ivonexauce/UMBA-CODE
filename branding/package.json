@@ -1,0 +1,12 @@
+{
+  "name": "@umba/brand-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

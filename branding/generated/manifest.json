@@ -1,0 +1,26 @@
+{
+  "generatedBy": "branding/scripts/generate.mjs",
+  "source": "branding/assets",
+  "files": {
+    "icons/icon-16.png": "191a7b8e7c7402125e2f68f26d3aa7337670a18532e3d2ed6a3b3e48be1debf1",
+    "icons/icon-24.png": "8aac4dd5f0bb0a925aae5d23361f53cb35b8204e52cfd3a6197de04b71f8250f",
+    "icons/icon-32.png": "0d3a6155f278b17ccaaf96e0df62626e3c14137e023c4f80a1f2fb7b11f97da3",
+    "icons/icon-48.png": "8dca4ded206154a7063a91ddd8fa4a99e5235946e6290c3201591ec377fd9615",
+    "icons/icon-64.png": "acb230c722d54732d194a309d759c178df5d05b279bc2e10321179cd3a1d80f6",
+    "icons/icon-128.png": "1538e6041a72dcebb1828f30643ea907719700b31e45eba6cb0fac052b0ad1ef",
+    "icons/icon-256.png": "49a511f6432afd09d0685d79fd6af22574b11814b9eb6a80f4f030687662de3e",
+    "icons/icon-512.png": "f13125f01ff5f56b60a45d640b5efbe571ac386de06c716a084fc6fc64928761",
+    "icons/icon-1024.png": "f8ea19693f792f4853ab33d050fe813721ed5ab6fadab31385a6462e7095e9f4",
+    "icons/icon.ico": "cf46bd7046a261b035964c43cb58c22faf685c684fd8c0521047a27cae82c615",
+    "icons/icon.icns": "8b7217830e9ea2c3b6854079a2508d2a117a04ccd22bcc0ba0a4a1b9f75338be",
+    "favicon/favicon-16.png": "84ece6adcb96a07499b1188de15667be21f924f6f3071b3b14f729e10eb39a73",
+    "favicon/favicon-32.png": "97b5804e1e2cd95279614f50b2b43c60ae1fef87430954c013e525edb0a18948",
+    "favicon/favicon-48.png": "93e1388001351841030c75a9baa6edc894a17ee1a55a716ba1e6979f44afe389",
+    "favicon/apple-touch-icon.png": "c627d6dc2c0929eb035b1c65472667e2b6582cf1e8854ff3525c6e61e84f63fc",
+    "favicon/android-chrome-192.png": "7b99cd2754bde7cedfe28a7b65e7a84132466a79f048ca61194edbb67a2b39d5",
+    "favicon/android-chrome-512.png": "9d4be7825dc86f1654bcd6a90f7bf8f8fd8c4c7f5988080c5e59923c86279377",
+    "lockup.png": "9c27bc1d6669e7eb118d0ab15765a17c4a215492087546beb85d752f54ac2f2b",
+    "lockup@1x.png": "06b23a07e016badd85774ce650e8e49fedf6d12e05321179173d9bb267968cce",
+    "og.png": "a6ae08e327e1bb132f1422b70c86b38a8a51e0d04ddc126007fb0f5bf029baba"
+  }
+}

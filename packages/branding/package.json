@@ -1,0 +1,19 @@
+{
+  "name": "@umba/branding",
+  "version": "2.5.1-umba.1",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE brand tokens and product metadata",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "bun check --no-script"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

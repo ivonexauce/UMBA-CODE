@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="UMBA CODE — Your AI Engineering Workforce.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14243A"/>
+      <stop offset="1" stop-color="#101318"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#B49A63" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <g transform="translate(96 96) scale(0.56)">
+    <rect width="512" height="512" rx="116" fill="#101318"/>
+    <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#B49A63" stroke-opacity="0.28" stroke-width="3"/>
+    <path d="M120 420 V236 C120 148 178 96 256 96 C334 96 392 148 392 236 V420" fill="none" stroke="#B49A63" stroke-width="48"/>
+    <rect x="236" y="316" width="40" height="40" rx="4" fill="#F7F5F0"/>
+  </g>
+  <text x="440" y="220" font-family="Inter Tight, Inter, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="2" fill="#F7F5F0">UMBA <tspan fill="#B49A63">CODE</tspan></text>
+  <text x="442" y="286" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#A7B4C4">Your AI Engineering Workforce.</text>
+  <line x1="442" y1="330" x2="1104" y2="330" stroke="#B49A63" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="442" y="386" font-family="JetBrains Mono, Menlo, monospace" font-size="22" fill="#B49A63">code.umbaconsulting.com</text>
+  <text x="442" y="510" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#8FA5BC">Secure browser agents · Desktop · Web · Mobile</text>
+</svg>

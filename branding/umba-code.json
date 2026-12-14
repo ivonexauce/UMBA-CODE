@@ -1,0 +1,204 @@
+{
+  "product": {
+    "name": "UMBA CODE",
+    "shortName": "UMBA",
+    "slug": "umba-code",
+    "tagline": "Your AI Engineering Workforce.",
+    "description": "A secure, cross-platform AI software engineering ecosystem for planning, building, reviewing and operating software with specialised agents.",
+    "company": "UMBA Consulting Engineers",
+    "companyUrl": "https://umbaconsulting.com",
+    "license": "MIT",
+    "engine": "OpenCode",
+    "engineRepository": "https://github.com/anomalyco/opencode",
+    "version": "2.5.1-umba.1"
+  },
+  "urls": {
+    "website": "https://code.umbaconsulting.com",
+    "app": "https://app.code.umbaconsulting.com",
+    "docs": "https://docs.code.umbaconsulting.com",
+    "download": "https://code.umbaconsulting.com/download",
+    "extension": "https://code.umbaconsulting.com/browser-extension",
+    "support": "https://umbaconsulting.com",
+    "privacy": "https://code.umbaconsulting.com/privacy",
+    "security": "https://code.umbaconsulting.com/security"
+  },
+  "platform": {
+    "bundleId": "com.umbaconsulting.code",
+    "windowsAppId": "com.umbaconsulting.code",
+    "urlScheme": "umba-code",
+    "extensionId": null,
+    "extensionOriginPolicy": "pin-on-pair",
+    "extensionName": "UMBA CODE Browser Assistant",
+    "extensionShortName": "UMBA Browser",
+    "extensionDescription": "Connect your real browser to UMBA CODE AI agents. Let authorised agents inspect webpages, navigate tabs, interact with websites, capture screenshots and test web applications through controlled browser sessions.",
+    "bridgeHost": "127.0.0.1",
+    "bridgePort": 4517
+  },
+  "colors": {
+    "navy": {
+      "950": "#0A1220",
+      "900": "#101318",
+      "800": "#14243A",
+      "700": "#1C304A",
+      "600": "#27405F",
+      "500": "#3A5677",
+      "400": "#5C7897",
+      "300": "#8FA5BC",
+      "200": "#C3D0DC",
+      "100": "#E4EAF0",
+      "50": "#F2F5F8"
+    },
+    "gold": {
+      "700": "#8A7448",
+      "600": "#A3894F",
+      "500": "#B49A63",
+      "400": "#C4AD7C",
+      "300": "#D5C29A",
+      "200": "#E7DBC0",
+      "100": "#F5EFE2"
+    },
+    "ivory": {
+      "50": "#FFFDF8",
+      "100": "#F7F5F0",
+      "200": "#EDE9E0",
+      "300": "#DDD7C9"
+    },
+    "semantic": {
+      "success": "#2F7D5D",
+      "successMuted": "#E3F1EA",
+      "warning": "#A66A16",
+      "warningMuted": "#F8EEDC",
+      "danger": "#B0443C",
+      "dangerMuted": "#F7E5E3",
+      "info": "#37658F",
+      "infoMuted": "#E4EDF5"
+    }
+  },
+  "typography": {
+    "display": "'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "body": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "scale": {
+      "xs": "0.75rem",
+      "sm": "0.875rem",
+      "base": "1rem",
+      "lg": "1.125rem",
+      "xl": "1.25rem",
+      "2xl": "1.5rem",
+      "3xl": "2rem",
+      "4xl": "2.75rem",
+      "5xl": "3.75rem",
+      "6xl": "5rem"
+    }
+  },
+  "design": {
+    "radius": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "xl": "24px",
+      "pill": "999px"
+    },
+    "space": {
+      "1": "4px",
+      "2": "8px",
+      "3": "12px",
+      "4": "16px",
+      "5": "24px",
+      "6": "32px",
+      "7": "48px",
+      "8": "64px",
+      "9": "96px"
+    },
+    "maxWidth": "1200px",
+    "transition": "180ms cubic-bezier(0.2, 0.7, 0.3, 1)"
+  },
+  "agents": [
+    {
+      "id": "architect",
+      "name": "UMBA Architect",
+      "role": "System design, boundaries, data flow and technical decision records.",
+      "tools": ["read", "search", "write-docs", "mermaid"],
+      "browser": false
+    },
+    {
+      "id": "developer",
+      "name": "UMBA Developer",
+      "role": "Implementation inside approved workspaces, following repository conventions.",
+      "tools": ["read", "write", "edit", "shell-approved", "search"],
+      "browser": false
+    },
+    {
+      "id": "debugger",
+      "name": "UMBA Debugger",
+      "role": "Reproduction, evidence gathering and root-cause analysis before fixes.",
+      "tools": ["read", "search", "shell-approved", "test"],
+      "browser": false
+    },
+    {
+      "id": "qa",
+      "name": "UMBA QA",
+      "role": "Test design, browser verification and release evidence.",
+      "tools": ["read", "test", "browser-inspect", "browser-interact", "screenshot"],
+      "browser": true
+    },
+    {
+      "id": "security",
+      "name": "UMBA Security",
+      "role": "Threat modelling, dependency and secret review, least-privilege verification.",
+      "tools": ["read", "search", "audit", "browser-read-only"],
+      "browser": "read-only"
+    },
+    {
+      "id": "devops",
+      "name": "UMBA DevOps",
+      "role": "Infrastructure, pipelines, observability and release engineering.",
+      "tools": ["read", "shell-approved", "pipeline"],
+      "browser": false
+    },
+    {
+      "id": "documentation",
+      "name": "UMBA Documentation",
+      "role": "Reference material, runbooks and changelogs that match shipped behaviour.",
+      "tools": ["read", "search", "write-docs"],
+      "browser": false
+    },
+    {
+      "id": "researcher",
+      "name": "UMBA Researcher",
+      "role": "Technical research with cited sources and explicit uncertainty.",
+      "tools": ["read", "web-search", "browser-read-only"],
+      "browser": "read-only"
+    },
+    {
+      "id": "browser",
+      "name": "UMBA Browser Agent",
+      "role": "Inspect and operate explicitly authorised browser tabs and test web applications.",
+      "tools": ["browser-inspect", "browser-interact", "screenshot", "diagnostics", "handoff"],
+      "browser": "granted-only"
+    }
+  ],
+  "theme": {
+    "desktopDefault": "UMBA CODE",
+    "dark": {
+      "background": "#101318",
+      "surface": "#14243A",
+      "surfaceRaised": "#1C304A",
+      "text": "#F7F5F0",
+      "muted": "#A7B4C4",
+      "accent": "#B49A63",
+      "accentText": "#101318",
+      "border": "#2A3B52"
+    },
+    "light": {
+      "background": "#F7F5F0",
+      "surface": "#FFFDF8",
+      "surfaceRaised": "#F2F5F8",
+      "text": "#14243A",
+      "muted": "#5C6B7A",
+      "accent": "#8A7448",
+      "accentText": "#FFFDF8",
+      "border": "#DDD7C9"
+    }
+  }
+}
