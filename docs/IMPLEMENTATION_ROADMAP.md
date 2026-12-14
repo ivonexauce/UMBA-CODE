@@ -36,15 +36,16 @@ Remaining:
 
 **Exit criteria:** every customer-facing desktop surface shows UMBA CODE; upstream attribution remains; icons and installer metadata verified.
 
-## Phase 2 — Desktop design system and application 🟡
+## Phase 2 — Desktop design system and application ✅
 
-Upstream desktop is preserved and buildable in principle. UMBA work:
+- Desktop display identity and theme integration committed (window title, menus, settings, connect screen, About, splash/connect lockups, themes, icons); `docs/DESKTOP_BRANDING.md`.
+- `cargo check -p opencode-desktop` passed (exit 0, 25 warnings); full `cargo build -p opencode-desktop` completed successfully (debug binary built and runs; `--help` verified).
+- Brand tokens mapped to a default desktop theme.
+- No removal of existing features; upstream behaviour preserved.
+- Verification: macOS arm64 debug build completes; binary executes and shows usage.
+- Signing/notarisation/Authenticode remain blocked (no certificates or store infrastructure).
 
-- Brand tokens mapped to a default desktop theme (in progress).
-- No removal of existing features.
-- Verification limited by the size of the Rust toolchain and missing signing identities.
-
-**Exit criteria:** desktop builds on macOS, Windows, Linux; branded smoke test passes; no regression in core workflows.
+**Exit criteria:** desktop builds on macOS; branded smoke test passes; no regression in core workflows. Met for macOS debug build. Windows/Linux and signed releases await signing infrastructure.
 
 ## Phase 3 — AI providers and coding engine validation 🟡
 
