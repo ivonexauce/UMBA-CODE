@@ -57,10 +57,13 @@ Upstream desktop is preserved and buildable in principle. UMBA work:
 
 ## Phase 4 — Specialised agents 🟡
 
-- Nine agent identities and tool policies defined in `branding/umba-code.json` and documented in `AGENT_ARCHITECTURE.md`.
-- Engine-level agent materialisation and permission wiring remain to be integrated with the desktop/gateway configuration.
+- Six project agents defined in `.opencode/agent/`: architect, engineer, reviewer, security, operator and docs, plus the upstream translator.
+- All six use `mode: all`, so they can be selected as primary agents or delegated as subagents.
+- Explicit permission blocks: architect/reviewer/security/docs cannot edit code; operator cannot run `docker`, `kubectl` or `helm` directly and has no approve/apply tool; engineer can edit and run tests but cannot push.
+- Loaded by a real server and verified through `/api/agent`: ids, modes and permission sets are present. See `docs/AGENTS.md`.
+- Remaining: model-backed task evaluations, prompt-injection regression fixtures, and browser-specific roles.
 
-**Exit criteria:** agents load from configuration; browser permissions are denied by default except QA/Browser (interact) and Security/Research (read-only); policy tests pass.
+**Exit criteria:** agents load from configuration; permissions are enforced by the engine; real tasks complete with an approved provider key. Loading and permission wiring are verified; task evaluations are not.
 
 ## Phase 5 — Chrome extension and local browser bridge ✅
 
@@ -84,53 +87,60 @@ Upstream desktop is preserved and buildable in principle. UMBA work:
 
 **Exit criteria:** an MCP client lists tools and drives a fake extension end-to-end; malicious page text remains data; sensitive fields are blocked.
 
-## Phase 7 — Secure remote workspace backend 🟡
+## Phase 7 — Secure remote workspace backend ⬜
 
-- `services/gateway`: Bun HTTP service with users, sessions, RBAC, workspace registry, audit log, allowlisted engine proxy, SSE passthrough, health endpoint, rate limits.
-- Web console API and static client.
-- Deployment hardening and Postgres adapter planned for multi-instance.
+- A standalone multi-user gateway is **not implemented**. `services/gateway` is still an empty placeholder.
+- What exists instead: the upstream server's Basic auth, pairing tokens, managed remote-access denial policy and CORS allowlist, plus the read-only web console that connects directly to an engine.
+- Remaining: users, sessions, workspace registry, RBAC, engine proxy, audit store and Postgres adapter. This is required before offering `app.code.umbaconsulting.com` as a multi-tenant hosted console.
 
-**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass.
+**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass. Not met.
 
 ## Phase 8 — Web application 🟡
 
-- Responsive web console served by the gateway: sign-in, workspace dashboard, sessions, prompt, live events, approvals, diff review, browser policy link.
-- Uses the same brand tokens and accessible components.
-- No direct terminal or engine credentials in the browser.
+- Static read-only console in `apps/web-console`: engine URL and password form, `/api/info`, session list, text transcript, disconnect and refresh.
+- HTTPS is enforced for non-loopback engines; credentials in URLs are rejected; only text parts are rendered, never tool output or reasoning.
+- PWA manifest and maskable icons; Capacitor wraps the same build.
+- Verified in real headless Chrome against a real `opencode serve` instance: login, session list, session selection and empty transcript.
+- Remaining: sending prompts, live events, approvals, diff review and browser-policy controls. Those need the gateway or authenticated write APIs.
 
-**Exit criteria:** end-to-end session against a real engine; mobile-responsive; CSRF and session tests pass.
+**Exit criteria:** end-to-end read flow against a real engine works (met); prompt/approval flows and CSRF tests are not implemented.
 
 ## Phase 9 — Android application 🟡
 
-- Expo/React Native source with secure store, biometrics, workspace dashboard, sessions, prompts, approvals, notifications, settings.
-- No Android SDK in this environment; build and device verification pending.
+- Capacitor shell configuration, launcher icon and splash, and a preflight validator around the web console build.
+- `capacitor.config.json` pins the package id, HTTPS-only navigation, no mixed content and an explicit host allowlist.
+- No generated `android/` project, no Android SDK and no emulator in this environment. Nothing is signed or store-ready.
+- Remaining: generate the native project, add secure storage/biometrics, device tests and a Play listing.
 
-**Exit criteria:** signed AAB/APK; device tests for auth, biometrics, rotation, network loss; Play listing.
+**Exit criteria:** signed AAB/APK; device tests for auth, biometrics, rotation, network loss; Play listing. Blocked by tooling and credentials.
 
 ## Phase 10 — iOS application 🟡
 
-- Shared Expo client with Face ID/Touch ID, keychain, iPad layout.
-- No full Xcode or signing identity in this environment; build and TestFlight pending.
+- The same Capacitor shell configuration, with app-bound domains enabled and launcher assets generated from the UMBA mark.
+- No full Xcode, generated `ios/` project or signing identity in this environment. Nothing is signed or TestFlight-ready.
+- Remaining: generate the native project, keychain/biometric unlock, device tests and App Store review.
 
-**Exit criteria:** signed IPA; TestFlight; iPhone/iPad lifecycle tests; App Store review.
+**Exit criteria:** signed IPA; TestFlight; iPhone/iPad lifecycle tests; App Store review. Blocked by tooling and credentials.
 
 ## Phase 11 — Website and download centre ✅
 
-- Static, accessible, responsive site generated from typed content.
-- Pages: home, features, agents, models, browser extension, download, enterprise, docs, changelog, security, privacy, about, contact, support.
-- Download centre reads release metadata and shows no download button when an artifact is absent.
-- Brand assets, favicons, OG image, sitemap, robots, and JSON-LD.
-- Build and link verification tests.
+- Static, dependency-free site in `apps/website` with three pages: home, download centre and licensing/notices.
+- Download catalogue validated at build time: HTTPS or safe local paths, SHA-256, size, version, dates, unique ids/URLs; `available` without an artefact fails the build.
+- The shipped catalogue publishes zero artefacts. Desktop, mobile, web and store builds are honestly marked planned/preview.
+- Brand lockup, favicons, OG image, sitemap, robots, strict CSP, and no inline styles or scripts.
+- 8 catalogue tests, build check, and a real-Chrome smoke test with desktop/mobile screenshots and zero browser errors.
 
-**Exit criteria:** build succeeds; links/assets verify; no fabricated claims; no artifactless download buttons.
+**Exit criteria:** build succeeds; assets render in Chrome; no fabricated claims; no artifactless download buttons. Met for the three shipped pages. Additional marketing pages remain optional work.
 
 ## Phase 12 — CI/CD and distribution 🟡
 
-- UMBA workflows for brand verification, extension build, bridge/MCP tests, website build, gateway tests, and release metadata validation.
-- Existing upstream desktop workflows retained; UMBA signing/release workflow requires secrets that are not present.
-- Chrome Web Store, Apple, Android, and signing requirements documented.
+- `umba-verify.yml`: workspace tests, extension tests/build, Compose config for dev/staging/prod, Helm lint/template, strict kubeconform for 35 rendered resources, production image build and Trivy scan.
+- `umba-release.yml`: multi-arch GHCR build, manifest, cosign signing and GitHub release. It fails closed without the required repository secrets.
+- `umba-deploy.yml`: manual dispatch with a typed `DEPLOY` confirmation, dry-run, rollout status and rollback.
+- Existing upstream workflows retained. Gitleaks configuration added.
+- Not verified: hosted CI execution, registry pushes, cosign with real keys, and store publication. The local image build is still in progress.
 
-**Exit criteria:** CI green on every push; signed release artifacts verified; store listings live.
+**Exit criteria:** CI green on every push; signed release artifacts verified; store listings live. Not met.
 
 ## Phase 13 — Cross-platform testing and security audit 🟡
 
@@ -147,12 +157,25 @@ Blocked by external accounts, signing certificates, hosted update infrastructure
 
 **Exit criteria:** stable channel published with checksums, signatures, SBOM, licence bundle, rollback plan, and support runbook.
 
+## Phase 15 — Deployment and DevOps control plane 🟡
+
+- Production multi-stage container image, fail-closed entrypoint requiring a password, authenticated health check, non-root runtime and persistent state under `/data`.
+- Compose base plus dev/staging/production overlays and an optional Caddy TLS profile; all three overlays pass `docker compose config`.
+- Kustomize base plus local/staging/production overlays; 35 rendered resources pass strict kubeconform validation.
+- Helm chart passes `helm lint`; autoscaling is gated off unless an external database is configured, because SQLite is single-writer.
+- `packages/devops`: RBAC-separated request/approve/apply lifecycle, immutable expiring requests, production phrase confirmation on a TTY, one apply lock, Docker/Compose/Kubernetes adapters, audit JSONL and an MCP surface with no approve/apply tools. 24 tests pass.
+- Operator guide in `docs/DEPLOYMENT.md`.
+- Not verified: a completed image build, container runtime smoke test, and a real Kubernetes rollout. No kind cluster was available and the host disk filled during earlier builds.
+
+**Exit criteria:** image runs and serves authenticated `/api/info`; Compose and a real cluster serve a session; backup and restore are exercised; rollout and rollback are recorded. Not met.
+
 ---
 
 ## Immediate next actions
 
-1. Finish desktop identity changes and update fail-closed behaviour.
-2. Run the extension + bridge + MCP end-to-end harness in a real Chrome profile.
-3. Wire a real engine to the gateway and complete the web console session flow.
-4. Provision signing identities and update infrastructure.
-5. Build mobile binaries on machines with Xcode/Android SDK.
+1. Finish the container image build, run it with a password, verify authenticated `/api/info`, graceful stop, then deploy to a local kind cluster.
+2. Keep the host above ~20 GiB free; Docker build cache caused the earlier disk exhaustion. Never prune the BCC UHR or BCC EPROCUREMENT resources.
+3. Decide whether the hosted multi-user gateway is in scope; if yes, build Phase 7 before advertising `app.code.umbaconsulting.com`.
+4. Run model-backed sessions for the six agents with an approved provider key and record the results.
+5. Run `cargo check -p opencode-desktop` when disk and time allow; do not run workspace-wide `cargo fmt`.
+6. Provision signing identities and update infrastructure, then build mobile binaries on machines with Xcode/Android SDK.
