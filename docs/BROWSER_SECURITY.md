@@ -53,11 +53,13 @@ Verified on 2026-12-14:
 - `extensions/chrome`: 10 tests pass (manifest, privacy, no cookies/eval/remote
   code, origins); TypeScript typecheck clean; `build.ts --check` validates the
   manifest, HTML and five bundles.
-- Real Chrome for Testing (Chromium 1243), headless, throwaway profile:
-  extension loaded, service worker paired with a real bridge token, bridge
-  pinned the real extension ID, agent saw the profile, opened a tab, read the
-  live page and received a DOM snapshot. The options page loaded with extension
-  APIs in a real tab.
+- Real Chrome for Testing (Chromium 1243), first headless and then headed with a
+  throwaway profile: extension loaded, service worker paired with a real bridge
+  token, bridge pinned the real extension ID, agent saw the profile, opened a
+  tab, read the live page and received a DOM snapshot. The options page loaded
+  with extension APIs in a real tab.
+- Google Chrome stable no longer accepts `--load-extension`; loading the
+  unpacked build there requires the manual `chrome://extensions` flow.
 - Chrome `--pack-extension` produced a CRX during development; the temporary
   key and copy were deleted.
 

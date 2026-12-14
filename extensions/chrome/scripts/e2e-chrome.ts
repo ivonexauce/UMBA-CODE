@@ -248,11 +248,12 @@ try {
   bundle = bundle.replace('  token: "",\n  profileName: "Chrome",', `  token: ${JSON.stringify(config.token)},\n  profileName: "Headless Chrome",`)
   await Bun.write(bundlePath, bundle)
 
-  console.log("→ starting headless Chrome with the unpacked extension")
+  const headed = process.env.UMBA_HEADED === "1"
+  console.log(`→ starting ${headed ? "Chrome" : "headless Chrome"} with the unpacked extension`)
   chrome = Bun.spawn(
     [
       chromePath,
-      "--headless=new",
+      ...(headed ? [] : ["--headless=new"]),
       "--disable-gpu",
       "--no-first-run",
       "--no-default-browser-check",
