@@ -198,6 +198,15 @@ async function callAgent(agent: Agent, tool: string, args: Record<string, unknow
   return result.result
 }
 
+async function clickSelector(cdp: Cdp, selector: string): Promise<void> {
+  const point = await cdp.evaluate(
+    `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`,
+  )
+  assert.ok(point, `missing element ${selector}`)
+  await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1 })
+  await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1 })
+}
+
 let chrome: ReturnType<typeof Bun.spawn> | undefined
 let bridge: Bridge | undefined
 let server: ReturnType<typeof Bun.serve> | undefined
@@ -237,16 +246,6 @@ try {
   const started = bridge.start()
   const bridgePort = started.port
   const bridgeUrl = `ws://127.0.0.1:${bridgePort}`
-
-  // Test-only: seed the temporary copy with the isolated bridge URL and token so
-  // the service worker connects on startup without depending on extension UI or
-  // storage timing. The shipped default remains loopback:4517 with no token.
-  const bundlePath = join(extension, "dist/background.js")
-  let bundle = await readFile(bundlePath, "utf8")
-  assert.ok(bundle.includes('var DEFAULT_BRIDGE_URL = "ws://127.0.0.1:4517/extension";'), "unexpected background bundle")
-  bundle = bundle.replace('var DEFAULT_BRIDGE_URL = "ws://127.0.0.1:4517/extension";', `var DEFAULT_BRIDGE_URL = ${JSON.stringify(`${bridgeUrl}/extension`)};`)
-  bundle = bundle.replace('  token: "",\n  profileName: "Chrome",', `  token: ${JSON.stringify(config.token)},\n  profileName: "Headless Chrome",`)
-  await Bun.write(bundlePath, bundle)
 
   const headed = process.env.UMBA_HEADED === "1"
   console.log(`→ starting ${headed ? "Chrome" : "headless Chrome"} with the unpacked extension`)
@@ -295,26 +294,122 @@ try {
   assert.ok(extensionId, `could not read extension id from ${worker.url}`)
   console.log(`→ extension loaded (${extensionId})`)
 
-  await waitFor(
-    "the bridge to see the extension",
-    async () => {
-      const health = (await (await fetch(`http://127.0.0.1:${bridgePort}/health`)).json()) as any
-      return health.extensionConnected ? health : undefined
-    },
-    20_000,
-  )
-  console.log("→ extension paired with the bridge")
   cdp = await Cdp.connect(worker.webSocketDebuggerUrl)
   await cdp.send("Runtime.enable")
   assert.equal(await cdp.evaluate("chrome.runtime.id"), extensionId)
   assert.equal(await cdp.evaluate("chrome.storage.onChanged.hasListeners()"), true)
+
+  console.log("→ pairing through the real options page")
+  await cdp.evaluate(
+    `chrome.tabs.create({ url: chrome.runtime.getURL("options.html"), active: true }).then((tab) => tab.id)`,
+  )
+  const optionsTarget = await waitFor(
+    "the options page",
+    async () => (await targets()).find((target) => target.type === "page" && String(target.url).includes("/options.html")),
+    8_000,
+  )
+  const optionsCdp = await Cdp.connect(optionsTarget.webSocketDebuggerUrl)
+  await optionsCdp.send("Runtime.enable")
+  await waitFor(
+    "the options page to render",
+    async () => {
+      const id = String(await optionsCdp.evaluate("document.getElementById('extension-id-about').textContent"))
+      return id === extensionId ? id : undefined
+    },
+    15_000,
+  )
+  await optionsCdp.evaluate(`(() => {
+    document.getElementById("bridge-url").value = ${JSON.stringify(`${bridgeUrl}/extension`)}
+    document.getElementById("token").value = ${JSON.stringify(config.token)}
+    document.getElementById("profile-name").value = "Headless UI"
+    document.getElementById("settings-form").requestSubmit()
+    return true
+  })()`)
+  try {
+    await waitFor(
+      "the bridge to accept the UI pairing",
+      async () => {
+        const health = (await (await fetch(`http://127.0.0.1:${bridgePort}/health`)).json()) as any
+        return health.extensionConnected ? health : undefined
+      },
+      10_000,
+    )
+  } catch (error) {
+    const debug = await optionsCdp.evaluate(`(async () => {
+      const response = await chrome.runtime.sendMessage({ type: "umba:get-state" })
+      return {
+        banner: document.getElementById("banner")?.textContent,
+        saveStatus: document.getElementById("save-status")?.textContent,
+        tokenLength: document.getElementById("token")?.value.length,
+        settings: response.state ? {
+          bridgeUrl: response.state.settings.bridgeUrl,
+          profileName: response.state.settings.profileName,
+          hasToken: Boolean(response.state.settings.token),
+        } : undefined,
+        connection: response.state?.connection,
+      }
+    })()`)
+    console.log("options debug:", JSON.stringify(debug))
+    throw error
+  }
+  await waitFor(
+    "the options page to report connected",
+    async () => {
+      const text = String(await optionsCdp.evaluate("document.getElementById('status-text').textContent"))
+      return text.includes("Connected") ? text : undefined
+    },
+    15_000,
+  )
+  console.log("→ options UI paired the extension")
+
+  console.log("→ editing the bridge allowlist through options")
+  await optionsCdp.evaluate(`(() => {
+    document.getElementById("allowlist-input").value = "example.com"
+    document.getElementById("allowlist-form").requestSubmit()
+    return true
+  })()`)
+  await waitFor(
+    "the bridge allowlist to include example.com",
+    async () => {
+      const saved = await loadConfig()
+      return saved?.allowedDomains.includes("example.com")
+    },
+    10_000,
+  )
+  await waitFor(
+    "the options allowlist row",
+    async () => {
+      const text = String(await optionsCdp.evaluate("document.getElementById('allowed-domains').textContent"))
+      return text.includes("example.com") ? text : undefined
+    },
+    10_000,
+  )
+  const removedExample = await optionsCdp.evaluate(`(() => {
+    const row = [...document.querySelectorAll("#allowlist li")].find((item) => item.textContent.includes("example.com"))
+    row?.querySelector("button")?.click()
+    return Boolean(row)
+  })()`)
+  assert.equal(removedExample, true, "example.com row was not rendered")
+  await waitFor(
+    "the bridge allowlist to drop example.com",
+    async () => {
+      const saved = await loadConfig()
+      return saved && !saved.allowedDomains.includes("example.com")
+    },
+    10_000,
+  )
+  console.log("→ allowlist add and remove verified through the UI")
+
+  cdp.close()
+  cdp = optionsCdp
 
   agent = await connectAgent(`${bridgeUrl}/agent`, config.token, "chrome-e2e")
   const status = await callAgent(agent, "browser_status")
   assert.equal(status.extensionConnected, true)
   assert.equal(status.pinnedExtensionId, extensionId)
   assert.equal(status.profiles[0]?.extensionId, extensionId)
-  console.log("→ bridge pinned the real extension ID")
+  assert.equal(status.profiles[0]?.name, "Headless UI")
+  console.log("→ bridge pinned the real extension ID and UI profile name")
 
   console.log("→ serving a live local page")
   server = Bun.serve({
@@ -333,42 +428,94 @@ try {
   assert.equal(opened.tab.domain, "127.0.0.1")
   console.log(`→ agent opened a real tab (${opened.tab.tabId})`)
 
-  try {
-    const optionsTab = await cdp.evaluate(
-      `chrome.tabs.create({ url: chrome.runtime.getURL("options.html"), active: true }).then((tab) => tab.id)`,
-    )
-    const optionsTarget = await waitFor(
-      "the options page",
-      async () => (await targets()).find((target) => target.type === "page" && String(target.url).includes("/options.html")),
-      8_000,
-    )
-    const optionsCdp = await Cdp.connect(optionsTarget.webSocketDebuggerUrl)
-    await optionsCdp.send("Runtime.enable")
-    if ((await optionsCdp.evaluate("typeof chrome.storage")) === "object") {
-      console.log(`→ options page loaded in a real tab (${optionsTab})`)
-      cdp.close()
-      cdp = optionsCdp
-    } else {
-      optionsCdp.close()
-      console.log("SKIP: extension options page opened without extension APIs in headless Chrome.")
-    }
-  } catch (error) {
-    console.log(`SKIP: extension options page did not load in headless Chrome (${String(error)}).`)
-  }
+  console.log("→ requesting a tab through the real picker")
+  const selectionPromise = callAgent(agent, "browser_request_tab_selection", {
+    reason: "UI end-to-end tab selection",
+    mode: "interact",
+  })
+  const pickerTarget = await waitFor(
+    "the tab picker window",
+    async () => (await targets()).find((target) => target.type === "page" && String(target.url).includes("/picker.html")),
+    15_000,
+  )
+  const pickerCdp = await Cdp.connect(pickerTarget.webSocketDebuggerUrl)
+  await pickerCdp.send("Runtime.enable")
+  await waitFor(
+    "the picker tab row",
+    async () =>
+      (await pickerCdp.evaluate(`Boolean(document.querySelector('[data-tab-id="${opened.tab.tabId}"]'))`)) === true,
+    15_000,
+  )
+  await pickerCdp.evaluate(`document.querySelector('[data-tab-id="${opened.tab.tabId}"]').click()`)
+  await clickSelector(pickerCdp, "#lend")
+  const selection = await selectionPromise
+  assert.equal(selection.selected, true)
+  assert.equal(selection.tab.tabId, opened.tab.tabId)
+  assert.equal(selection.tab.grantMode, "interact")
+  pickerCdp.close()
+  console.log("→ picker lent the selected tab and the agent received it")
 
-  const lend = await cdp.evaluate(`chrome.runtime.sendMessage({
-    type: "umba:lend",
-    tabId: ${opened.tab.tabId},
-    sessionId: ${JSON.stringify(agent.sessionId)},
-    mode: "interact"
-  })`)
-  assert.equal(lend?.ok, true, `lend failed: ${JSON.stringify(lend)}`)
   const page = await callAgent(agent, "browser_read_page", { tabId: opened.tab.tabId, maxChars: 2000 })
   assert.match(page.text, /UMBA CODE end-to-end/)
   console.log("→ live page read through the real content script")
   const snapshot = await callAgent(agent, "browser_get_snapshot", { tabId: opened.tab.tabId })
   assert.ok(snapshot.nodes.some((node: any) => node.role === "button" && node.name === "Approve"))
   console.log("→ live DOM snapshot contains the page button")
+
+  console.log("→ opening the popup UI")
+  await cdp.evaluate(
+    `chrome.tabs.create({ url: chrome.runtime.getURL("popup.html"), active: true }).then((tab) => tab.id)`,
+  )
+  const popupTarget = await waitFor(
+    "the popup page",
+    async () => (await targets()).find((target) => target.type === "page" && String(target.url).includes("/popup.html")),
+    8_000,
+  )
+  const popupCdp = await Cdp.connect(popupTarget.webSocketDebuggerUrl)
+  await popupCdp.send("Runtime.enable")
+  await waitFor(
+    "the popup to report connected",
+    async () => {
+      const text = String(await popupCdp.evaluate("document.getElementById('status-text').textContent"))
+      return text.includes("Connected") ? text : undefined
+    },
+    10_000,
+  )
+  const grantsText = String(await popupCdp.evaluate("document.getElementById('grant-list').textContent"))
+  assert.match(grantsText, new RegExp(`Tab ${opened.tab.tabId}`))
+  assert.equal(
+    await popupCdp.evaluate('Boolean(document.querySelector("#grant-list button"))'),
+    true,
+    "popup grant row had no revoke button",
+  )
+  await clickSelector(popupCdp, "#grant-list button")
+  try {
+    await waitFor(
+      "the popup to show no lent tabs",
+      async () => {
+        const text = String(await popupCdp.evaluate("document.getElementById('grant-list').textContent"))
+        return text.includes("No tabs lent") ? text : undefined
+      },
+      10_000,
+    )
+  } catch (error) {
+    const debug = await popupCdp.evaluate(`({
+      banner: document.getElementById("banner")?.textContent,
+      grants: document.getElementById("grant-list")?.textContent,
+      session: document.getElementById("session")?.value,
+      status: document.getElementById("status-text")?.textContent,
+    })`)
+    console.log("popup debug:", JSON.stringify(debug))
+    throw error
+  }
+  const denied = await callAgent(agent, "browser_read_page", { tabId: opened.tab.tabId, maxChars: 500 }).then(
+    () => undefined,
+    (error: any) => error,
+  )
+  assert.ok(denied, "revoked tab was still readable")
+  assert.equal(denied.code, "TAB_NOT_GRANTED")
+  popupCdp.close()
+  console.log("→ popup revoked the grant and the agent lost access")
 
   console.log("\n✓ Chrome extension end-to-end smoke test passed")
 } catch (error) {

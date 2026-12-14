@@ -180,3 +180,7 @@ export function formatError(error: unknown): string {
   if (typeof error === "string") return error
   return JSON.stringify(error)
 }
+
+export function isExtensionPageSender(sender: { url?: string }, extensionBase: string): boolean {
+  return sender.url?.startsWith(extensionBase) === true
+}

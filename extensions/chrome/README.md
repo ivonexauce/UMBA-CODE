@@ -30,6 +30,24 @@ account and review.
 The bridge listens on loopback only and pins the first extension ID that pairs.
 Rotating the token disconnects the extension until the new token is pasted.
 
+## Verified end-to-end interaction
+
+`bun run scripts/e2e-chrome.ts` launches a throwaway Chrome profile and drives the
+real UI over the DevTools protocol:
+
+- pairs by filling the options form with a live bridge URL and token;
+- adds and removes a bridge allowlist domain in options;
+- asks the agent tool `browser_request_tab_selection`, selects a tab in the
+  picker window and lends it;
+- confirms the popup shows the grant, clicks **Revoke**, and proves the agent is
+  denied afterwards;
+- reads a live page and its snapshot, with password fields excluded.
+
+Use Chrome for Testing. Current branded Google Chrome ignores
+`--load-extension` for automation. Set `UMBA_CHROME` to the Chrome for Testing
+binary (the suite was verified against 159.0.8154.59); `UMBA_HEADED=1` runs the
+same flow with a visible window.
+
 ## What the extension can and cannot do
 
 - Reads and acts only in explicitly lent tabs (`read` or `interact`).

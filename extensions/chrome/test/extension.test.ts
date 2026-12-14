@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
-import { originPattern } from "../src/shared"
+import { originPattern, isExtensionPageSender } from "../src/shared"
 
 const root = join(import.meta.dir, "..")
 const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")) as Record<string, any>
@@ -104,5 +104,14 @@ describe("originPattern", () => {
     expect(originPattern("file:///etc/passwd")).toBeNull()
     expect(originPattern("javascript:alert(1)")).toBeNull()
     expect(originPattern("not a url")).toBeNull()
+  })
+})
+
+describe("message sender scoping", () => {
+  test("separates extension pages from content scripts", () => {
+    const base = "chrome-extension://abcdefghijklmnopabcdefghijklmnop/"
+    expect(isExtensionPageSender({ url: `${base}popup.html` }, base)).toBe(true)
+    expect(isExtensionPageSender({ url: "https://example.com/" }, base)).toBe(false)
+    expect(isExtensionPageSender({}, base)).toBe(false)
   })
 })

@@ -24,6 +24,7 @@ import {
   getGrants,
   getPendingSelection,
   getSettings,
+  isExtensionPageSender,
   originPattern,
   saveSettings,
   setConnection,
@@ -1023,11 +1024,15 @@ function diagnosticsTool(tool: string, tabId: number, args: Record<string, unkno
 chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   void ensureInit()
   const message = raw as ContentToBackground | BackgroundRequest | { type: string }
+  // Extension pages opened in a tab also carry `sender.tab`. Only content
+  // scripts may use the tab-scoped shortcuts below; otherwise a popup opened as
+  // a tab would revoke or clear a handoff on its own tab instead of the target.
+  const extensionPage = isExtensionPageSender(sender, chrome.runtime.getURL(""))
   if (message.type === "umba:ping") {
     sendResponse({ ok: true })
     return false
   }
-  if (message.type === "umba:handoff") {
+  if (message.type === "umba:handoff" && !extensionPage) {
     const tabId = sender.tab?.id
     if (typeof tabId === "number") {
       const data = raw as { reason?: string; message?: string }
@@ -1036,13 +1041,13 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
     sendResponse({ ok: true })
     return false
   }
-  if (message.type === "umba:handoff-cleared") {
+  if (message.type === "umba:handoff-cleared" && !extensionPage) {
     const tabId = sender.tab?.id ?? (raw as { tabId?: number }).tabId
     if (typeof tabId === "number") void clearHandoff(tabId)
     sendResponse({ ok: true })
     return false
   }
-  if (message.type === "umba:revoke" && sender.tab?.id !== undefined) {
+  if (message.type === "umba:revoke" && sender.tab?.id !== undefined && !extensionPage) {
     const data = raw as { all?: boolean }
     void revokeFromUi({ all: data.all === true, fromTabId: sender.tab.id }).catch(() => undefined)
     sendResponse({ ok: true })
