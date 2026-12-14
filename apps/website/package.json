@@ -1,0 +1,15 @@
+{
+  "name": "@umba/website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE marketing site and download centre",
+  "license": "MIT",
+  "scripts": {
+    "build": "bun run build.ts",
+    "check": "bun run build.ts --check",
+    "serve": "bun run build.ts --serve",
+    "smoke": "bun run scripts/smoke-web.ts",
+    "test": "bun test"
+  }
+}

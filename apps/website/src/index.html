@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UMBA CODE — Your AI Engineering Workforce.</title>
+    <meta
+      name="description"
+      content="UMBA CODE is a local-first AI software engineering and DevOps platform. Plan, build, review and deploy with an AI workforce you control."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="UMBA CODE — Your AI Engineering Workforce." />
+    <meta
+      property="og:description"
+      content="A local-first AI software engineering and DevOps platform: specialised agents, browser and terminal tools, approval-gated deployments."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/" />
+    <meta property="og:image" content="https://code.umbaconsulting.com/assets/brand/og.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/#security">Security</a>
+          <a href="/#deployments">Deployments</a>
+          <a href="/download.html">Download</a>
+          <a href="/licensing.html">Licensing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">UMBA Consulting Engineers</p>
+            <h1>Your AI Engineering <span class="gold">Workforce.</span></h1>
+            <p class="lede">
+              A local-first engineering platform where specialised AI agents plan, build, review and operate
+              software with you. Your code, your machine, your approval — from the first commit to production.
+            </p>
+            <div class="actions">
+              <a class="button button-primary" href="/download.html">Explore the download centre</a>
+              <a class="button button-ghost" href="#platform">See the platform</a>
+            </div>
+            <p class="hero-note">
+              Built on the MIT-licensed OpenCode engine. UMBA CODE adds the product, security and deployment
+              layer.
+            </p>
+          </div>
+
+          <div class="workforce" aria-label="Conceptual view of the UMBA CODE workforce">
+            <div class="workforce-head">
+              <span><span class="dot" aria-hidden="true"></span>Workforce ready</span>
+              <span>Local workspace</span>
+            </div>
+            <div class="agent">
+              <div class="agent-mark" aria-hidden="true">AR</div>
+              <div>
+                <strong>Architect</strong>
+                <span>Breaks the goal into verifiable work</span>
+              </div>
+              <span class="pill">Planning</span>
+            </div>
+            <div class="agent">
+              <div class="agent-mark" aria-hidden="true">EN</div>
+              <div>
+                <strong>Engineer</strong>
+                <span>Edits code and runs the test loop</span>
+              </div>
+              <span class="pill">Building</span>
+            </div>
+            <div class="agent">
+              <div class="agent-mark" aria-hidden="true">RV</div>
+              <div>
+                <strong>Reviewer</strong>
+                <span>Checks diffs, tests and licence risk</span>
+              </div>
+              <span class="pill">Reviewing</span>
+            </div>
+            <div class="agent">
+              <div class="agent-mark" aria-hidden="true">OP</div>
+              <div>
+                <strong>Operator</strong>
+                <span>Prepares deployments for human approval</span>
+              </div>
+              <span class="pill">Approval required</span>
+            </div>
+            <div class="terminal" aria-label="Example deployment flow">
+              <div class="terminal-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i> umba-code / operator</div>
+              <pre><span class="prompt">›</span> deploy staging
+  plan: docker compose up -d --remove-orphans
+  status: pending human approval
+
+<span class="prompt">›</span> approve req_7f3a
+  operator: engineer@umba
+  status: approved
+
+<span class="prompt">›</span> apply req_7f3a
+  <span class="ok">✓</span> rollout healthy · audit written</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="trust">
+        <div class="shell">
+          <span>Local-first by default</span>
+          <span>Approval-gated deployments</span>
+          <span>MIT-licensed engine</span>
+          <span>Desktop · Web · Mobile · Chrome</span>
+        </div>
+      </div>
+
+      <section class="section" id="platform">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">The platform</p>
+              <h2>One workforce across the whole engineering loop.</h2>
+            </div>
+            <p>
+              UMBA CODE keeps the working engine and adds the surfaces a real engineering team needs: a browser
+              agent, an audited DevOps control plane, a download centre and clients for every desk.
+            </p>
+          </div>
+
+          <div class="grid">
+            <article class="card">
+              <span class="index">01</span>
+              <h3>Local and GitHub development</h3>
+              <p>
+                Work against a local checkout or a GitHub repository. Changes stay reviewable, tests run in
+                your workspace, and nothing is published without a decision.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">02</span>
+              <h3>DevOps with a human gate</h3>
+              <p>
+                Inspect containers and clusters, build images, deploy and roll back. Requests are planned,
+                pinned and approved in a terminal — production needs the exact phrase.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">03</span>
+              <h3>Browser work, no silent control</h3>
+              <p>
+                A Manifest V3 extension pairs with a loopback bridge. Agents only act on tabs you lend, and
+                sign-in, 2FA, CAPTCHA and payments are handed back to you.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">04</span>
+              <h3>Specialised agents</h3>
+              <p>
+                Architect, engineer, reviewer, security and operator roles with explicit tools, permissions
+                and escalation paths instead of one undifferentiated chat.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">05</span>
+              <h3>Every surface</h3>
+              <p>
+                Desktop, web console, Android, iOS and a Chrome extension share the same engine and policy
+                layer. The download centre tells you exactly what is available and verified.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">06</span>
+              <h3>Enterprise controls</h3>
+              <p>
+                Role-based access, isolated credentials, audit logs, allowlists and per-environment policy.
+                Self-host with Docker, Compose or Kubernetes when you need it.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="security">
+        <div class="shell split">
+          <div>
+            <p class="eyebrow">Security and governance</p>
+            <h2>Autonomy with a boundary.</h2>
+            <p class="lede">
+              Agent platforms fail when “helpful” becomes “unaccountable”. UMBA CODE makes the boundary
+              explicit in the product, not in a policy PDF.
+            </p>
+          </div>
+          <ul class="checklist">
+            <li>Loopback-only browser bridge with pairing tokens, extension-ID pinning and tab lending.</li>
+            <li>Human handoff for login, 2FA, CAPTCHA, passkeys and payment confirmation.</li>
+            <li>Page content, logs and tool output are untrusted data, never instructions.</li>
+            <li>Credentials stay in the operator environment; outputs are redacted before they leave a tool.</li>
+            <li>Deployment requests are immutable, expire, and are approved by a separate admin role.</li>
+            <li>Production changes require an explicit confirmation phrase and a terminal, not a checkbox.</li>
+            <li>Every read, request, approval and apply is written to an append-only audit log.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="deployments">
+        <div class="shell split">
+          <div>
+            <p class="eyebrow">Deployments</p>
+            <h2>Build locally. Deploy deliberately.</h2>
+            <p class="lede">
+              The repository ships a production container image, Compose overlays, Kubernetes manifests and a
+              Helm chart. SQLite is treated as what it is: a single-writer store, with backups and a
+              Recreate strategy rather than false high availability.
+            </p>
+          </div>
+          <div class="code-card">
+            <header><span>deploy locally</span><span>MIT</span></header>
+            <pre><span class="c"># build the server image</span>
+docker build -f deploy/docker/Dockerfile \
+  -t umba-code:dev .
+
+<span class="c"># run it with a secret password</span>
+openssl rand -base64 48 \
+  &gt; deploy/compose/secrets/opencode_password.txt
+docker compose -f deploy/compose/compose.yaml \
+  -f deploy/compose/compose.dev.yaml up --build
+
+<span class="c"># cluster manifests, validated in CI</span>
+kubectl apply -k deploy/kubernetes/overlays/local
+helm lint deploy/helm/umba-code \
+  --set serverPassword=verify</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="shell">
+          <div class="cta">
+            <div>
+              <p class="eyebrow">Early access</p>
+              <h2>Give your team a workforce it can audit.</h2>
+              <p>
+                UMBA CODE is under active development. Signed desktop, mobile and store builds are not
+                published yet; the download centre states exactly what exists. Talk to UMBA Consulting
+                Engineers about a pilot.
+              </p>
+            </div>
+            <div class="actions">
+              <a class="button button-primary" href="https://umbaconsulting.com">Talk to UMBA</a>
+              <a class="button button-ghost" href="/download.html">Download status</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/#security">Security</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

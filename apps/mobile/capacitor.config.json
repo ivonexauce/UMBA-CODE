@@ -1,0 +1,17 @@
+{
+  "appId": "com.umbaconsulting.umbacode",
+  "appName": "UMBA CODE",
+  "webDir": "../web-console/dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["code.umbaconsulting.com", "app.code.umbaconsulting.com"]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": true
+  }
+}

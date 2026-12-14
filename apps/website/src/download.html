@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download centre — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE download centre: the honest status of desktop, mobile, web and Chrome builds, with checksums for every published artefact."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Download centre — UMBA CODE" />
+    <meta property="og:description" content="What is available, what is preview, and what is genuinely not built yet." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/download" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/#security">Security</a>
+          <a href="/#deployments">Deployments</a>
+          <a href="/download.html" aria-current="page">Download</a>
+          <a href="/licensing.html">Licensing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Download centre</p>
+          <h1 class="page-title">Every build, with its real status.</h1>
+          <p class="lede">
+            We publish a download only when it exists, is signed for its platform, and carries a SHA-256
+            checksum. Everything else is labelled planned or preview. No placeholder links, no fake version
+            numbers.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Current status</strong>
+          <span>
+            No signed desktop, mobile or store build is published yet. The catalogue below is generated from
+            <code>apps/website/src/downloads.json</code> and the build refuses an artefact without a checksum.
+          </span>
+          <span id="catalogue-updated"></span>
+        </div>
+
+        <div id="downloads" class="downloads" aria-live="polite" aria-busy="true">
+          <p class="loading">Loading the catalogue…</p>
+        </div>
+
+        <section class="verify" aria-labelledby="verify-heading">
+          <h2 id="verify-heading">Verify what you download</h2>
+          <p>Compare the checksum on this page with the file before opening it.</p>
+          <pre># macOS
+shasum -a 256 UMBA-Code-&lt;version&gt;.dmg
+
+# Linux
+sha256sum UMBA-Code-&lt;version&gt;.AppImage
+
+# Windows PowerShell
+Get-FileHash .\UMBA-Code-&lt;version&gt;.exe -Algorithm SHA256</pre>
+          <p>
+            Desktop releases will also publish detached signatures and macOS notarisation tickets when the
+            signing infrastructure exists. Until then, build from source using
+            <code>docs/DEPLOYMENT.md</code> and <code>docs/DESKTOP_BRANDING.md</code>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/#security">Security</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

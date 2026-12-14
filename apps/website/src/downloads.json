@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-14",
+  "platforms": [
+    {
+      "id": "macos",
+      "name": "macOS",
+      "detail": "Apple silicon and Intel, macOS 13 or later",
+      "status": "planned",
+      "artifacts": [],
+      "note": "No signed or notarised installer is published yet. The desktop application is still being verified in this repository."
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "detail": "Windows 11, x64 and arm64",
+      "status": "planned",
+      "artifacts": [],
+      "note": "No Authenticode-signed installer is published yet."
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "detail": "x64 and arm64, glibc",
+      "status": "planned",
+      "artifacts": [],
+      "note": "The server container image is built from source in this repository. Distribution images are not published yet."
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome extension",
+      "detail": "Manifest V3, Chrome 120 or later",
+      "status": "preview",
+      "artifacts": [],
+      "install": "Build and load unpacked from extensions/chrome. The Web Store listing and signing key do not exist yet.",
+      "note": "The extension pairs with the local bridge and only acts on tabs you lend it. It is not on the Chrome Web Store yet."
+    },
+    {
+      "id": "web",
+      "name": "Web console",
+      "detail": "Any modern browser, served from app.code.umbaconsulting.com",
+      "status": "planned",
+      "artifacts": [],
+      "note": "The hosted console is not deployed. The domain is reserved but not serving a production build."
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "detail": "Android 12 or later",
+      "status": "planned",
+      "artifacts": [],
+      "note": "No Android SDK, emulator run or signed bundle exists in this build environment yet."
+    },
+    {
+      "id": "ios",
+      "name": "iOS",
+      "detail": "iOS 17 or later",
+      "status": "planned",
+      "artifacts": [],
+      "note": "No signed IPA or TestFlight build exists in this build environment yet."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@umba/web-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE web console preview",
+  "license": "MIT",
+  "scripts": {
+    "build": "bun run build.ts",
+    "check": "bun run build.ts --check",
+    "serve": "bun run build.ts --serve",
+    "test": "bun test"
+  }
+}

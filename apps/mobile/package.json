@@ -1,0 +1,19 @@
+{
+  "name": "@umba/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UMBA CODE mobile shells: Capacitor wrapper around the web console",
+  "license": "MIT",
+  "scripts": {
+    "assets": "node ../../branding/scripts/mobile-assets.mjs",
+    "build:web": "bun run --cwd ../web-console build",
+    "check": "bun run scripts/check.ts",
+    "test": "bun test",
+    "add:android": "bun x @capacitor/cli add android",
+    "add:ios": "bun x @capacitor/cli add ios",
+    "sync": "bun run build:web && bun x @capacitor/cli sync",
+    "open:android": "bun x @capacitor/cli open android",
+    "open:ios": "bun x @capacitor/cli open ios"
+  }
+}

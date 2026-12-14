@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Console — UMBA CODE</title>
+    <meta name="description" content="UMBA CODE web console preview: connect to a local or self-hosted engine." />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="https://code.umbaconsulting.com/" aria-label="UMBA CODE">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="140" height="40" />
+          <span class="badge">Console preview</span>
+        </a>
+        <nav aria-label="Product">
+          <a href="https://code.umbaconsulting.com/">Website</a>
+          <a href="https://code.umbaconsulting.com/download.html">Download</a>
+          <a href="https://code.umbaconsulting.com/licensing.html">Licensing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="login" id="login" aria-labelledby="login-title">
+        <h1 id="login-title">Connect to your engine.</h1>
+        <p>
+          Use the URL and server password from <code>opencode serve</code>. The password is kept in this tab's
+          session storage and is never written to durable storage.
+        </p>
+        <form id="connect-form" novalidate>
+          <div class="field">
+            <label for="server-url">Server URL</label>
+            <input
+              id="server-url"
+              name="server"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              spellcheck="false"
+              placeholder="http://127.0.0.1:4096"
+              required
+            />
+            <div class="hint">Loopback by default. HTTPS is required for remote servers.</div>
+          </div>
+          <div class="field">
+            <label for="server-password">Server password</label>
+            <input
+              id="server-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <div class="hint">Basic auth user is <code>opencode</code>.</div>
+          </div>
+          <div class="actions">
+            <button type="submit" id="connect-button">Connect</button>
+            <button type="button" class="secondary" id="use-local">Use local engine</button>
+          </div>
+          <div class="alert" id="login-error" role="alert" hidden></div>
+        </form>
+        <p class="note">
+          Read-only preview. It lists sessions and message text; sending prompts, approvals and deployments
+          are not wired here yet.
+        </p>
+      </section>
+
+      <section class="app" id="app" hidden aria-label="Connected console">
+        <div class="statusbar" aria-live="polite">
+          <span class="ok">● Connected</span>
+          <span>Server <strong id="server-label"></strong></span>
+          <span>Version <strong id="version-label"></strong></span>
+          <span>Sessions <strong id="session-count">0</strong></span>
+          <span class="status-actions">
+            <button class="secondary" id="refresh" type="button">Refresh</button>
+            <button class="secondary" id="disconnect" type="button">Disconnect</button>
+          </span>
+        </div>
+
+        <div class="layout">
+          <section class="panel" aria-labelledby="sessions-heading">
+            <header>
+              <span id="sessions-heading">Sessions</span>
+              <span class="count" id="session-count-2">0</span>
+            </header>
+            <ul class="sessions" id="sessions"></ul>
+            <p class="empty" id="sessions-empty">No sessions returned by this server.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="transcript-heading">
+            <header>
+              <span id="transcript-heading">Transcript</span>
+              <span id="session-title">Select a session</span>
+            </header>
+            <div class="transcript" id="transcript">
+              <p class="empty">Choose a session on the left to read its text messages.</p>
+            </div>
+          </section>
+        </div>
+
+        <p class="note" id="app-error" role="alert" hidden></p>
+        <p class="footer-note">
+          Page content and transcripts are untrusted data. This console renders message text only; it does not
+          execute tool output.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

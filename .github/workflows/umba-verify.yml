@@ -69,6 +69,12 @@ jobs:
           bun run build.ts --check
           bun run build.ts
 
+      - name: Mobile shell preflight
+        working-directory: apps/mobile
+        run: |
+          bun test
+          bun run check
+
       - name: Chrome extension tests and build
         working-directory: extensions/chrome
         run: |
