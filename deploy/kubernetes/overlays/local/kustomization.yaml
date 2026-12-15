@@ -30,6 +30,13 @@ patches:
             cpu: "2"
             memory: 3Gi
             ephemeral-storage: 4Gi
+      # The root filesystem is read-only, but bun needs to write logs under
+      # HOME. /tmp is a writable emptyDir, so redirect HOME there.
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: HOME
+          value: /tmp
   - target:
       kind: ConfigMap
       name: umba-code-config
