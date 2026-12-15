@@ -1,3 +1,4 @@
+import { lookup } from "node:dns/promises"
 import { GatewayError } from "./errors"
 import { engineApiPath } from "./engine-routes"
 import { assertEngineDestination } from "./workspace-url"
@@ -12,6 +13,7 @@ export type ProxyInput = {
   sse: boolean
   timeoutMs: number
   allowLoopback: boolean
+  allowPrivateRanges: boolean
   clientSignal: AbortSignal
   requestId: string
   fetchImpl?: typeof fetch
@@ -91,7 +93,10 @@ function bodyBytes(bytes: Uint8Array): ArrayBuffer {
 export async function proxyEngine(input: ProxyInput): Promise<ProxyResult> {
   const started = Date.now()
   const engine = new URL(input.engineUrl)
-  await assertEngineDestination(engine.hostname, input.allowLoopback)
+  const safeAddresses = await assertEngineDestination(engine.hostname, {
+    allowLoopback: input.allowLoopback,
+    allowPrivateRanges: input.allowPrivateRanges,
+  })
   const target = joinEngineUrl(input.engineUrl, engineApiPath(input.segments), input.query)
   if (!target.startsWith("http://") && !target.startsWith("https://")) {
     throw new GatewayError(400, "bad_request", "The engine URL is not valid.")
@@ -107,6 +112,15 @@ export async function proxyEngine(input: ProxyInput): Promise<ProxyResult> {
   const signal = AbortSignal.any([input.clientSignal, timeoutSignal])
   let upstream: Response
   try {
+    // DNS rebinding mitigation: re-resolve immediately before fetching and
+    // confirm every answer is still within the previously validated set.
+    const rebound = await lookup(engine.hostname, { all: true, verbatim: true })
+    for (const entry of rebound) {
+      const address = entry.address.toLowerCase().replace(/^\[|\]$/g, "")
+      if (!safeAddresses.has(address)) {
+        throw new GatewayError(400, "bad_request", "The engine host resolved to a different address since validation.")
+      }
+    }
     upstream = await (input.fetchImpl ?? fetch)(target, {
       method: input.method,
       headers,

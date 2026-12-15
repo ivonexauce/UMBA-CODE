@@ -30,7 +30,7 @@ import {
   resolveWorkspaceAccess,
 } from "./rbac"
 import { GatewayStore, isRole, type AuthSession, type Role, type User, type Workspace, type WorkspaceAccess } from "./store"
-import { validateEngineUrl } from "./workspace-url"
+import { validateEngineUrl, isLoopbackAddress, isPrivateAddress } from "./workspace-url"
 import { atLeast } from "./rbac"
 
 const SESSION_COOKIE = "umba_gateway_session"
@@ -147,6 +147,7 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     const engineUrl = validateEngineUrl(config.defaultWorkspace.engineUrl, {
       allowLoopback: config.allowLoopbackEngines,
       allowHttp: config.allowInsecureEngines,
+      allowPrivateRanges: config.allowPrivateRanges,
     })
     const workspace = await store.createWorkspace({
       name: config.defaultWorkspace.name,
@@ -425,7 +426,7 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
       const name = stringField(body.name, "Workspace name", 80)
       const engineUrl = validateEngineUrl(
         typeof body.engineUrl === "string" ? body.engineUrl : "",
-        { allowLoopback: config.allowLoopbackEngines, allowHttp: config.allowInsecureEngines },
+        { allowLoopback: config.allowLoopbackEngines, allowHttp: config.allowInsecureEngines, allowPrivateRanges: config.allowPrivateRanges },
       )
       const enginePassword = parseEnginePassword(body.enginePassword)
       const workspace = await store.createWorkspace({
@@ -531,7 +532,7 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     if (body.engineUrl !== undefined) {
       patch.engineUrl = validateEngineUrl(
         typeof body.engineUrl === "string" ? body.engineUrl : "",
-        { allowLoopback: config.allowLoopbackEngines, allowHttp: config.allowInsecureEngines },
+        { allowLoopback: config.allowLoopbackEngines, allowHttp: config.allowInsecureEngines, allowPrivateRanges: config.allowPrivateRanges },
       )
     }
     if (body.enginePassword !== undefined) patch.credentials = encryptSecret(encryptionKey, parseEnginePassword(body.enginePassword))
@@ -585,7 +586,11 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     }
     const allowance = limiter.check(`proxy:${auth.user.id}`, PROXY_LIMIT, PROXY_WINDOW_MS)
     if (!allowance.allowed) throw new GatewayError(429, "rate_limited", "Too many workspace requests. Slow down.")
-    if (!config.allowLoopbackEngines && /^(127\.|localhost$|\[::1\]$|::1$)/.test(new URL(access.workspace.engineUrl).hostname)) {
+    const engineHostname = new URL(access.workspace.engineUrl).hostname
+    if (!config.allowLoopbackEngines && isLoopbackAddress(engineHostname)) {
+      throw forbidden("This workspace URL is not permitted.")
+    }
+    if (!config.allowPrivateRanges && isPrivateAddress(engineHostname)) {
       throw forbidden("This workspace URL is not permitted.")
     }
 
@@ -611,6 +616,7 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
         sse: route.sse === true,
         timeoutMs: config.proxyTimeoutMs,
         allowLoopback: config.allowLoopbackEngines,
+        allowPrivateRanges: config.allowPrivateRanges,
         clientSignal: req.signal,
         requestId: request,
         fetchImpl: options.fetchImpl,
