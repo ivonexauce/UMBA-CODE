@@ -1,3 +1,9 @@
+# SECURITY: The secretGenerator literals below are REPLACE_ME placeholders.
+# Operators must replace every REPLACE_ME value before applying to production.
+# Never commit real passwords or keys to this file. In production, manage these
+# with External Secrets, Sealed Secrets or SOPS instead of kustomize
+# secretGenerator, and point the secretGenerator at an encrypted source file
+# that is excluded from git.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -8,6 +14,18 @@ resources:
   - ../../base
   - ingress.yaml
   - gateway-ingress.yaml
+
+secretGenerator:
+  - name: umba-postgres-secrets
+    namespace: umba-code
+    literals:
+      - postgres_password=REPLACE_ME_WITH_A_STRONG_PASSWORD
+      - database-url=postgres://postgres:REPLACE_ME@umba-postgres:5432/umba_gateway
+  - name: umba-gateway-secrets
+    namespace: umba-code
+    literals:
+      - gateway_admin_password=REPLACE_ME_WITH_A_STRONG_ADMIN_PASSWORD
+      - gateway_encryption_key=REPLACE_ME_WITH_A_BASE64_32_BYTE_KEY
 
 images:
   - name: ghcr.io/umba-consulting-engineers/umba-code
@@ -52,9 +70,12 @@ patches:
       - op: replace
         path: /data/UMBA_GATEWAY_DATABASE
         value: postgres
-      - op: add
+      - op: replace
         path: /data/UMBA_GATEWAY_DATABASE_URL
-        value: "postgres://postgres:$(POSTGRES_PASSWORD)@umba-postgres:5432/umba_gateway"
+        value: postgres://umba-postgres:5432/umba_gateway
+      # The gateway reads POSTGRES_PASSWORD from a secret volume mount added by
+      # the production secret patch below. Never embed credentials in a
+      # ConfigMap; never use shell substitution ($(...)) in a Kustomize value.
       - op: replace
         path: /data/UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES
         value: "0"
@@ -77,3 +98,17 @@ patches:
       - op: replace
         path: /spec/resources/requests/storage
         value: 50Gi
+  # Inject the database URL from a secret so credentials never live in the
+  # ConfigMap. K8s explicit env (valueFrom) overrides envFrom ConfigMap values.
+  - target:
+      kind: Deployment
+      name: umba-gateway
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: umba-postgres-secrets
+              key: database-url

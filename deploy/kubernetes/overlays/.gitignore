@@ -1,0 +1,9 @@
+# Never commit generated secrets, kubeconfigs, or credential files here.
+# Real secrets must be managed outside git (External Secrets, Sealed Secrets,
+# SOPS, or `kubectl create secret --from-literal` at apply time).
+secrets/
+*.secret
+*.enc
+*.age
+kubeconfig*
+KUBECONFIG
