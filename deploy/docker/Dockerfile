@@ -32,7 +32,8 @@ WORKDIR /src
 # every member's manifest. BuildKit caches the Bun download cache separately.
 COPY . .
 
-RUN bun install --omit=optional --os=linux --cpu=x64 --libc=glibc --no-cache
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --omit=optional --os=linux --cpu=x64 --libc=glibc
 
 ARG OPENCODE_VERSION=2.5.1-umba.0
 ENV OPENCODE_VERSION=${OPENCODE_VERSION}
