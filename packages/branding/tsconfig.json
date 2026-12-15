@@ -1,6 +1,8 @@
 {
   "extends": "@tsconfig/bun/tsconfig.json",
   "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
     "noEmit": true,
     "strict": true,
     "resolveJsonModule": true
