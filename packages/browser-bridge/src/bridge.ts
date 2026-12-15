@@ -710,8 +710,13 @@ export class Bridge {
       extension?: ExtensionConnection
     }
     session.calls.set(id, call)
+    // The in-flight slot covers tool execution only. The caller may issue the
+    // next call as soon as it receives the result, so releasing the slot after
+    // the audit write would let slow disk I/O overlap sequential calls and
+    // trip the concurrency limit under load.
     try {
       const result = await this.executeTool(session, tool, message.args, call)
+      session.calls.delete(id)
       if (!call.cancelled) {
         session.send({ type: "call_result", id, ok: true, result } satisfies AgentCallResult)
       }
@@ -725,6 +730,7 @@ export class Bridge {
         detail: { profile: session.selectedProfile },
       })
     } catch (error) {
+      session.calls.delete(id)
       const toolError = error instanceof ToolError ? error : new ToolError("INTERNAL", error instanceof Error ? error.message : String(error))
       if (!call.cancelled) this.replyError(session, id, toolError)
       await appendAudit({
