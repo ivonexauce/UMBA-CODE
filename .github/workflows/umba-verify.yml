@@ -63,6 +63,7 @@ jobs:
         run: bun audit --audit-level=critical
 
       - name: Dependency audit JSON report
+        if: always()
         run: |
           set +e
           bun audit --json > bun-audit.json 2> bun-audit.stderr
@@ -311,6 +312,14 @@ jobs:
           load: true
           tags: umba-gateway:verify
 
+      - name: Free runner disk before smoke and scans
+        run: |
+          rm -rf /tmp/umba-engine-bin node_modules "$HOME/.bun/install/cache"
+          docker buildx prune -af || true
+          docker container prune -f
+          docker image prune -f
+          df -h
+
       - name: Gateway fails closed without credentials
         run: |
           set +e
@@ -328,6 +337,12 @@ jobs:
           docker tag umba-code:verify umba-code:dev
           docker tag umba-gateway:verify umba-gateway:dev
           bun script/verify-compose.ts
+
+      - name: Free runner disk before image scans
+        run: |
+          docker container prune -f
+          docker image prune -f
+          df -h
 
       - name: Scan gateway image with Trivy (CRITICAL/HIGH)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -353,6 +368,7 @@ jobs:
 
       - name: Enforce container scan policy (CRITICAL blocks, HIGH reported)
         run: |
+          # shellcheck disable=SC2016
           bun -e '
             const fs = require("node:fs");
             const lines = [];
@@ -452,8 +468,14 @@ jobs:
           push: false
           load: true
           tags: ghcr.io/umba-consulting-engineers/umba-gateway:dev
-          cache-from: type=gha,scope=umba-gateway
-          cache-to: type=gha,mode=max,scope=umba-gateway
+
+      - name: Free runner disk before kind cluster
+        run: |
+          rm -rf /tmp/umba-engine-bin node_modules "$HOME/.bun/install/cache"
+          docker buildx prune -af || true
+          docker container prune -f
+          docker image prune -f
+          df -h
 
       - name: Create kind cluster
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2

@@ -373,7 +373,7 @@ jobs:
           create_manifest() {
             local name=$1 repository=$2 tag=$3
             local args=()
-            for file in /tmp/meta/image-${name}-*.json; do
+            for file in /tmp/meta/image-"${name}"-*.json; do
               local digest
               digest=$(jq -r '.digest // empty' "$file")
               if [ -z "$digest" ]; then
@@ -498,6 +498,7 @@ jobs:
         env:
           RELEASE_DIR: ${{ runner.temp }}/umba-release
         run: |
+          # shellcheck disable=SC2016
           bun -e '
             import { readdir, readFile, writeFile } from "node:fs/promises"
             const dir = process.env.RELEASE_DIR
