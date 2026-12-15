@@ -11,11 +11,15 @@ on:
           - staging
           - production
       image_tag:
-        description: "Immutable image tag, for example v2.5.1-umba.1"
+        description: "Immutable engine tag, for example v2.5.1-umba.1"
+        required: true
+        type: string
+      gateway_tag:
+        description: "Immutable gateway tag, for example v0.1.0"
         required: true
         type: string
       confirm:
-        description: 'Type DEPLOY to confirm'
+        description: "Type DEPLOY to confirm"
         required: true
         type: string
 
@@ -34,18 +38,34 @@ jobs:
     timeout-minutes: 30
     environment: ${{ inputs.environment }}
     env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/umba-code
+      # These names must match deploy/kubernetes/overlays/*/kustomization.yaml.
+      # Publication to this registry is a release prerequisite; see docs/RELEASING.md.
+      IMAGE: ghcr.io/umba-consulting-engineers/umba-code
+      GATEWAY_IMAGE: ghcr.io/umba-consulting-engineers/umba-gateway
       NAMESPACE: ${{ inputs.environment == 'production' && 'umba-code' || 'umba-code-staging' }}
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      GATEWAY_TAG: ${{ inputs.gateway_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Validate immutable image tags
+        run: |
+          if ! printf '%s' "$IMAGE_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+-umba\.[0-9]+$'; then
+            echo "image_tag must be an immutable UMBA engine tag such as v2.5.1-umba.1, received: $IMAGE_TAG"
+            exit 1
+          fi
+          if ! printf '%s' "$GATEWAY_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "gateway_tag must be an immutable gateway tag such as v0.1.0, received: $GATEWAY_TAG"
+            exit 1
+          fi
 
       - name: Install kubectl
-        uses: azure/setup-kubectl@v4
+        uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
         with:
           version: v1.36.3
 
       - name: Install kustomize
-        uses: imranismail/setup-kustomize@v2
+        uses: imranismail/setup-kustomize@2ba527d4d055ab63514ba50a99456fc35684947f # v2
         with:
           kustomize-version: 5.8.1
 
@@ -53,6 +73,10 @@ jobs:
         env:
           KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.KUBE_CONFIG_PRODUCTION || secrets.KUBE_CONFIG_STAGING }}
         run: |
+          if [ -z "${KUBE_CONFIG:-}" ]; then
+            echo "The ${{ inputs.environment }} kubeconfig secret is not configured."
+            exit 1
+          fi
           install -d -m 700 "$HOME/.kube"
           printf '%s' "$KUBE_CONFIG" | base64 -d > "$HOME/.kube/config"
           chmod 600 "$HOME/.kube/config"
@@ -62,7 +86,7 @@ jobs:
       - name: Render and validate
         working-directory: deploy/kubernetes/overlays/${{ inputs.environment }}
         run: |
-          kustomize edit set image "${IMAGE}=${IMAGE}:${{ inputs.image_tag }}"
+          kustomize edit set image "${IMAGE}=${IMAGE}:${IMAGE_TAG}" "${GATEWAY_IMAGE}=${GATEWAY_IMAGE}:${GATEWAY_TAG}"
           kustomize build . > /tmp/umba.yaml
           kubectl apply --dry-run=server -f /tmp/umba.yaml
 
@@ -72,6 +96,9 @@ jobs:
       - name: Roll out
         run: |
           kubectl -n "$NAMESPACE" rollout status deployment/umba-code --timeout=10m
+          if kubectl -n "$NAMESPACE" get deployment/umba-gateway >/dev/null 2>&1; then
+            kubectl -n "$NAMESPACE" rollout status deployment/umba-gateway --timeout=10m
+          fi
           kubectl -n "$NAMESPACE" get pods -o wide
           kubectl -n "$NAMESPACE" get ingress
 
@@ -80,5 +107,10 @@ jobs:
         run: |
           kubectl -n "$NAMESPACE" rollout undo deployment/umba-code || true
           kubectl -n "$NAMESPACE" rollout status deployment/umba-code --timeout=5m || true
+          if kubectl -n "$NAMESPACE" get deployment/umba-gateway >/dev/null 2>&1; then
+            kubectl -n "$NAMESPACE" rollout undo deployment/umba-gateway || true
+            kubectl -n "$NAMESPACE" rollout status deployment/umba-gateway --timeout=5m || true
+            kubectl -n "$NAMESPACE" describe deployment/umba-gateway || true
+          fi
           kubectl -n "$NAMESPACE" describe deployment/umba-code || true
           kubectl -n "$NAMESPACE" get events --sort-by=.lastTimestamp | tail -40 || true

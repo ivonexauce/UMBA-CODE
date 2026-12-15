@@ -91,6 +91,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust
 - [Installation and administration](docs/INSTALLATION.md)
 - [Production readiness assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md)
 - [Deployment guide](docs/DEPLOYMENT.md) — containers, Compose, Kubernetes, Helm, backups and rollback
+- [Releasing](docs/RELEASING.md) — versioning, release, signing, deployment and rollback contract
 - [Architecture](docs/ARCHITECTURE.md)
 - [Agents](docs/AGENTS.md)
 - [Browser security](docs/BROWSER_SECURITY.md)

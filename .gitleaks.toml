@@ -8,7 +8,7 @@ title = "UMBA CODE"
 useDefault = true
 
 [allowlist]
-description = "Known test fixtures and documentation placeholders"
+description = "Known test fixtures, translated prose and public identifiers"
 paths = [
   '''(^|/)node_modules/''',
   '''(^|/)test/''',
@@ -19,6 +19,16 @@ paths = [
   '''(^|/)branding/generated/''',
   '''(^|/)deploy/kubernetes/example/''',
   '''\.env\.example$''',
+  # Google's allowlisted desktop OAuth client. Desktop client secrets are not
+  # confidential and must ship in the client (RFC 8252 section 8.1). This is
+  # upstream provider configuration, not a server credential.
+  '''packages/core/src/plugin/provider/google-ai-plan\.ts$''',
+  # Translation catalogues: the generic-api-key rule matches long prose values
+  # such as "Files and Collections, and the Batch API." in every locale.
+  '''services/site/src/i18n/''',
+  # Cloudflare Access audience tag used by the update worker. Audience tags are
+  # public identifiers, not credentials; the Worker's secrets come from bindings.
+  '''services/update/src/index\.ts$''',
 ]
 regexes = [
   '''replace-with-''',

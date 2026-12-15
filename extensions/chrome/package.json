@@ -9,7 +9,8 @@
     "build": "bun run build.ts",
     "check": "bun run build.ts --check",
     "package": "bun run build.ts --zip",
-    "test": "bun test"
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

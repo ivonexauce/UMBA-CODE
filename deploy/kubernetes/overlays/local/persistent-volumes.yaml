@@ -1,0 +1,75 @@
+# Static hostPath volumes for the disposable kind cluster.
+#
+# kind has no default dynamic provisioner, so the base PVCs would stay Pending
+# and the pods would never start. These volumes back the local overlay only;
+# staging, enterprise and production overlays use the cluster's storage class.
+# hostPath volumes cannot be deleted by the PV controller, so Retain keeps a
+# released volume from failing; verify-kind.ts deletes these PVs explicitly.
+# Data is removed with the kind cluster.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: umba-code-data-local
+  labels:
+    app.kubernetes.io/part-of: umba-code
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: umba-local
+  hostPath:
+    path: /var/lib/umba-kind/data
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: umba-code-workspace-local
+  labels:
+    app.kubernetes.io/part-of: umba-code
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: umba-local
+  hostPath:
+    path: /var/lib/umba-kind/workspace
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: umba-code-backup-local
+  labels:
+    app.kubernetes.io/part-of: umba-code
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: umba-local
+  hostPath:
+    path: /var/lib/umba-kind/backup
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: umba-gateway-data-local
+  labels:
+    app.kubernetes.io/part-of: umba-code
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: umba-local
+  hostPath:
+    path: /var/lib/umba-kind/gateway
+    type: DirectoryOrCreate

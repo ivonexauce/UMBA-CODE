@@ -17,16 +17,50 @@ permissions:
 env:
   BUN_VERSION: "1.4.5"
   NODE_VERSION: "24"
+  KIND_VERSION: "v0.33.0"
+  KUBECTL_VERSION: "v1.36.3"
+  HELM_VERSION: "v4.3.0"
 
 jobs:
-  unit:
-    name: Brand, extension and browser stack
+  check:
+    name: Lint, typecheck and dependency audit
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint and typecheck
+        run: bun run check
+
+      - name: Workflow action pinning
+        run: bun script/check-actions-pinned.ts
+
+      - name: Workflow syntax
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            .github/workflows/umba-verify.yml \
+            .github/workflows/umba-release.yml \
+            .github/workflows/umba-deploy.yml
+
+      - name: Dependency audit (CRITICAL blocks)
+        run: bun audit --audit-level=critical
+
+  unit:
+    name: Application tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -36,7 +70,7 @@ jobs:
           npm ci
           npm run check
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
@@ -54,6 +88,10 @@ jobs:
       - name: DevOps tests
         run: bun test
         working-directory: packages/devops
+
+      - name: CLI tests
+        run: bun run test
+        working-directory: packages/cli
 
       - name: Website tests and build
         working-directory: apps/website
@@ -83,40 +121,234 @@ jobs:
         working-directory: services/gateway
         run: bun run typecheck
 
-      - name: Gateway PostgreSQL adapter (conditional)
-        working-directory: services/gateway
-        if: ${{ always() }}
-        run: |
-          if command -v docker >/dev/null 2>&1; then
-            CID=$(docker run -d --rm -e POSTGRES_PASSWORD=test -e POSTGRES_DB=umba_test -p 127.0.0.1::5432 postgres:17.6)
-            for i in $(seq 1 30); do
-              if docker exec "$CID" pg_isready -U postgres -d umba_test >/dev/null 2>&1; then break; fi
-              sleep 1
-            done
-            PORT=$(docker port "$CID" 5432/tcp | awk -F: '{print $NF}')
-            UMBA_TEST_POSTGRES_URL="postgres://postgres:test@127.0.0.1:$PORT/umba_test" bun test test/postgres.test.ts || true
-            docker stop "$CID" >/dev/null 2>&1 || true
-          fi
-
       - name: Chrome extension tests and build
         working-directory: extensions/chrome
         run: |
           bun test
           bun run build.ts --check
-          bun x tsc --noEmit -p tsconfig.json
+          bun run typecheck
 
-      - name: Typecheck browser bridge and MCP
+      - name: Typecheck browser bridge, MCP and DevOps
         run: |
-          bun x tsc --noEmit -p packages/browser-bridge/tsconfig.json
-          bun x tsc --noEmit -p packages/browser-mcp/tsconfig.json
-          bun x tsc --noEmit -p packages/devops/tsconfig.json
+          (cd packages/browser-bridge && bun run typecheck)
+          (cd packages/browser-mcp && bun run typecheck)
+          (cd packages/devops && bun run typecheck)
+
+  postgres:
+    name: Gateway PostgreSQL integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: umba_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d umba_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: PostgreSQL adapter test (required)
+        working-directory: services/gateway
+        env:
+          UMBA_TEST_POSTGRES_URL: postgres://postgres:test@127.0.0.1:5432/umba_test
+        run: bun test test/postgres.test.ts
+
+  image:
+    name: Container images and Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: umba-code:verify
+          build-args: |
+            OPENCODE_VERSION=0.0.0-verify
+          cache-from: type=gha,scope=umba-engine
+          cache-to: type=gha,mode=max,scope=umba-engine
+
+      - name: Build gateway image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/docker/gateway.Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: umba-gateway:verify
+          cache-from: type=gha,scope=umba-gateway
+          cache-to: type=gha,mode=max,scope=umba-gateway
+
+      - name: Gateway fails closed without credentials
+        run: |
+          set +e
+          docker run --rm umba-gateway:verify > gateway-fail.log 2>&1
+          status=$?
+          set -e
+          cat gateway-fail.log
+          if [ "$status" -ne 1 ]; then
+            echo "Expected gateway startup without credentials to exit 1, received $status"
+            exit 1
+          fi
+
+      - name: Scan engine image (CRITICAL blocks)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: umba-code:verify
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          output: trivy-engine.txt
+
+      - name: Report engine image HIGH findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: umba-code:verify
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
+          output: trivy-engine-high.txt
+
+      - name: Scan gateway image (CRITICAL blocks)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: umba-gateway:verify
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          output: trivy-gateway.txt
+
+      - name: Report gateway image HIGH findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: umba-gateway:verify
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
+          output: trivy-gateway-high.txt
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Compose deployment smoke
+        run: |
+          docker tag umba-code:verify umba-code:dev
+          docker tag umba-gateway:verify umba-gateway:dev
+          bun script/verify-compose.ts
+
+      - name: Upload image scan results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-scan-results
+          path: |
+            trivy-engine.txt
+            trivy-engine-high.txt
+            trivy-gateway.txt
+            trivy-gateway-high.txt
+            gateway-fail.log
+          if-no-files-found: warn
+
+  kind:
+    name: Kubernetes deployment (kind)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Build engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: ghcr.io/umba-consulting-engineers/umba-code:dev
+          build-args: |
+            OPENCODE_VERSION=0.0.0-verify
+          cache-from: type=gha,scope=umba-engine
+          cache-to: type=gha,mode=max,scope=umba-engine
+
+      - name: Build gateway image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/docker/gateway.Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: ghcr.io/umba-consulting-engineers/umba-gateway:dev
+          cache-from: type=gha,scope=umba-gateway
+          cache-to: type=gha,mode=max,scope=umba-gateway
+
+      - name: Create kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: ${{ env.KIND_VERSION }}
+          cluster_name: umba-code
+          config: deploy/kubernetes/kind-config.yaml
+          kubectl_version: ${{ env.KUBECTL_VERSION }}
+          wait: 180s
+
+      - name: Load images
+        run: |
+          kind load docker-image ghcr.io/umba-consulting-engineers/umba-code:dev --name umba-code
+          kind load docker-image ghcr.io/umba-consulting-engineers/umba-gateway:dev --name umba-code
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Deploy and verify
+        env:
+          KIND_CLUSTER_NAME: umba-code
+        run: bun script/verify-kind.ts
 
   manifests:
-    name: Compose, Kubernetes and Helm
+    name: Compose, Kubernetes and Helm manifests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
+        with:
+          version: ${{ env.KUBECTL_VERSION }}
+
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
+        with:
+          version: ${{ env.HELM_VERSION }}
 
       - name: Compose validation
         run: |
@@ -129,6 +361,7 @@ jobs:
           docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.dev.yaml -f deploy/compose/compose.gateway.yaml config > /dev/null
           UMBA_IMAGE=ghcr.io/umba-consulting-engineers/umba-code UMBA_TAG=v0.0.0-verify \
             docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.prod.yaml config > /dev/null
+          rm -rf deploy/compose/secrets
 
       - name: Helm lint
         run: helm lint deploy/helm/umba-code --set serverPassword=verify
@@ -139,67 +372,61 @@ jobs:
           kubectl kustomize deploy/kubernetes/overlays/local > .verify/local.yaml
           kubectl kustomize deploy/kubernetes/overlays/staging > .verify/staging.yaml
           kubectl kustomize deploy/kubernetes/overlays/production > .verify/production.yaml
+          kubectl kustomize deploy/kubernetes/overlays/enterprise > .verify/enterprise.yaml
           helm template umba deploy/helm/umba-code --namespace umba-code --set serverPassword=verify > .verify/helm.yaml
+          helm template umba deploy/helm/umba-code --namespace umba-code --set serverPassword=verify \
+            --set gateway.enabled=true --set gateway.adminPassword=verify-password \
+            --set gateway.adminEmail=owner@example.com > .verify/helm-gateway.yaml
 
       - name: Validate Kubernetes schemas
         run: |
-          docker run --rm -v "$PWD/.verify:/work" ghcr.io/yannh/kubeconform:latest \
-            -strict -summary -ignore-missing-schemas /work/local.yaml /work/staging.yaml /work/production.yaml /work/helm.yaml
-
-  image:
-    name: Build container image
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Build
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: deploy/docker/Dockerfile
-          platforms: linux/amd64
-          push: false
-          build-args: |
-            OPENCODE_VERSION=0.0.0-verify
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          docker run --rm -v "$PWD/.verify:/work" \
+            ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
+            -strict -summary -ignore-missing-schemas \
+            /work/local.yaml /work/staging.yaml /work/production.yaml /work/enterprise.yaml \
+            /work/helm.yaml /work/helm-gateway.yaml
 
   security:
     name: Secret and vulnerability scan
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: read
-      security-events: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_CONFIG: .gitleaks.toml
+      - name: Secret scan
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            dir . --config .gitleaks.toml --redact --verbose --exit-code 1
 
-      - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Filesystem vulnerability scan (CRITICAL blocks)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
-          severity: CRITICAL,HIGH
+          severity: CRITICAL
           ignore-unfixed: true
-          format: sarif
-          output: trivy-results.sarif
-          exit-code: "0"
+          exit-code: "1"
+          format: table
+          output: trivy-fs.txt
 
-      - name: Upload Trivy results
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+      - name: Filesystem HIGH report
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          sarif_file: trivy-results.sarif
-          category: trivy
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: sarif
+          output: trivy-fs.sarif
+
+      - name: Upload vulnerability results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: security-scan-results
+          path: |
+            trivy-fs.txt
+            trivy-fs.sarif
+          if-no-files-found: warn

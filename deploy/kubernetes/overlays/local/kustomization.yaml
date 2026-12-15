@@ -5,6 +5,7 @@ namespace: umba-code-local
 
 resources:
   - namespace.yaml
+  - persistent-volumes.yaml
   - ../../base
 
 images:
@@ -53,6 +54,12 @@ patches:
       - op: replace
         path: /spec/resources/requests/storage
         value: 2Gi
+      - op: add
+        path: /spec/storageClassName
+        value: umba-local
+      - op: add
+        path: /spec/volumeName
+        value: umba-code-data-local
   - target:
       kind: PersistentVolumeClaim
       name: umba-code-workspace
@@ -60,6 +67,12 @@ patches:
       - op: replace
         path: /spec/resources/requests/storage
         value: 10Gi
+      - op: add
+        path: /spec/storageClassName
+        value: umba-local
+      - op: add
+        path: /spec/volumeName
+        value: umba-code-workspace-local
   - target:
       kind: PersistentVolumeClaim
       name: umba-code-backup
@@ -67,6 +80,12 @@ patches:
       - op: replace
         path: /spec/resources/requests/storage
         value: 5Gi
+      - op: add
+        path: /spec/storageClassName
+        value: umba-local
+      - op: add
+        path: /spec/volumeName
+        value: umba-code-backup-local
   # A kind NodePort arrives from the host, not from an ingress namespace, so the
   # base policy would block the documented smoke test. Local only.
   - target:
@@ -99,6 +118,31 @@ patches:
           limits:
             cpu: "1"
             memory: 512Mi
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_ADMIN_EMAIL
+          value: owner@example.com
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_ADMIN_NAME
+          value: Owner
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_DEFAULT_WORKSPACE_NAME
+          value: Local workspace
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_DEFAULT_ENGINE_URL
+          value: http://umba-code:4096
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD_FILE
+          value: /run/secrets/opencode_password
   - target:
       kind: ConfigMap
       name: umba-gateway-config
@@ -138,3 +182,31 @@ patches:
       - op: replace
         path: /spec/resources/requests/storage
         value: 2Gi
+      - op: add
+        path: /spec/storageClassName
+        value: umba-local
+      - op: add
+        path: /spec/volumeName
+        value: umba-gateway-data-local
+  # Local mode is SQLite by design (see the gateway config patch below), and the
+  # base PostgreSQL volumeClaimTemplate deliberately has no storage class so it
+  # only binds where an operator supplies one. Remove PostgreSQL from this
+  # kind-only overlay instead of leaving an unbindable claim behind.
+  - target:
+      kind: StatefulSet
+      name: umba-postgres
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: umba-postgres
+  - target:
+      kind: Service
+      name: umba-postgres
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: umba-postgres

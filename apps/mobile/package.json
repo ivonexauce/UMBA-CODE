@@ -6,7 +6,7 @@
   "description": "UMBA CODE mobile shells: Capacitor wrapper around the web console",
   "license": "MIT",
   "scripts": {
-    "assets": "node ../../branding/scripts/mobile-assets.mjs",
+    "assets": "node ../../branding/scripts/sync.mjs",
     "build:web": "bun run --cwd ../web-console build",
     "check": "bun run scripts/check.ts",
     "test": "bun test",

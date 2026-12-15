@@ -15,7 +15,8 @@
   },
   "scripts": {
     "start": "bun run src/index.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "typecheck": "bun check --no-script"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

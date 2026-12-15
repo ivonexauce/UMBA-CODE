@@ -168,7 +168,17 @@ kubectl -n umba-code-local rollout status deployment/umba-code --timeout=5m
 
 The local overlay maps NodePort `30496` on `127.0.0.1` and adds a local-only
 ingress allowance to the NetworkPolicy so host traffic can reach the NodePort.
-`kubectl port-forward` works without the mapping.
+`kubectl port-forward` works without the mapping. It uses SQLite, so the base
+PostgreSQL StatefulSet is removed from this overlay; the enterprise and
+production overlays keep it.
+
+`bun script/verify-kind.ts` performs the full local check: it builds nothing,
+loads the two `:dev` images, deletes stale namespace/PV/data state, applies the
+local overlay, waits for both rollouts, verifies every PVC is Bound, checks
+engine authentication, then logs into the gateway and proxies an engine request.
+It requires `kind create cluster --name umba-code` and both images loaded first;
+the command sequence is in the script header. HostPath data under
+`/var/lib/umba-kind` is disposable and wiped at the start of each run.
 
 Staging and production:
 
