@@ -1,7 +1,9 @@
 # Desktop branding
 
-**Status:** In progress. The shell is UMBA-branded; the new-session wordmark and
-its Easter egg still use the upstream OpenCode glyphs.
+**Status:** In progress; source implementation verified only as a macOS arm64
+debug build on 14 December 2026 (not hosted CI, not signed, not distributed).
+The shell is UMBA-branded; the new-session wordmark and its Easter egg still use
+the upstream OpenCode glyphs. No installer or production release exists.
 
 ## What is branded
 
@@ -74,6 +76,8 @@ into a dedicated theme before regeneration.
   and collision layout, not a string replacement.
 - The About page still lists upstream writers and illustrators as attribution.
   That is intentional under the MIT licence.
-- Native builds, installer signing, notarisation and visual smoke tests are not
-  verified in this environment. `cargo check`/build verification is attempted
-  where the toolchain permits.
+- macOS arm64 debug build verified locally (`cargo check -p opencode-desktop`
+  and `cargo build -p opencode-desktop`, 14 December 2026; `--help` executed).
+  Windows/Linux builds, installer signing, notarisation/Authenticode, visual
+  smoke tests of all branded surfaces, hosted CI and release distribution are
+  not verified.

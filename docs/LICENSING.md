@@ -61,7 +61,7 @@ Copyright (c) 2026 UMBA Consulting Engineers
 Licensed under the MIT License. See LICENSE.
 ```
 
-The UMBA name, the UMBA CODE name, the arch mark, and the UMBA wordmark are **trademarks of UMBA Consulting Engineers and are not licensed under MIT**. Forks may retain the MIT copyright notices but must remove UMBA branding and must not imply affiliation.
+The UMBA name, the UMBA CODE name, the UMBA lion mark, and the UMBA wordmark are **trademarks of UMBA Consulting Engineers and are not licensed under MIT**. Forks may retain the MIT copyright notices but must remove UMBA branding and must not imply affiliation.
 
 This keeps the combined work simple to redistribute: MIT in, MIT out, with trademarks reserved. Commercial licensing of UMBA services, hosted infrastructure, and support is separate from the source licence.
 
@@ -87,7 +87,12 @@ The audit covers runtime code, build tooling, fonts, icons, sample media, and ge
 - **Screenshots and media:** only capture UMBA-built surfaces with no customer data, third-party logos, or personal information. Keep a source file and capture date for every published image.
 - **Generated artifacts:** record SHA-256 hashes in `branding/generated/manifest.json` and in release metadata.
 
-A dependency licence inventory is generated into [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) by `bun run licenses:inventory` before each release. The command is additive: it does not replace upstream notices.
+**Gap found in the 15 December 2026 audit:** the planned root dependency
+licence inventory (`THIRD_PARTY_NOTICES.md`) and the `bun run licenses:inventory`
+command do not exist yet. Only the upstream desktop notices at
+[`packages/desktop/THIRD_PARTY_NOTICES.md`](../packages/desktop/THIRD_PARTY_NOTICES.md)
+are present. Generating and reviewing a consolidated root inventory, plus SBOMs
+for each distributed artifact, is a release blocker before any public download.
 
 ## 6. SBOM and release evidence
 

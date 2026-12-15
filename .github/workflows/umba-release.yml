@@ -180,7 +180,7 @@ jobs:
 
             Container image: `${{ env.IMAGE }}:${{ steps.version.outputs.tag }}`
             Platforms: linux/amd64, linux/arm64
-            Licence: MIT (upstream OpenCode engine © Anomaly Innovations, Inc.)
+            Licence: MIT (upstream OpenCode engine, Copyright (c) 2025 opencode)
 
             Desktop, mobile and browser-extension binaries are not attached to
             this release unless separately signed and notarised. See

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# UMBA CODE note: this file is retained from the upstream OpenCode repository.
+# It installs UPSTREAM OpenCode from upstream feeds, not UMBA CODE.
+# For UMBA CODE see docs/INSTALLATION.md.
 set -euo pipefail
 APP=opencode
 SOURCE_APP=opencode

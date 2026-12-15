@@ -17,9 +17,18 @@ container. This guide covers the deployment assets in this repository:
 | `.github/workflows` | Verify, release and deploy pipelines |
 
 The deployment story is deliberately conservative. The engine stores sessions in
-SQLite, a single-writer database. Every manifest runs one replica with a
-`Recreate` strategy. Horizontal autoscaling exists only as a gated, opt-in file
-for the future shared-database backend; it is refused by the chart today.
+SQLite, a single-writer database, so the engine Deployment runs one replica with
+a `Recreate` strategy. The separate gateway Deployment supports SQLite (single
+replica) or PostgreSQL; the enterprise and production overlays render three
+gateway replicas with PostgreSQL, but that multi-replica configuration has not
+been exercised against a live cluster. Horizontal autoscaling exists only as a
+gated, opt-in file and is refused by the chart while SQLite is selected.
+
+**Availability (15 December 2026):** all verification below was local on a
+developer machine. No production deployment, published image, TLS ingress or
+hosted CI run has been verified; the public hostnames do not resolve, the
+repository is private, and GitHub reported zero workflow runs. See
+`docs/PRODUCTION_READINESS_ASSESSMENT.md`.
 
 ## 1. Build the image
 
@@ -34,8 +43,10 @@ Artefacts:
 - runtime user `umba` (UID/GID 10001), read-only root filesystem compatible,
 - `tini` as PID 1, `git`, `openssh-client`, `sqlite3`, `curl`.
 
-Multi-arch releases build `linux/amd64` and `linux/arm64` on matching native
-runners in CI. Cross-compiling is avoided so native packages match the target.
+The release workflow defines `linux/amd64` and `linux/arm64` builds on matching
+native runners so native packages match the target; as of the 15 December 2026
+audit that workflow has not executed (zero hosted CI runs). Cross-compiling is
+avoided.
 
 ## 2. Compose
 
@@ -102,14 +113,19 @@ openssl rand -base64 48 > deploy/compose/secrets/gateway_admin_password.txt
 chmod 600 deploy/compose/secrets/gateway_admin_password.txt
 ```
 
-Development (builds the gateway from this checkout; engine URL on the Compose
-network, plain HTTP allowed only inside the private network):
+Development (build both images from this checkout; engine URL on the Compose
+network, plain HTTP allowed only inside the private network). The gateway
+overlay references `ghcr.io/umba-consulting-engineers/umba-gateway:dev`, which
+has not been published, so build the gateway image locally and point Compose at
+it (`UMBA_GATEWAY_IMAGE` is the repository, `UMBA_TAG` is the tag):
 
 ```sh
-docker compose -f deploy/compose/compose.yaml \
+docker build -f deploy/docker/gateway.Dockerfile -t umba-gateway:dev .
+UMBA_GATEWAY_IMAGE=umba-gateway UMBA_TAG=dev \
+  docker compose -f deploy/compose/compose.yaml \
   -f deploy/compose/compose.dev.yaml \
   -f deploy/compose/compose.gateway.yaml \
-  -p umba-code up -d --no-build
+  -p umba-code up -d --build
 ```
 
 The gateway listens on `127.0.0.1:8090` (override with
@@ -167,7 +183,7 @@ Gateway overlays:
 - `overlays/enterprise` — PostgreSQL gateway, three replicas, RollingUpdate, secure cookies, HTTPS origins.
 - `overlays/production` — PostgreSQL gateway, three replicas, RollingUpdate, secure cookies, TLS ingress at `app.code.umbaconsulting.com/api/gateway`.
 
-Set an immutable image tag before applying in CI:
+Set an immutable image tag before applying in a deployment pipeline:
 
 ```sh
 cd deploy/kubernetes/overlays/production
@@ -286,15 +302,27 @@ available for rollback. Back up before every production upgrade.
 
 ## 8. CI/CD
 
+**Execution status:** these workflows are defined in source and present on the
+remote `umba-rebrand` branch, but as of the 15 December 2026 audit GitHub
+reported **zero workflow runs** for the repository (Actions is enabled and the
+workflows exist; hosted CI execution is UNVERIFIED). No tag, GHCR image or
+GitHub release has been published, and cosign signing has not been exercised.
+The repository is private, commits are unsigned and the branch is unprotected.
+
 `.github/workflows/umba-verify.yml` runs brand checks, browser bridge/MCP/DevOps
 tests, the Chrome extension build, Compose rendering, Helm lint/render and
 kubeconform schema validation. It builds the image on non-PR runs and uploads
 Trivy SARIF results.
 
-`.github/workflows/umba-release.yml` builds native `linux/amd64` and
-`linux/arm64` images, publishes a multi-arch manifest to GHCR, signs it with
-cosign, and creates a GitHub release. It never attaches unsigned desktop or
-mobile binaries.
+`.github/workflows/umba-release.yml` is defined to build native `linux/amd64`
+and `linux/arm64` engine images, publish a multi-arch manifest to GHCR, sign it
+with cosign and create a GitHub release. It has not run yet. **Gap found in the
+audit:** the workflow only builds `deploy/docker/Dockerfile` and publishes
+`umba-code`; it has no job that builds or publishes the gateway image
+(`deploy/docker/gateway.Dockerfile`). The Compose gateway overlay, Kustomize
+overlays and Helm chart reference
+`ghcr.io/umba-consulting-engineers/umba-gateway`, which does not exist yet. It
+never attaches unsigned desktop or mobile binaries.
 
 `.github/workflows/umba-deploy.yml` is manual, requires typing `DEPLOY`, writes a
 short-lived kubeconfig from environment secrets, dry-runs server-side, applies,
@@ -353,18 +381,26 @@ keys.
 
 ## 10. Known limits
 
-- one replica only; no shared database backend yet,
-- no built-in metrics or tracing endpoint; use the platform's collector,
-- the Compose TLS profile is single-host and not a substitute for a load balancer,
-- the deploy workflow needs a reachable cluster and environment secrets, neither
-  of which exists in this repository,
+- Engine storage is SQLite (single writer): one engine replica with `Recreate`.
+  The gateway supports SQLite (single replica) or PostgreSQL (enterprise and
+  production overlays render three replicas), but multi-replica consistency and
+  failover have not been tested in a live cluster.
+- No built-in metrics or tracing endpoint; use the platform's collector.
+- The Compose TLS profile is single-host and not a substitute for a load balancer.
+- The deploy workflow needs a reachable cluster and environment secrets, neither
+  of which exists in this repository; hosted CI has zero observed runs.
+- No hosted website, console, gateway or downloadable artefacts exist; the
+  public hostnames return NXDOMAIN.
 - Windows containers are not supported; the runtime image is Debian-based.
 
-## 11. Verification record (14 December 2026)
+## 11. Verification record (14 December 2026, local developer machine)
 
 Environment: macOS arm64, Docker 29.9.3, kind v0.33.0, kubectl 1.34 client,
 Helm v4.3.0. The kind cluster and its volumes were deleted after the run; the
-`umba-code:dev` image was kept.
+`umba-code:dev` image was kept. **Scope:** every row below is local verification
+on that machine. None of it constitutes hosted CI verification or a production
+deployment. A 15 December 2026 audit confirmed zero GitHub Actions workflow
+runs, no published release/registry image, and unresolved public DNS.
 
 | Check | Command | Observed result |
 | --- | --- | --- |

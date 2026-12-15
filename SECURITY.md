@@ -1,5 +1,17 @@
 # Security
 
+> **UMBA CODE note:** This file is retained from the upstream OpenCode
+> repository. UMBA CODE is a fork maintained by UMBA Consulting Engineers,
+> not the upstream project. The upstream advisory tab and `security@anoma.ly`
+> below are for upstream OpenCode only; do not use them as the UMBA CODE
+> disclosure route. For UMBA CODE, authorised collaborators should use the
+> private security advisories on `ivonexauce/UMBA-CODE` (the repository is
+> private at the time of writing); for enterprise or commercial contact, use
+> [umbaconsulting.com](https://umbaconsulting.com). UMBA CODE server
+> deployments use `OPENCODE_PASSWORD` as described in
+> [docs/INSTALLATION.md](docs/INSTALLATION.md) and
+> [docs/PRODUCTION_READINESS_ASSESSMENT.md](docs/PRODUCTION_READINESS_ASSESSMENT.md).
+
 ## IMPORTANT
 
 We do not accept AI generated security reports. We receive a large number of

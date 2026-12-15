@@ -3,6 +3,10 @@
 The OpenCode CLI and TUI in Rust, built on OpenTUI's Rust crates. It is a client of the TypeScript `opencode`
 server and talks to it over HTTP. Its binary is `opencode-native`, and it does not ship yet.
 
+> **UMBA CODE note:** `opencode-native` is not the UMBA CODE CLI and is not currently released. The
+> supported UMBA CODE installation path is building the TypeScript CLI in `packages/cli` from source; see
+> [`docs/INSTALLATION.md`](../../docs/INSTALLATION.md). This directory is retained from the upstream engine.
+
 ## Build and run
 
 ```sh

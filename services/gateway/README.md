@@ -8,6 +8,11 @@ engine API with RBAC, workspace isolation and an audit trail.
 The gateway is dependency-free Bun/TypeScript (`bun:sqlite`, `Bun.SQL`); it has
 no build step and no runtime packages.
 
+**Status (15 December 2026):** source only and locally verified (26 tests pass,
+1 conditional PostgreSQL skip; disposable PostgreSQL check passed). No gateway
+image is published, no hosted gateway is deployed, and hosted CI has not run.
+See `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
+
 ## Responsibilities
 
 - **Identity** — scrypt password hashes, HttpOnly session cookies with CSRF
