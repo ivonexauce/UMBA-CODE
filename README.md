@@ -76,7 +76,7 @@ build script but were **not** executed in the audit environment.
 
 | Area | Implementation | Status |
 | --- | --- | --- |
-| Brand identity and design system | `branding/` — lion mark, lockup, palette, icon generators, 45 generated assets | Verified locally |
+| Brand identity and design system | `branding/` — lion mark, lockup, palette, icon generators, 48 generated assets | Verified locally |
 | Six engineering agents | `.opencode/agent/` — architect, engineer, reviewer, security, operator, docs | Loaded and permissions verified; model-backed tasks pending provider keys |
 | Browser automation | `extensions/chrome` (MV3), `packages/browser-bridge`, `packages/browser-mcp` | Locally tested; extension preview only |
 | DevOps control plane | `packages/devops` — request/approval/apply separation, TTY phrase gate, audit log, MCP | 24 tests pass locally |

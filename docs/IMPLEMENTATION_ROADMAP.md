@@ -24,7 +24,7 @@ Delivered:
 
 - Central brand source of truth: `branding/umba-code.json`.
 - Typed package `@umba/branding`.
-- Lion mark in the UMBA palette (replaced the initial placeholder mark), mono mark, light mark variant, lockup, favicon, OG source, 8K masters and 45 generated assets verified with `branding/scripts/check.mjs`.
+- Lion mark in the UMBA palette (replaced the initial placeholder mark), mono mark, light mark variant, lockup, favicon, OG source, 8K masters and 48 generated assets verified with `branding/scripts/check.mjs`.
 - Generated app/extension icons (PNG, ICO, ICNS) with a hash manifest and verification script; extension icons synced from the branding masters on 15 December 2026.
 - Design principles, palette, typography and spacing tokens in `branding/umba-code.json`; the website uses the same tokens.
 - Public site design system (Phase 11) consumes the same tokens.
