@@ -35,6 +35,9 @@ const env: Record<string, string> = {
   UMBA_IMAGE: "umba-code",
   UMBA_GATEWAY_IMAGE: "umba-gateway",
   UMBA_TAG: "dev",
+  UMBA_ENGINE_PASSWORD: enginePassword,
+  UMBA_GATEWAY_ADMIN_PASSWORD: gatewayPassword,
+  UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD: enginePassword,
   UMBA_GATEWAY_LOOPBACK_PORT: "18090",
   UMBA_GATEWAY_PUBLIC_ORIGIN: "http://localhost:18090",
   UMBA_GATEWAY_ALLOWED_ORIGINS: "http://localhost:18090",
@@ -70,7 +73,6 @@ async function writeSecret(name: string, value: string): Promise<void> {
 
 async function cleanup(): Promise<void> {
   await run([...compose, "down", "-v", "--remove-orphans"], { allowFailure: true, quiet: true })
-  await rm(secretsDir, { recursive: true, force: true })
   await rm("gw.cookies", { force: true })
   const volumes = await run(
     ["docker", "volume", "ls", "--filter", `label=com.docker.compose.project=${project}`, "-q"],
@@ -84,9 +86,6 @@ async function cleanup(): Promise<void> {
 let failed = false
 try {
   await run(["docker", "image", "inspect", "umba-code:dev", "umba-gateway:dev"], { quiet: true })
-  await mkdir(secretsDir, { recursive: true })
-  await writeSecret("opencode_password.txt", enginePassword)
-  await writeSecret("gateway_admin_password.txt", gatewayPassword)
 
   const up = await run([...compose, "up", "-d", "--no-build", "--wait", "--wait-timeout", "240"])
   if (up.stderr.trim()) console.error(up.stderr.trim())

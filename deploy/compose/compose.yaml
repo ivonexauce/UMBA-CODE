@@ -21,13 +21,11 @@ services:
     image: "${UMBA_IMAGE:-ghcr.io/umba-consulting-engineers/umba-code}:${UMBA_TAG:-dev}"
     environment:
       UMBA_ENV: "${UMBA_ENV:-production}"
-      OPENCODE_PASSWORD_FILE: /run/secrets/opencode_password
+      OPENCODE_PASSWORD: "${UMBA_ENGINE_PASSWORD:-}"
       OPENCODE_CONFIG_DIR: /config/opencode
       OPENCODE_PORT: "4096"
       OPENCODE_DISABLE_AUTOUPDATE: "1"
       OPENCODE_DISABLE_CHANNEL_DB: "1"
-    secrets:
-      - opencode_password
     volumes:
       - umba-data:/data
       - umba-workspace:/workspace
@@ -94,7 +92,4 @@ volumes:
   umba-workspace:
   caddy-data:
   caddy-config:
-
-secrets:
-  opencode_password:
-    file: ./secrets/opencode_password.txt
+secrets: {}
