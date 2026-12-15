@@ -6,7 +6,9 @@ framework and no third-party browser dependency.
 
 **Status (15 December 2026):** source and local static build only. The site is
 **not deployed**: `code.umbaconsulting.com` returned NXDOMAIN during the audit.
-No hosting, DNS record, TLS certificate or hosted CI run has been verified.
+Hosting configuration and a dry-run deployment workflow exist in `deploy/web/`.
+The source verify gate passed in hosted CI (run 49545996431); no web deployment,
+DNS record or TLS certificate has been verified.
 
 ```sh
 bun run build.ts --check   # required sources and brand assets exist

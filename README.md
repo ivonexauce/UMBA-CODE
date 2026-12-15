@@ -16,17 +16,28 @@ UMBA CODE is **pre-release** and not yet a distributable production product:
 
 - **Source available:** implementation lives on the `umba-rebrand` branch of the private repository
   `ivonexauce/UMBA-CODE`. Authorised access is required.
-- **CLI:** available today by building from source with Bun 1.4.5. No signed binaries or package-manager
-  releases are published.
+- **CLI:** available today by building from source with Bun 1.4.5. The release workflow builds native
+  archives for linux-x64, linux-arm64, darwin-arm64, darwin-x64 and windows-x64 in a non-publishing dry
+  run; no signed binary, package-manager release or update feed is published. Auto-update is disabled in
+  UMBA builds.
 - **Desktop / mobile:** desktop has a locally verified macOS arm64 debug build; Windows/Linux builds,
   installers, signing and notarisation are not done. Mobile exists as Capacitor shell configuration only.
 - **Chrome extension:** preview only — build and load unpacked in Chrome 116+. Not on the Chrome Web Store.
-- **Website / download centre:** static source in `apps/website`; the catalogue publishes **zero** available
-  artefacts. The public hostnames (`code.umbaconsulting.com`, `app.code.umbaconsulting.com`,
-  `docs.code.umbaconsulting.com`) did not resolve during the 15 December 2026 audit.
-- **Hosted CI / production:** the verify, release and deploy workflows exist in `.github/workflows/`, but
-  GitHub reported zero workflow runs for the repository at audit time. No release, container registry
-  image or hosted service has been published or verified.
+- **Website / download centre:** static source in `apps/website` and a generated docs site in `apps/docs`;
+  the catalogue publishes **zero** available artefacts (1 preview, 6 planned). Hosting configuration and a
+  dry-run deployment workflow exist in `deploy/web/`, but the public hostnames
+  (`code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com`,
+  `downloads.code.umbaconsulting.com`) do not resolve and no site has been deployed.
+- **Hosted CI:** `UMBA verify` passes all seven jobs, including licence freshness, release-tooling tests,
+  actionlint, the blocking CRITICAL dependency audit, required PostgreSQL integration, engine/gateway image
+  builds with Trivy scans and Compose smoke, kind deployment, Gitleaks and filesystem scanning. `UMBA web
+  deploy` (dry run) and `UMBA evals` (deterministic self-test; live model mode **BLOCKED** without provider
+  credentials) have also executed in hosted CI; the release dry-run builds the full candidate bundle
+  without publishing. Failed intermediate runs are retained.
+- **Production:** no release, tag, container registry image, signed installer or hosted service exists.
+  Publishing is blocked on GHCR ownership (`umba-consulting-engineers` org is not accessible from the
+  current repository owner), protected GitHub Environments, signing credentials and explicit owner
+  authorisation.
 
 Read the full [Production Readiness Assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md) for evidence,
 risks and the NO-GO / conditional-pilot decision.
@@ -68,9 +79,9 @@ opencode serve --hostname 127.0.0.1 --port 4096
 curl -s -u "opencode:$OPENCODE_PASSWORD" http://127.0.0.1:4096/api/info
 ```
 
-The standalone CLI build, clean-directory PATH install, authenticated headless server and manual uninstall
-were verified locally on macOS arm64 on 15 December 2026. Linux and Windows CLI targets are defined in the
-build script but were **not** executed in the audit environment.
+The standalone CLI build, clean-directory PATH install, authenticated headless server, in-place upgrade,
+auto-update guard and manual uninstall were verified locally on macOS arm64 and wired into the hosted
+release dry-run matrix for all five CLI targets. No archive from a dry run is a published download.
 
 ## What UMBA CODE adds
 
@@ -78,11 +89,13 @@ build script but were **not** executed in the audit environment.
 | --- | --- | --- |
 | Brand identity and design system | `branding/` — lion mark, lockup, palette, icon generators, 48 generated assets | Verified locally |
 | Six engineering agents | `.opencode/agent/` — architect, engineer, reviewer, security, operator, docs | Loaded and permissions verified; model-backed tasks pending provider keys |
-| Browser automation | `extensions/chrome` (MV3), `packages/browser-bridge`, `packages/browser-mcp` | Locally tested; extension preview only |
-| DevOps control plane | `packages/devops` — request/approval/apply separation, TTY phrase gate, audit log, MCP | 24 tests pass locally |
-| Multi-user gateway | `services/gateway` — RBAC, workspace isolation, curated proxy, encrypted engine credentials, SQLite/PostgreSQL | 26 pass / 1 conditional skip; local checks; not deployed |
-| Clients | `apps/website`, `apps/web-console`, `apps/mobile`, `packages/desktop` | Website and console verified locally; hosted domains not deployed; desktop macOS debug build only |
-| Deployment | `deploy/{docker,compose,kubernetes,helm}` | Manifests render locally; local image/kind verification recorded; hosted deployment unverified |
+| Browser automation | `extensions/chrome` (MV3), `packages/browser-bridge`, `packages/browser-mcp` | Tested locally and in hosted CI; extension preview only |
+| DevOps control plane | `packages/devops` — request/approval/apply separation, TTY phrase gate, audit log, MCP | 24 tests pass locally and in hosted CI |
+| Agent policy evaluations | `evals/` — deterministic boundary probes for all six agents plus live-provider mode | Self-tests pass locally and in hosted CI; live model evaluation BLOCKED (no provider credentials) |
+| Multi-user gateway | `services/gateway` — RBAC, workspace isolation, curated proxy, encrypted engine credentials, SQLite/PostgreSQL | 26 pass / 1 conditional skip; hosted tests, PostgreSQL integration, image scans, Compose and kind pass; not deployed; image unpublished |
+| Clients | `apps/website`, `apps/docs`, `apps/web-console`, `apps/mobile`, `packages/desktop` | Website, docs and console build and test in hosted CI; hosted domains not deployed; desktop macOS debug build only |
+| Deployment & release | `deploy/{docker,compose,kubernetes,helm}`, `script/release/`, `deploy/web/` | Hosted kind/Compose verification passes; dry-run release builds images and five CLI archives; publishing and deployment are blocked, not executed |
+| Licensing | `script/licenses.ts`, `THIRD_PARTY_NOTICES.md`, `licenses/inventory.json`, `licenses/sbom.cdx.json` | 1,181-package inventory and CycloneDX 1.5 SBOM checked locally and in hosted CI; 211 packages lack a bundled licence file and need legal review |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust boundaries.
 
@@ -91,7 +104,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust
 - [Installation and administration](docs/INSTALLATION.md)
 - [Production readiness assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md)
 - [Deployment guide](docs/DEPLOYMENT.md) — containers, Compose, Kubernetes, Helm, backups and rollback
-- [Releasing](docs/RELEASING.md) — versioning, release, signing, deployment and rollback contract
+- [Releasing](docs/RELEASING.md) — versioning, dry-run/publish, signing, deployment and rollback contract
+- [Release governance](docs/RELEASE_GOVERNANCE.md) — authority, channels, approval gates and blockers
+- [Security verification plan](docs/SECURITY_VERIFICATION_PLAN.md) — threat model, controls, evidence and external review scope
+- [Incident response and rollback](docs/INCIDENT_RESPONSE.md) — severity levels, playbooks and credential rotation
 - [Architecture](docs/ARCHITECTURE.md)
 - [Agents](docs/AGENTS.md)
 - [Browser security](docs/BROWSER_SECURITY.md)

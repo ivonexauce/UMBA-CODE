@@ -6,7 +6,7 @@
     <title>Release notes and status — UMBA CODE</title>
     <meta
       name="description"
-      content="UMBA CODE release status: source milestones, what is verified locally, what is not executed in hosted CI, and which distribution channels are planned or preview."
+      content="UMBA CODE release status: source milestones, what is verified locally and in hosted CI, and which distribution channels are planned or preview."
     />
     <meta name="theme-color" content="#14243A" />
     <meta
@@ -60,9 +60,10 @@
         <div class="notice">
           <strong>Release status — 15 December 2026</strong>
           <span>
-            No GitHub release, container registry image or store listing has been published. The release and
-            deploy workflows exist in source, but hosted CI has not executed them. The download centre carries
-            zero available artefacts.
+            No GitHub release, container registry image or store listing has been published. The verify gate
+            passed in hosted CI (run 49545996431); release, web-deploy and deploy workflows default to
+            non-publishing dry runs or require explicit approval, and none has published or deployed. The
+            download centre carries zero available artefacts.
           </span>
         </div>
 
@@ -135,10 +136,10 @@
               <p class="eyebrow">Release process</p>
               <h2>What a real release still requires.</h2>
               <p class="lede">
-                <code>.github/workflows/umba-release.yml</code> defines a tag-triggered pipeline for multi-arch
-                engine images, cosign signing and a GitHub release. It has not run in hosted CI, does not yet
-                build or publish the separate gateway image, and does not attach unsigned desktop or mobile
-                binaries.
+                <code>.github/workflows/umba-release.yml</code> defines a dry-run-by-default pipeline for
+                multi-arch engine and gateway images, five-target CLI archives, signed checksums and a GitHub
+                release when publication is explicitly authorised. No tag, image or release has been published,
+                and unsigned desktop or mobile binaries are never attached.
               </p>
             </div>
             <ul class="checklist">

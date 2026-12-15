@@ -312,6 +312,13 @@ jobs:
           load: true
           tags: umba-gateway:verify
 
+      - name: Verify licence and notice files in images
+        run: |
+          docker run --rm --entrypoint sh umba-code:verify -c \
+            "test -x /usr/local/bin/opencode && test -f /usr/local/share/umba/THIRD_PARTY_NOTICES.md && test -f /usr/local/share/umba/licenses/inventory.json && test -f /usr/local/share/umba/licenses/sbom.cdx.json"
+          docker run --rm --entrypoint sh umba-gateway:verify -c \
+            "test -f /usr/local/share/umba/THIRD_PARTY_NOTICES.md && test -f /usr/local/share/umba/licenses/inventory.json && test -f /usr/local/share/umba/licenses/sbom.cdx.json"
+
       - name: Free runner disk before smoke and scans
         run: |
           rm -rf /tmp/umba-engine-bin node_modules "$HOME/.bun/install/cache"

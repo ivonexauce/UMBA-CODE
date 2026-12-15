@@ -87,12 +87,24 @@ The audit covers runtime code, build tooling, fonts, icons, sample media, and ge
 - **Screenshots and media:** only capture UMBA-built surfaces with no customer data, third-party logos, or personal information. Keep a source file and capture date for every published image.
 - **Generated artifacts:** record SHA-256 hashes in `branding/generated/manifest.json` and in release metadata. Every downstream copy (desktop, PWA, extension, identity, UI favicons, mobile, GitHub card, README banners) is verified by `branding/npm run check`; see [Brand assets](BRANDING.md).
 
-**Gap found in the 15 December 2026 audit:** the planned root dependency
-licence inventory (`THIRD_PARTY_NOTICES.md`) and the `bun run licenses:inventory`
-command do not exist yet. Only the upstream desktop notices at
+**Implemented 15 December 2026:** `script/licenses.ts` inventories all supported
+lockfile targets (linux/darwin/win32, x64/arm64, glibc/musl) from `bun.lock` and
+installed package metadata. `bun run licenses:inventory` deterministically writes
+the committed [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md),
+[`licenses/inventory.json`](../licenses/inventory.json) (1,181 packages, 211
+without a bundled licence file) and CycloneDX 1.5
+[`licenses/sbom.cdx.json`](../licenses/sbom.cdx.json). `bun run licenses:check`
+verifies the committed artefacts against the lockfile and locally installed
+package metadata/text hashes and runs in hosted CI.
+
+The upstream desktop notices at
 [`packages/desktop/THIRD_PARTY_NOTICES.md`](../packages/desktop/THIRD_PARTY_NOTICES.md)
-are present. Generating and reviewing a consolidated root inventory, plus SBOMs
-for each distributed artifact, is a release blocker before any public download.
+are preserved. The engine runtime image and CLI archives package `LICENSE`,
+`NOTICE`, `THIRD_PARTY_NOTICES.md`, the licence inventory and CycloneDX SBOM.
+Desktop/mobile installers, Chrome Web Store packaging and public legal pages
+remain outstanding, and an independent legal review plus resolution of the 211
+packages without bundled licence files remain release blockers before any public
+download.
 
 ## 6. SBOM and release evidence
 

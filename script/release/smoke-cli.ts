@@ -190,7 +190,10 @@ try {
   } finally {
     server.kill()
     await Promise.race([server.exited, Bun.sleep(5_000)]).catch(() => undefined)
-    if (server.exitCode === null) server.kill("SIGKILL")
+    if (server.exitCode === null) {
+      server.kill("SIGKILL")
+      await Promise.race([server.exited, Bun.sleep(2_000)]).catch(() => undefined)
+    }
   }
 
   // Upgrade: extract the archive over the existing install and verify user data survives.

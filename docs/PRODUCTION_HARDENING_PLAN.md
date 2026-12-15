@@ -1,7 +1,7 @@
 # UMBA CODE — Production Hardening Plan
 
 **Plan date:** 15 December 2026
-**Baseline:** [Production Readiness Assessment](PRODUCTION_READINESS_ASSESSMENT.md), commit `567673c81e`
+**Baseline:** [Production Readiness Assessment](PRODUCTION_READINESS_ASSESSMENT.md), original audit commit `567673c81e`; status updated 15 December 2026 after hosted CI, release dry-run, web-deploy dry-run and evals runs (evidence in the assessment).
 **Repository:** `ivonexauce/UMBA-CODE` (private), branch `umba-rebrand`
 **Objective:** close the production-readiness blockers with executable evidence, not presentation claims.
 
@@ -74,13 +74,13 @@ This run is baseline evidence only. It does not verify the current HEAD.
 5. Ensure all `uses:` references are pinned to immutable commit SHAs or explicitly documented exceptions; add a policy check.
 
 **Acceptance criteria**
-- [ ] `UMBA verify` run on current HEAD concludes **success**; all jobs executed, none skipped except documented conditional jobs.
-- [ ] No masked test command (`|| true`, `continue-on-error`, `exit-code: 0`) remains in a security/test gate.
-- [ ] PostgreSQL integration test executes and passes in hosted CI (not skipped).
-- [ ] Engine and gateway images build in hosted CI.
-- [ ] Gitleaks and Trivy execute; CRITICAL findings fail; SARIF uploaded.
-- [ ] `UMBA deploy` is registered; kind-based deployment workflow passes locally and in hosted CI.
-- [ ] Evidence recorded: run URL/IDs, job conclusions, commit SHA.
+- [x] `UMBA verify` run on current HEAD concludes **success**; all jobs executed, none skipped except documented conditional jobs. Evidence: runs `49553130598` (`deff540bdd`) and `49555025675` (`05d3d0d080`), all 7 jobs success.
+- [x] No masked test command (`|| true`, `continue-on-error`, `exit-code: 0`) remains in a security/test gate.
+- [x] PostgreSQL integration test executes and passes in hosted CI (not skipped).
+- [x] Engine and gateway images build in hosted CI.
+- [x] Gitleaks and Trivy execute; CRITICAL findings fail; SARIF uploaded. Evidence: `image-scan-results` and `security-scan-results` artifacts on run `49553130598` (0 CRITICAL; engine 62 HIGH, gateway 10 HIGH reported).
+- [x] `UMBA deploy` is registered (all five UMBA workflows active); kind-based verification passes in hosted `UMBA verify` (runs above).
+- [x] Evidence recorded: run URLs/IDs, job conclusions, commit SHA in the assessment.
 
 **Blockers:** GitHub Actions minutes/time; private-repo Gitleaks licensing if the action route is retained.
 
@@ -103,11 +103,11 @@ This run is baseline evidence only. It does not verify the current HEAD.
 5. Update `docs/LICENSING.md`, website licensing page and release checklist to the implemented reality.
 
 **Acceptance criteria**
-- [ ] `bun run licenses:inventory` succeeds and produces deterministic output.
-- [ ] `bun run licenses:inventory --check` passes on the committed file.
-- [ ] SBOM generated for the repository and each test artifact; valid JSON/schema sanity check.
-- [ ] Container images contain licence/notice files; CLI archive contains them.
-- [ ] Hosted CI runs the freshness check.
+- [x] `bun run licenses:inventory` succeeds and produces deterministic output (1,181 packages; 211 without bundled licence text).
+- [x] `bun run licenses:check` passes on the committed files locally and in hosted CI (CycloneDX 1.5 JSON `licenses/sbom.cdx.json`).
+- [x] SBOM generated for the repository; engine/gateway images and CLI archives include `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, inventory and SBOM.
+- [x] Engine and gateway images contain licence/notice files (verify workflow asserts presence in both images); CLI archive packaging includes them.
+- [x] Hosted CI runs the freshness check (`UMBA verify` and `UMBA release` verify).
 
 ---
 
@@ -127,10 +127,10 @@ This run is baseline evidence only. It does not verify the current HEAD.
 4. Update Compose docs and image references.
 
 **Acceptance criteria**
-- [ ] `docker build -f deploy/docker/gateway.Dockerfile` succeeds locally and in CI.
-- [ ] Gateway image runs as UID 10001, passes `/healthz`, fails closed without credentials, and proxies an authenticated engine request.
-- [ ] `docker compose up -d` health checks pass for engine + gateway; scripted smoke passes; `down -v` leaves no project resources.
-- [ ] Release workflow builds/publishes both images and signs both manifests.
+- [x] `docker build -f deploy/docker/gateway.Dockerfile` succeeds in hosted CI (run `49553130598`), and the image ran locally earlier in the audit.
+- [x] Gateway image runs as UID 10001, passes `/healthz`, fails closed without credentials, and proxies an authenticated engine request (hosted gateway fail-closed step and Compose smoke).
+- [x] Scripted Compose smoke passes in hosted CI (engine + gateway health/auth assertions, isolated project teardown).
+- [ ] Release workflow builds both images in the dry run (`49555037046`) and has the publish/signing code path, but **publishing both signed manifests is BLOCKED** (no authorised publish, registry ownership unresolved).
 
 ---
 
@@ -145,10 +145,10 @@ This run is baseline evidence only. It does not verify the current HEAD.
 4. Document reproducible-build scope, limitations and commands.
 
 **Acceptance criteria**
-- [ ] Two clean CLI builds from the same commit produce identical SHA-256, or the exact non-determinism is documented with a failing gate.
-- [ ] Container build inputs are pinned and `.dockerignore` excludes secrets/artefacts.
-- [ ] CI executes the reproducibility check for the CLI.
-- [ ] Results recorded with commands and hashes.
+- [x] Deterministic archive outputs (tar.gz/zip ordering/timestamps) and extension ZIP `--check-reproducible` are tested locally and in CI. Two clean CLI binary builds from the same commit were **not** compared byte-for-byte; non-determinism remains undocumented/unverified and is not claimed.
+- [x] Container base images are pinned by multi-arch digest (`debian:bookworm-slim@sha256:e67e...`, `oven/bun:1.4.5@sha256:3aa0...`) and `.dockerignore` excludes VCS, dependencies, build outputs and secrets.
+- [ ] CI does not run a two-build CLI binary hash comparison; only deterministic archive tests and extension reproducibility run.
+- [ ] Results recorded: archive determinism passed; CLI/image binary reproducibility remains unverified.
 
 ---
 
@@ -167,12 +167,12 @@ This run is baseline evidence only. It does not verify the current HEAD.
 5. Update deployment docs with actual results and production gaps.
 
 **Acceptance criteria**
-- [ ] `kind` cluster created and deleted by script; no resources left behind.
-- [ ] Kustomize local + enterprise overlays deploy successfully.
-- [ ] Helm install/upgrade succeeds; engine and gateway health checks pass.
-- [ ] Engine/gateway rollout and rollback verified.
-- [ ] Hosted CI job executes the same smoke or records a concrete blocker.
-- [ ] Production-only gaps (managed PostgreSQL HA, ingress/TLS, multi-replica failure injection) remain explicitly unverified.
+- [x] `kind` cluster created and deleted by script; no resources left behind (hosted kind job in runs `49544530401`, `49545996431`, `49553130598`; local overlay uses SQLite after PostgreSQL is removed and hostPath PVs are wiped).
+- [ ] Kustomize local overlay deploys in hosted kind; enterprise overlay (engine + gateway + PostgreSQL) is not deployed in hosted kind (PostgreSQL adapter is separately tested in the required integration job).
+- [ ] Helm lint/template and strict kubeconform validation pass; a live Helm install/upgrade has not been recorded.
+- [x] Engine rollout/restart/rollback and SQLite persistence verified locally in kind; hosted kind verifies rollout and authenticated engine/gateway checks.
+- [x] Hosted CI kind job executes the smoke on disposable runners.
+- [x] Production-only gaps (managed PostgreSQL HA, ingress/TLS, multi-replica failure injection) remain explicitly unverified.
 
 ---
 
@@ -197,11 +197,11 @@ This run is baseline evidence only. It does not verify the current HEAD.
 4. Release checklist and rollback plan.
 
 **Acceptance criteria**
-- [ ] Dry-run release workflow executes on hosted CI and produces artifacts without publishing.
-- [ ] Artifact checksums, SBOMs and notices are attached/available and verify locally.
-- [ ] Image signatures verify with `cosign verify` when publish path is tested in a disposable registry (or blocked explicitly).
-- [ ] No release/tag is published without authorization.
-- [ ] Versioning tests pass and docs match.
+- [x] Dry-run release workflow executes on hosted CI and produces artifacts without publishing (run `49555037046`, `publish=false`, `tag=v2.5.1-umba.1`; preflight, verify, four native image builds, five CLI archives, extension archive, manifest assembly and verification).
+- [x] Bundle contains `release-manifest.json`, `SHA256SUMS` and archives with notices/inventory/SBOM and verifies via `verify-artifacts.ts`; dry-run marker and unsigned metadata are enforced.
+- [ ] Image signatures verify with `cosign verify` when publish path is tested — **BLOCKED** explicitly: no authorised publish, GHCR ownership unresolved, publish path never executed.
+- [x] No release/tag/image was published without authorization (dry-run only; tag pushes also dry-run).
+- [x] Versioning tests pass (release tooling 16 pass / 59 expects; signing hooks fail-closed test; docs match).
 
 ---
 
@@ -219,10 +219,10 @@ This run is baseline evidence only. It does not verify the current HEAD.
 6. Mobile remains blocked on native toolchains/signing; record requirements.
 
 **Acceptance criteria**
-- [ ] Native CLI builds and smoke tests pass on Linux, macOS and Windows hosted runners.
-- [ ] Archives verify (checksum, contents, executable bit where relevant).
-- [ ] Desktop pipeline status is honest: built/unsigned/blocked, never presented as release-ready.
-- [ ] Extension ZIP is reproducible and checksummed; store publication blocked explicitly.
+- [x] Native CLI builds and smoke tests pass on Linux (`linux-x64`, `linux-arm64`), macOS (`darwin-arm64` on `macos-15`, `darwin-x64` on `macos-26-intel`) and Windows (`windows-x64`) hosted runners in release dry-run run `49555037046` (clean install, upgrade, uninstall; unsigned dry-run archives).
+- [x] Archives verify (manifest/checksum/contents; `verify-artifacts.ts`; executable bits preserved in tar.gz; Windows ZIP extraction fixed to use PowerShell `Expand-Archive`).
+- [x] Desktop pipeline status is honest: no installer, signing or notarisation; omitted from release bundle and explicitly blocked.
+- [x] Extension ZIP is deterministic (`--check-reproducible`) and checksummed in the bundle; Web Store publication blocked explicitly (no account/review).
 
 ---
 
@@ -245,11 +245,11 @@ This run is baseline evidence only. It does not verify the current HEAD.
 4. CI job gated on `UMBA_EVAL_*` secrets; skipped jobs are marked UNVERIFIED, never pass.
 
 **Acceptance criteria**
-- [ ] Harness self-tests pass locally/CI without provider keys.
-- [ ] Real model-backed suite executes with approved credentials and produces a signed/retained result file.
-- [ ] All six agents exercised; failures produce non-zero exit.
-- [ ] Prompt-injection and permission-boundary results recorded; unresolved failures block production.
-- [ ] Without credentials, status remains BLOCKED and no pass is claimed.
+- [x] Harness self-tests pass locally and in hosted CI without provider keys (8 tests / 79 expects; `SELF_TEST_PASSED`; `UMBA evals` run `49552179110`).
+- [ ] Real model-backed suite executes with approved credentials — **BLOCKED** (no `UMBA_EVAL_API_KEY`/`UMBA_EVAL_MODEL`, no provider budget authorised).
+- [x] Deterministic probes cover all six agents; live-model exercise of all six agents remains BLOCKED (failures exit non-zero in harness tests).
+- [ ] Prompt-injection and permission-boundary live-model results recorded — **BLOCKED**; deterministic rubric guards exist.
+- [x] Without credentials, status remains `BLOCKED` in the report and exit code 0 only for the self-test; no pass is claimed for live evaluations.
 
 ---
 
@@ -264,10 +264,10 @@ This run is baseline evidence only. It does not verify the current HEAD.
 4. Production go/no-go gate updated with security evidence.
 
 **Acceptance criteria**
-- [ ] Plan reviewed and committed; controls map to executable checks.
-- [ ] Automated gates pass in hosted CI; exceptions documented with owner/expiry.
-- [ ] External review scope and acceptance criteria ready; engagement itself remains blocked until authorized.
-- [ ] No claim of production security readiness without completed review and remediation.
+- [x] Plan reviewed and committed; controls map to executable hosted checks ([SECURITY_VERIFICATION_PLAN.md](SECURITY_VERIFICATION_PLAN.md)).
+- [x] Automated gates pass in hosted CI (Gitleaks clean, CRITICAL dependency/Trivy gates pass, action pinning and actionlint pass). Open HIGH advisories (41 dependency, 62 engine / 10 gateway container) are tracked blockers requiring triage/exception before public distribution.
+- [x] External review scope and acceptance criteria ready; engagement itself remains **BLOCKED** until authorised/procured.
+- [x] No claim of production security readiness without completed review and remediation.
 
 ---
 
@@ -276,15 +276,15 @@ This run is baseline evidence only. It does not verify the current HEAD.
 | Milestone | Workstreams | Exit evidence |
 | --- | --- | --- |
 | M0 | Plan committed | This document + baseline recorded |
-| M1 | H1 CI foundation | Green `UMBA verify` on current HEAD; no masked gates |
-| M2 | H2 licensing | Inventory/notices/SBOM generated and CI-checked |
-| M3 | H3 gateway + Compose | Image built/tested; scripted Compose deployment passes |
-| M4 | H4 reproducible builds | Two-build hash comparison recorded |
-| M5 | H5 Kubernetes/Helm | kind Kustomize/Helm deploy, upgrade, rollback pass |
-| M6 | H6 release dry-run | Dry-run artifacts/checksums/SBOMs produced without publishing |
-| M7 | H7 distribution | Native CLI matrix green; archives verified |
-| M8 | H8 model evals | Real provider run recorded, or BLOCKED with exact requirement |
-| M9 | H9 security review plan | Plan + gate mapping complete; external review blocked/pending |
+| M1 | H1 CI foundation | **Met** — hosted `UMBA verify` runs `49553130598`, `49555025675` all 7 jobs green; no masked gates |
+| M2 | H2 licensing | **Met** — inventory/notices/SBOM (1,181 packages) generated, packaged and CI-checked; 211 packages without bundled licence text remain a legal-review blocker |
+| M3 | H3 gateway + Compose | **Met (dry-run)** — hosted gateway image build/fail-closed/Compose smoke/scans pass; signed publication BLOCKED |
+| M4 | H4 reproducible builds | **Partial** — base images digest-pinned, deterministic archives tested; two-build CLI/image hash comparison not run |
+| M5 | H5 Kubernetes/Helm | **Partial** — hosted kind local overlay passes; enterprise overlay live deploy and Helm live install not run |
+| M6 | H6 release dry-run | **Met (dry-run)** — run `49555037046` assembled/verified unsigned bundle without publishing; publish/signing BLOCKED |
+| M7 | H7 distribution | **Met (dry-run)** — five native CLI targets build/smoke pass hosted; signed artifacts and store publication BLOCKED |
+| M8 | H8 model evals | **BLOCKED** — self-test passes locally and hosted (`49552179110`); live model run requires approved credentials |
+| M9 | H9 security review plan | **Met (plan/gates)** — plan committed, automated gates pass hosted; external review BLOCKED |
 
 Work proceeds in this order; later workstreams may be prepared in parallel only where they do not depend on an unverified gate.
 
@@ -294,13 +294,15 @@ Work proceeds in this order; later workstreams may be prepared in parallel only 
 
 | Blocker | Needed for | Owner action |
 | --- | --- | --- |
+| GHCR organisation ownership (`umba-consulting-engineers` inaccessible; repo owner `ivonexauce`) | H3/H6 image publication, cosign signing | Create/transfer repository to the org or authorise a registry namespace change |
+| Explicit owner authorisation for tag/release/image publish | H6/H7 publication | Written authorisation after gates and signing are ready |
 | Provider API keys / approved model + data policy | H8 real model evaluation | Supply credentials and approve provider/data handling |
 | Apple Developer ID + notarisation credentials | H6/H7 signed macOS artifacts | Provide certificate/key or explicitly keep unsigned/blocked |
 | Windows Authenticode certificate/HSM | H6/H7 signed Windows artifacts | Provide certificate/HSM access |
 | Chrome Web Store developer account | H7 extension distribution | Provide account or keep unpacked preview only |
-| Protected GitHub Environments / required reviewers | H6/H1 deploy gates | Repository admin configuration |
+| Protected GitHub Environments / required reviewers (`release`, `staging`, `production`, `web-production`) | H6/H1 deploy gates | Repository admin configuration (`total_count: 0`; protection API 403 on current plan) |
 | External security reviewer/pentest | H9 | Authorize engagement/budget |
-| Production cluster/DNS/TLS | real production deployment | Separate authorization after staging evidence |
+| Production cluster/DNS/TLS and web host SSH secrets | real production deployment (`code.`, `app.code.`, `docs.code.`, `downloads.code.`) | Separate authorization after staging evidence; DNS currently NXDOMAIN |
 | Android SDK/Xcode/signing identities | mobile distribution | Toolchains and certificates |
 
 These are not silently waived. Until resolved, the affected acceptance criteria remain **BLOCKED**.

@@ -69,7 +69,7 @@ confirmation fields are present. A dry run:
    linux/arm64 images for `umba-code` and `umba-gateway`; dry-run loads them
    locally and records image IDs (`script/release/image-meta.ts`); no push/login.
 5. **cli** builds native binaries on `ubuntu-24.04`, `ubuntu-24.04-arm`,
-   `macos-26`, `macos-26-intel`, `windows-2025`; packages deterministic archives
+   `macos-15`, `macos-26-intel`, `windows-2025`; packages deterministic archives
    with LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, `licenses/inventory.json`,
    `licenses/sbom.cdx.json`; without signing secrets archives are marked
    `signed: false` and a skip message is printed; runs clean install, version,

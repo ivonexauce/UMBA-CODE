@@ -3,9 +3,9 @@
 **Status date:** 15 December 2026
 **Audit basis:** macOS arm64 (Apple silicon), Bun 1.4.5, Node 26.8.1, Rust/Cargo 1.99.0.
 **Scope:** how to install, verify, upgrade and remove UMBA CODE today, with the
-verification status of each surface. Signed releases and hosted services do not
-exist yet; this guide describes the source-build path that was actually
-executed.
+verification status of each surface. Hosted CI and release dry runs exist, but
+signed releases and hosted services do not; this guide describes the
+source-build path that was actually executed.
 
 ---
 
@@ -31,13 +31,14 @@ identity is UMBA CODE.
 
 | Surface | Source exists | Locally verified (15 Dec 2026 audit) | Hosted CI | Production available |
 | --- | --- | --- | --- | --- |
-| CLI / engine (`packages/cli`) | Yes | Source run, standalone macOS arm64 build, clean-directory install, authenticated `serve`, manual uninstall | **Zero workflow runs observed** on `ivonexauce/UMBA-CODE` | No signed binaries or package channels published |
-| Desktop (`packages/desktop`) | Yes | macOS arm64 debug build verified 14 Dec 2026 | Not executed | No installers, signing or notarisation |
-| Chrome extension (`extensions/chrome`) | Yes | 11 tests, MV3 build check, real-Chrome flows, preview ZIP built | Not executed | Preview only: load unpacked; not on Chrome Web Store |
-| Web console (`apps/web-console`) | Yes | 12 tests, build check, headless-Chrome flow | Not executed | Not deployed; hostname does not resolve |
-| Website (`apps/website`) | Yes | Tests, build check, headless-Chrome smoke | Not executed | Not deployed; `code.umbaconsulting.com` returns NXDOMAIN |
-| Gateway (`services/gateway`) | Yes | 26 tests pass, 1 conditional skip; disposable PostgreSQL check; local image | Not executed | Not deployed |
-| Mobile (`apps/mobile`) | Shell config only | 6 tests, preflight check | Not executed | Planned; no native projects or signed builds |
+| CLI / engine (`packages/cli`) | Yes | Source run, standalone macOS arm64 build, clean-directory install, authenticated `serve`, auto-update guard, manual uninstall | `UMBA verify` application tests pass; release dry-run builds and smoke-tests five native CLI targets without publishing | No signed binaries or package channels published |
+| Desktop (`packages/desktop`) | Yes | macOS arm64 debug build verified 14 Dec 2026 | Not executed (omitted from release bundle) | No installers, signing or notarisation |
+| Chrome extension (`extensions/chrome`) | Yes | 11 tests, MV3 build check, real-Chrome flows, deterministic preview ZIP built | Tests/build + deterministic preview ZIP archive pass in hosted CI | Preview only: load unpacked; not on Chrome Web Store |
+| Web console (`apps/web-console`) | Yes | 12 tests, build check, headless-Chrome flow | Tests and build pass in hosted CI | Not deployed; hostname does not resolve |
+| Website (`apps/website`) | Yes | Tests, build check, headless-Chrome smoke | Tests and build pass in hosted CI; web-deploy dry run builds a 72-file bundle | Not deployed; `code.umbaconsulting.com` returns NXDOMAIN |
+| Docs site (`apps/docs`) | Yes | 3 tests / 446 expects; build check (29 files, 15 documents) | Tests and build pass in hosted CI | Not deployed; `docs.code.umbaconsulting.com` returns NXDOMAIN |
+| Gateway (`services/gateway`) | Yes | 26 tests pass, 1 conditional skip; disposable PostgreSQL check; local image | Hosted tests/typecheck, required PostgreSQL integration, image scan, Compose smoke and kind deployment pass | Not deployed; image unpublished |
+| Mobile (`apps/mobile`) | Shell config only | 6 tests, preflight check | Preflight tests pass in hosted CI | Planned; no native projects or signed builds |
 
 Repository access is private at the time of writing. Authorised access to
 `https://github.com/ivonexauce/UMBA-CODE` (branch `umba-rebrand`) is required to
@@ -58,10 +59,14 @@ obtain the source.
 
 | Platform | CLI build/run | Desktop | Notes |
 | --- | --- | --- | --- |
-| macOS 13+ arm64 | **Verified locally** (build from source, install on PATH, `serve`, uninstall) | Debug build verified locally; unsigned | Primary audit platform |
-| macOS x64 | Build script target defined; **UNVERIFIED** | Unverified | Use the same steps with `cli-darwin-x64` |
-| Linux x64 / arm64 | Build script targets defined; **UNVERIFIED** on host | Unverified | Container image is Debian-based; host CLI build was not executed in the audit environment |
-| Windows x64 / arm64 | Build script targets defined; **UNVERIFIED** | Unverified | Commands below are provided for future use and were not executed; Windows containers are unsupported |
+| macOS 13+ arm64 | **Verified locally** from source; hosted release dry-run builds and smoke-tests the archive (unsigned) | Debug build verified locally; unsigned | Primary local audit platform |
+| macOS x64 | Hosted release dry-run builds and smoke-tests the archive (unsigned) | Unverified | Use the same steps with `cli-darwin-x64` |
+| Linux x64 / arm64 | Hosted release dry-run builds and smoke-tests both archives (unsigned) | Unverified | Container image is Debian-based; host CLI builds are not run on this macOS machine |
+| Windows x64 | Hosted release dry-run builds the ZIP and smoke-tests `opencode.exe` (unsigned) | Unverified | Windows containers are unsupported |
+| Windows arm64 | Build script target defined; not in release matrix | Unverified | Commands below are provided for future use and were not executed on Windows arm64 |
+
+No platform has a published signed CLI archive, installer or package channel yet.
+Published evidence is recorded in `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
 
 No Android SDK, Xcode or signing identity was available, so native mobile
 builds cannot be produced in the audited environment.
@@ -419,9 +424,10 @@ UMBA_GATEWAY_IMAGE=umba-gateway UMBA_TAG=dev \
 The gateway fails closed if neither admin credentials nor a bootstrap token are
 configured. SQLite mode is single-replica only; PostgreSQL enables multiple
 replicas. See `docs/DEPLOYMENT.md` for the full procedure, backup/restore,
-enterprise/production overlays and verification record. No hosted gateway or
-console is deployed, the public hostnames do not resolve, and hosted CI has not
-executed the pipelines.
+enterprise/production overlays and verification record. Hosted CI verifies the
+gateway tests, required PostgreSQL integration, image scans, Compose smoke and
+kind deployment; no hosted gateway or console is deployed, the public hostnames
+do not resolve, and no image or release is published.
 
 ---
 
@@ -444,14 +450,18 @@ executed the pipelines.
 
 ## 14. What is still required for a supported public install
 
-- Hosted CI running the verify pipeline on the release commit, branch protection
-  and signed commits.
+- Hosted `UMBA verify` and release dry-run are passing; still required are
+  protected GitHub Environments, branch protection, signed commits/tags and
+  explicit owner authorisation plus GHCR ownership to publish.
 - Code-signing identities and notarisation/Authenticode for CLI and desktop
-  artefacts, plus published SHA-256 checksums and SBOMs.
-- Chrome Web Store listing and review; production deployment and TLS verification
-  for website, console and gateway.
+  artefacts (the dry-run archives are unsigned), plus published release
+  downloads with verifiable checksums/signatures and SBOMs.
+- Chrome Web Store listing and review; DNS/TLS and deployment for website, docs,
+  console and gateway (hosting configuration and dry-run workflow exist).
 - Approved provider credentials for model-backed agent and prompt-injection
-  tests, and an independent security review.
+  tests (`UMBA evals` real mode is **BLOCKED**), triage of dependency/container
+  HIGH advisories, resolution of the 211 packages without bundled licence files,
+  and an independent security review.
 
 See `docs/PRODUCTION_READINESS_ASSESSMENT.md` for the full assessment and
 `docs/IMPLEMENTATION_ROADMAP.md` for current phase status.

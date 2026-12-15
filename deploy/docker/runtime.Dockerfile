@@ -15,7 +15,8 @@
 #   OPENCODE_VERSION  release version stamped into the binary (required)
 
 ARG OPENCODE_VERSION=2.5.1-umba.0
-FROM debian:bookworm-slim AS runtime
+# Pinned to the multi-arch index digest for debian:bookworm-slim (2026-12-15).
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS runtime
 
 LABEL org.opencontainers.image.title="UMBA CODE" \
       org.opencontainers.image.description="Your AI Engineering Workforce. Server runtime." \

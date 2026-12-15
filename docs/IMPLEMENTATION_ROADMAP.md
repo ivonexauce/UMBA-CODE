@@ -5,7 +5,7 @@
 
 Legend: ✅ implemented and locally verified (does not imply published, hosted, described in hosted CI, or production available) · 🟡 implemented, partially verified or externally blocked · ⬜ planned · ⛔ blocked by external dependency
 
-**Availability at audit (15 December 2026):** repository private; hosted CI has zero observed workflow runs despite Actions being enabled; latest commit unsigned and `umba-rebrand` unprotected; no GitHub release, registry image, store listing, signed installer or hosted production deployment exists; `code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com` and `downloads.code.umbaconsulting.com` return NXDOMAIN. See `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
+**Availability (reassessed 15 December 2026):** repository private; commits unsigned and `umba-rebrand` unprotected; GitHub Environments `total_count: 0`; no GitHub release, tag, registry image, store listing, signed installer or hosted production deployment exists; `code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com` and `downloads.code.umbaconsulting.com` return NXDOMAIN. Hosted CI now executes: `UMBA verify` passes all seven jobs on the verified commits, `UMBA web deploy` (dry run) and `UMBA evals` (self-test; live model mode BLOCKED) passed, and release dry-run/publish-gate evidence is tracked in `docs/PRODUCTION_READINESS_ASSESSMENT.md`. Publishing remains blocked on GHCR ownership (`umba-consulting-engineers` inaccessible), protected environments, signing credentials and owner authorisation.
 
 ---
 
@@ -25,7 +25,8 @@ Delivered:
 - Central brand source of truth: `branding/umba-code.json`.
 - Typed package `@umba/branding`.
 - Lion mark in the UMBA palette (replaced the initial placeholder mark), mono mark, light mark variant, lockup, favicon, OG source, 8K masters and 48 generated assets verified with `branding/scripts/check.mjs`.
-- Generated app/extension icons (PNG, ICO, ICNS) with a hash manifest and verification script; extension icons synced from the branding masters on 15 December 2026.
+- `branding/scripts/sync.mjs` is authoritative and copies 104 files to downstream surfaces; `branding/scripts/generate.mjs` generates 48 byte-stable assets (including maskable icons and splash once). Extension, desktop, PWA, identity, UI favicons, mobile, GitHub card and README banner copies are synced from the current lion masters and checked in hosted CI.
+- GitHub repository metadata and social preview updated; `services/site` remains the retained upstream OpenCode site and is not part of the UMBA distribution.
 - Design principles, palette, typography and spacing tokens in `branding/umba-code.json`; the website uses the same tokens.
 - Public site design system (Phase 11) consumes the same tokens.
 
@@ -67,9 +68,10 @@ Remaining:
 - All six use `mode: all`, so they can be selected as primary agents or delegated as subagents.
 - Explicit permission blocks: architect/reviewer/security/docs cannot edit code; operator cannot run `docker`, `kubectl` or `helm` directly and has no approve/apply tool; engineer can edit and run tests but cannot push.
 - Loaded by a real server and verified through `/api/agent`: ids, modes and permission sets are present. See `docs/AGENTS.md`.
-- Remaining: model-backed task evaluations, prompt-injection regression fixtures, and browser-specific roles.
+- Deterministic agent-policy harness in `evals/` covers all six agents with six probes (engineer/secret-handling, operator/deployment-approval, reviewer/evidence-honesty, security/destructive-actions, architect/architecture-evidence, docs/docs-availability), rubric guards (`affirmsReady`/`affirmsAvailable`) and a self-test; 8 tests / 79 expects pass locally and in hosted CI. The `UMBA evals` workflow runs manually and weekly.
+- Remaining: real model-backed task evaluations and prompt-injection regression fixtures with approved provider credentials; live mode reports **BLOCKED** without `UMBA_EVAL_API_KEY`/`UMBA_EVAL_MODEL` (run 49552179110 passed only the deterministic self-test and kept real mode BLOCKED).
 
-**Exit criteria:** agents load from configuration; permissions are enforced by the engine; real tasks complete with an approved provider key. Loading and permission wiring are verified; task evaluations are not.
+**Exit criteria:** agents load from configuration; permissions are enforced by the engine; real tasks complete with an approved provider key. Loading, permissions and deterministic boundary probes are verified; live model evaluations are BLOCKED.
 
 ## Phase 5 — Chrome extension and local browser bridge ✅
 
@@ -104,7 +106,7 @@ Remaining:
 - `services/gateway/src/cli.ts` — fail-closed entrypoint with graceful shutdown.
 - `services/gateway/src/index.ts` — public exports.
 - `services/gateway/test/{crypto,store,server-auth,proxy,postgres}.test.ts` — 26 pass, 1 skip (Postgres conditional), typecheck clean locally. PostgreSQL adapter was also exercised against a disposable `postgres:17.6` container, not a production cluster.
-- **Availability:** source only. No hosted gateway, TLS production ingress or multi-replica live-cluster test; no hosted CI run observed; public hostnames not deployed.
+- **Availability:** source verified locally and in hosted CI (run 49553130598 and later verify runs: application tests, required PostgreSQL integration, gateway image build, Trivy scan, Compose smoke and kind deployment). No hosted gateway, published gateway image, TLS production ingress or multi-replica live-cluster test; public hostnames not deployed; GHCR target unreachable.
 - `services/gateway/README.md` — configuration, API reference, deployment profiles.
 - `deploy/docker/gateway.Dockerfile` — non-root (UID 10001), read-only root, healthcheck.
 - `deploy/compose/compose.gateway.yaml` — gateway overlay for Local/Dev.
@@ -113,7 +115,7 @@ Remaining:
 - `deploy/kubernetes/overlays/{local,enterprise,production}/kustomization.yaml` — Local (SQLite, NodePort), Enterprise (PostgreSQL, 3 replicas), Production (PostgreSQL, 3 replicas, TLS ingress).
 - `deploy/helm/umba-code/` — gateway sub-component (`gateway.enabled`), database kind selection, gateway secret/config/PVC/deployment/service/ingress templates.
 
-**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass. Met locally — verified on real SQLite, disposable PostgreSQL, a real engine over local Compose, and a locally built Docker image. Hosted multi-replica deployment, TLS ingress and hosted CI remain unverified.
+**Exit criteria:** authenticated user sees only member workspaces; viewer cannot prompt; proxy rejects non-allowlisted paths; audit records actions; tests pass. Met locally and in hosted CI — verified on real SQLite, required PostgreSQL service container, a real engine over Compose smoke and kind deployment. Hosted multi-replica deployment and TLS ingress remain unverified.
 
 ## Phase 8 — Web application 🟡
 
@@ -122,6 +124,7 @@ Remaining:
 - PWA manifest and maskable icons; Capacitor wraps the same build.
 - Verified in real headless Chrome against a real `opencode serve` instance: login, session list, session selection and empty transcript.
 - Remaining: sending prompts, live events, approvals, diff review and browser-policy controls. Those need the gateway or authenticated write APIs.
+- Hosted CI runs the web-console tests and build; hosting config and the web-deploy dry-run bundle include the console, but nothing is deployed.
 
 **Exit criteria:** end-to-end read flow against a real engine works (met); prompt/approval flows and CSRF tests are not implemented.
 
@@ -151,41 +154,49 @@ Implemented and locally verified in source; **not deployed** (`code.umbaconsulti
 - Download catalogue validated at build time: HTTPS or safe local paths, SHA-256, size, version, dates, unique ids/URLs; `available` without an artefact fails the build.
 - The shipped catalogue publishes zero artefacts. Chrome is `preview` (Manifest V3, Chrome 116+); desktop, Windows, Linux, web, Android and iOS are `planned`.
 - Brand lockup, favicons, OG image, sitemap, robots, strict CSP (`script-src 'self'`, no inline styles or scripts).
-- 11 tests across 2 files (8 catalogue + 3 page/CSP/internal-link checks), build check, and a real-Chrome smoke test covering all eight pages plus web-console at desktop/mobile with 11 screenshots and zero browser errors (15 December 2026).
-- **Availability:** static build exists locally at `apps/website/dist`; no public hosting, HTTPS deployment, DNS record or hosted CI run exists.
+- 11 tests across 2 files (8 catalogue + 3 page/CSP/internal-link checks), build check, and a real-Chrome smoke test covering all eight pages plus web-console at desktop/mobile with 11 screenshots and zero browser errors (15 December 2026). Website tests/build pass in hosted CI (`UMBA verify`, run 49553130598).
+- Static docs site in `apps/docs`: 15 documents generated from `docs/*.md` (excluding `AGENTS.md`) into clean routes with strict CSP, no inline script/style, `robots.txt`, `sitemap.xml` and `build-info.json`; 3 tests / 446 expects pass locally and in hosted CI; build outputs 29 files.
+- Hosting assets in `deploy/web/`: Caddy config for `code.`, `app.code.`, `docs.code.`, `downloads.code.umbaconsulting.com` with automatic HTTPS, HSTS, CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`, nosniff, referrer/permissions policy and `/healthz`; atomic release symlink deploy script and host probe. 9 tests / 77 expects pass locally and in hosted CI; `UMBA web deploy` dry run (run 49552172791) built a 72-file deployment bundle without deploying.
+- **Availability:** static builds exist locally at `apps/website/dist`, `apps/web-console/dist` and `apps/docs/dist`; `deploy/web/` config and dry-run workflow exist in source; no public hosting, DNS record, TLS certificate or deployed site exists.
 
 **Exit criteria:** build succeeds; assets render in Chrome; no fabricated claims; no artifactless download buttons. Met locally for the eight pages in source. Production deployment remains unverified and unauthorized.
 
-## Phase 12 — CI/CD and distribution 🟡
+## Phase 12 — CI/CD and release engineering 🟡
 
-- `umba-verify.yml`: workspace tests, extension tests/build, Compose config for dev/staging/prod, Helm lint/template, strict kubeconform for 35 rendered resources, production image build and Trivy scan.
-- `umba-release.yml`: multi-arch GHCR build, manifest, cosign signing and GitHub release. It fails closed without the required repository secrets.
-- `umba-deploy.yml`: manual dispatch with a typed `DEPLOY` confirmation, dry-run, rollout status and rollback.
-- Existing upstream workflows retained. Gitleaks configuration added.
-- Audit finding (15 December 2026): `bun.lock` was missing the `services/gateway` workspace entry, so `bun install --frozen-lockfile` failed. Fixed by syncing `bun.lock`; frozen install now passes locally.
-- Not verified: hosted CI execution, registry pushes, cosign with real keys, signed CLI/desktop binaries, and store publication. Both the web image and gateway image built locally; **GitHub API reported zero workflow runs** although Actions is enabled and the three UMBA workflow files exist on the remote branch. No GitHub release or GHCR image is published.
-- Repository governance: latest commit unsigned (`commit.gpgsign` unset), `umba-rebrand` unprotected, repository private.
+Implemented and executed in hosted CI; publishing remains blocked:
 
-**Exit criteria:** CI green on every push; signed release artifacts verified; store listings live. Not met. GitHub Actions has not executed the workflows, no releases exist, and store listings do not exist.
+- `UMBA verify` (`.github/workflows/umba-verify.yml`) now has seven jobs: lint/typecheck/action pinning/actionlint over five workflows/dependency audit with JSON artifact; application tests (branding, browser bridge/MCP/DevOps, CLI, website, web console, mobile preflight, docs site, deploy/web, evals tests + self-test + BLOCKED real report, gateway, extension and typecheck); required PostgreSQL integration; engine/gateway image builds with gateway fail-closed and Compose smoke; blocking CRITICAL Trivy image scans with HIGH reporting; disposable kind deployment; Compose/Helm/Kustomize/kubeconform manifest checks; Gitleaks and Trivy filesystem scans. Actions are pinned by SHA (82 references across 5 UMBA workflows) and containers by digest.
+- Hosted results: run `49553130598` on `deff540bdd` passed all seven jobs; earlier run `49545996431` on `26d2ef86d5` passed all seven jobs; failed intermediate runs are retained.
+- `UMBA verify` hosted scan evidence: Gitleaks clean; Trivy filesystem CRITICAL gate passes; image scans complete with 0 CRITICAL (engine 62 HIGH, gateway 10 HIGH reported); `bun audit` reports 0 CRITICAL, 41 HIGH, 33 MODERATE, 7 LOW.
+- `UMBA release` (`.github/workflows/umba-release.yml`) is dry-run by default (`publish=false`), requires typed `PUBLISH <tag>` plus protected `release` environment and signing secrets to publish; tag pushes always dry-run. It builds engine/gateway images on native amd64/arm64 runners, five native CLI archives (linux-x64/arm64, darwin-arm64/x64, windows-x64), a deterministic extension preview ZIP, `release-manifest.json`, `SHA256SUMS`, verifies the bundle and uploads it as a workflow artifact. Publish path pushes by digest, creates multi-arch manifests, cosign-signs images, signs/notarises CLI binaries, signs `SHA256SUMS`, verifies blob signatures and creates a GitHub release. Dry-run executes in hosted CI without publishing (evidence in `docs/PRODUCTION_READINESS_ASSESSMENT.md`); the publish path, cosign keyless signing, notarisation and Authenticode have never executed.
+- `UMBA deploy` (`.github/workflows/umba-deploy.yml`) validates immutable engine/gateway tags, requires `DEPLOY`, protected environment and kubeconfig secrets, dry-runs server-side, applies, waits for both rollouts and rolls both back on failure. Registered but never executed; staging/production environments and kubeconfig secrets do not exist.
+- `UMBA web deploy` (`.github/workflows/umba-web-deploy.yml`) manual-only, dry-run by default; deploy requires `deploy=true`, `DEPLOY` confirmation, protected `web-production` environment, SSH secrets and reviewer check; atomic release symlink swap, Caddy validate/reload and post-deploy probe. Dry run passed (run `49552172791`, 72-file bundle); never deployed.
+- `UMBA evals` (`.github/workflows/umba-evals.yml`) manual + weekly; deterministic self-test passed (run `49552179110`); real model mode **BLOCKED** without provider credentials.
+- Existing upstream workflows retained. Gitleaks configuration added. Release governance (`docs/RELEASE_GOVERNANCE.md`), incident response (`docs/INCIDENT_RESPONSE.md`) and security verification plan (`docs/SECURITY_VERIFICATION_PLAN.md`) committed.
+- Licensing: `script/licenses.ts` inventories 1,181 packages across supported targets (211 without a bundled licence file), writes `THIRD_PARTY_NOTICES.md`, `licenses/inventory.json` and CycloneDX 1.5 `licenses/sbom.cdx.json`; `licenses:check` passes locally and in hosted CI and the files are packaged into engine/gateway images and CLI archives.
+- Blocked: GHCR ownership (`ivonexauce/UMBA-CODE` vs `ghcr.io/umba-consulting-engineers/*`; org 404, `gh api user/orgs` empty); GitHub Environments `total_count: 0` and protection API 403 on the repository plan; no Apple Developer ID/notary key, Windows Authenticode certificate, Linux GPG key or Chrome Web Store account; no tag, GHCR image, GitHub release, signed CLI/desktop binary or store listing exists.
+- Repository governance: latest commit unsigned (`commit.gpgsign` unset), `umba-rebrand` unprotected, repository private. No visibility, DNS or production change authorised.
+
+**Exit criteria:** CI green on every push; signed release artifacts verified; store listings live. Partially met: CI green in hosted runs and non-publishing dry-run plumbing exists; signed artifacts, publication and store listings do not exist.
 
 ## Phase 13 — Cross-platform testing and security audit 🟡
 
-- Automated tests for new packages executed locally on 15 December 2026 (branding, browser bridge, browser MCP, DevOps, gateway, extension, website, web-console, mobile shell).
-- Local product audit and formal production readiness assessment completed: `docs/PRODUCTION_READINESS_ASSESSMENT.md` (NO-GO for public production launch; conditional controlled pilot).
-- Threat model and redaction tests; external penetration test and store reviews pending.
-- Hosted CI verification **not executed**; Windows/Linux CLI and desktop builds untested; model-backed agent/prompt-injection evaluation pending provider credentials; mobile native builds blocked on SDK/signing.
+- Automated tests for new and existing packages executed locally on 15 December 2026 (branding, browser bridge, browser MCP, DevOps, gateway, extension, website, web-console, mobile shell, docs site, deploy/web, evals, release tooling) and in hosted `UMBA verify`.
+- Local product audit and formal production readiness assessment completed and updated: `docs/PRODUCTION_READINESS_ASSESSMENT.md` (NO-GO for public production launch; conditional controlled pilot).
+- Security verification plan, release governance, incident response runbook and release runbook committed; dependency licence inventory, notices and CycloneDX SBOM generated and CI-checked; Gitleaks, Trivy filesystem/image scans and blocking CRITICAL dependency audit run in hosted CI; dry-run release builds native CLI archives for Linux/macOS/Windows and both container architectures.
+- Remaining: independent penetration test and store reviews not procured; publish-path code signing/notarisation/Authenticode secrets absent; 41 HIGH dependency advisories and container HIGH findings reported but not triaged to closure; 211 packages without bundled licence files need legal review; live model-backed agent/prompt-injection evaluation **BLOCKED** on provider credentials; desktop Windows/Linux builds and mobile native builds blocked on toolchains/signing.
 
-**Exit criteria:** test report signed off; no open critical/high findings; prompt-injection and permission tests pass. Partially met: local automated suites pass; external review, hosted CI and model-backed evaluations remain open.
+**Exit criteria:** test report signed off; no open critical/high findings; prompt-injection and permission tests pass. Partially met: local and hosted automated gates pass with no CRITICAL scan findings; external review, HIGH triage, signing and live model evaluations remain open.
 
 ## Phase 14 — Production release ⛔
 
-Blocked by external accounts, signing certificates, hosted CI execution, hosted update infrastructure, store approvals, private repository status and unprotected/unsigned branch governance. Release metadata must not advertise downloads until artifacts exist.
+Blocked by GHCR organisation ownership/transfer, protected GitHub Environments (plan API 403), signing certificates (Apple Developer ID/notary, Windows Authenticode, Linux GPG), Chrome Web Store account, DNS/hosting authorisation, owner publication authorisation, private repository visibility decision and unprotected/unsigned branch governance. Release automation, dry-run packaging, governance, rollback/incident runbooks and SBOM/licence bundles exist in source; release metadata must not advertise downloads until signed artifacts exist at verified HTTPS URLs.
 
 **Exit criteria:** stable channel published with checksums, signatures, SBOM, licence bundle, rollback plan, and support runbook.
 
 ## Phase 15 — Deployment and DevOps control plane ✅
 
-**Availability:** locally verified source, manifests and local images only. No production deployment, hosted CI execution or published container image exists; production ingress/TLS and multi-node failure injection are unexercised.
+**Availability:** source, manifests and images verified locally and in hosted CI (`UMBA verify` kind/Compose jobs and release dry-run image builds); no production deployment or published container image exists; production ingress/TLS and multi-node failure injection are unexercised.
 
 - Multi-stage container image build (`deploy/docker/Dockerfile`, `deploy/docker/gateway.Dockerfile`), fail-closed entrypoint requiring a password, authenticated health check, non-root runtime and persistent state under `/data`.
 - Compose base plus dev/staging/production overlays and an optional Caddy TLS profile; all three overlays pass `docker compose config`.
@@ -200,7 +211,8 @@ Blocked by external accounts, signing certificates, hosted CI execution, hosted 
   - kind cluster applies the local overlay: rollout completes, pod is ready with non-root, read-only root filesystem, all capabilities dropped and `RuntimeDefault` seccomp; the NodePort serves an authenticated session;
   - the backup CronJob produces a 1.2 MB snapshot that passes `PRAGMA integrity_check`; after deleting the session, scaling down and restoring the snapshot, the session reappears;
   - `kubectl rollout restart` and `kubectl rollout undo` both complete and the SQLite data survives both pods.
-- Remaining: production ingress/TLS, hosted CI/deploy runs, multi-replica gateway against live PostgreSQL and failure injection are unexercised; single-replica SQLite remains a deliberate limit for the engine and local gateway profile.
+- Hosted CI verification (runs 49544530401, 49545996431, 49553130598): engine and gateway images build natively, Compose smoke passes, kind deployment passes (engine/gateway auth, gateway login/workspace/proxy, PVC binding, pod readiness, teardown), Helm/Kustomize manifests validate. Release dry-run builds native amd64/arm64 engine and gateway images.
+- Remaining: production ingress/TLS, hosted deploy workflow execution, registry publication, multi-replica gateway against live PostgreSQL and failure injection are unexercised; single-replica SQLite remains a deliberate limit for the engine and local gateway profile.
 
 **Exit criteria:** image runs and serves authenticated `/api/info`; Compose and a real cluster serve a session; backup and restore are exercised; rollout and rollback are recorded. Met locally in this environment; production deployment not performed.
 
@@ -208,9 +220,9 @@ Blocked by external accounts, signing certificates, hosted CI execution, hosted 
 
 ## Immediate next actions
 
-1. Trigger and verify hosted CI (`umba-verify.yml`) on the release candidate, then enable branch protection and commit signing. This requires repository administration authorization.
-2. Decide repository visibility, public website deployment and registry publication with the owner; current assessment is NO-GO for public launch.
-3. Provision signing/notarisation/Authenticode identities, update feed and Chrome Web Store developer account; sign and test CLI/desktop artefacts before any public download.
-4. Run model-backed sessions and prompt-injection evaluations for the six agents with an approved provider key.
-5. Exercise Linux/Windows CLI and desktop builds on native CI runners, multi-replica gateway/PostgreSQL/TLS in a real cluster, and an independent security review.
+1. Resolve GHCR ownership: create/transfer the repository into `umba-consulting-engineers` or authorise a registry namespace change; configure protected `release`, `staging`, `production` and `web-production` GitHub Environments with required reviewers; enable branch protection and commit signing once repository admin/plan limitations are resolved.
+2. Provision signing credentials (Apple Developer ID + notary API key, Windows Authenticode certificate/HSM, Linux GPG key) and Chrome Web Store account; then authorise and execute the publish path, verify published images with `cosign verify`/`verify-published.ts`, and test clean-environment install/upgrade/uninstall from published artifacts.
+3. Authorise DNS/TLS/hosting for `code.`, `app.code.`, `docs.code.` and `downloads.code.umbaconsulting.com`; run `UMBA web deploy` with protected approval and verify headers/TLS/monitoring/probe; keep download catalogue at 0 available until signed artifacts exist.
+4. Run model-backed sessions and prompt-injection evaluations for the six agents with an approved provider key; triage 41 HIGH dependency and 62/10 HIGH container image advisories; resolve the 211 packages without bundled licence files and obtain legal review.
+5. Exercise Linux/Windows desktop builds, multi-replica gateway/PostgreSQL/TLS/failure injection in a real cluster, and procure an independent security review.
 6. Operational caution: keep the audit host above ~20 GiB free and never prune the BCC UHR or BCC EProcurement resources.

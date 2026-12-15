@@ -14,7 +14,8 @@ container. This guide covers the deployment assets in this repository:
 | `deploy/kubernetes/overlays` | Local (kind, SQLite), Enterprise (PostgreSQL, 3 replicas) and Production (PostgreSQL, 3 replicas, TLS ingress) overlays |
 | `deploy/helm/umba-code` | Helm chart for the same workload, with `gateway.enabled` sub-component |
 | `packages/devops` | Local control plane: audited, approval-gated Docker/Compose/Kubernetes operations |
-| `.github/workflows` | Verify, release and deploy pipelines |
+| `deploy/web` | Caddy hosting configuration, atomic deploy script, host probe and runbook for `code.`, `app.code.`, `docs.code.` and `downloads.code.umbaconsulting.com` |
+| `.github/workflows` | Verify, release, deploy, web-deploy and agent-evaluation pipelines |
 
 The deployment story is deliberately conservative. The engine stores sessions in
 SQLite, a single-writer database, so the engine Deployment runs one replica with
@@ -24,10 +25,13 @@ gateway replicas with PostgreSQL, but that multi-replica configuration has not
 been exercised against a live cluster. Horizontal autoscaling exists only as a
 gated, opt-in file and is refused by the chart while SQLite is selected.
 
-**Availability (15 December 2026):** all verification below was local on a
-developer machine. No production deployment, published image, TLS ingress or
-hosted CI run has been verified; the public hostnames do not resolve, the
-repository is private, and GitHub reported zero workflow runs. See
+**Availability (15 December 2026):** the verify, release dry-run, web-deploy
+dry-run and agent-evaluation workflows have executed in hosted CI; the exact
+runs and results are recorded in `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
+Earlier local verification below remains local evidence only. No production
+deployment, published image, tag, release, TLS ingress or signed artifact
+exists; the public hostnames do not resolve, the repository is private, and
+GHCR publication is blocked on registry ownership and owner authorization. See
 `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
 
 ## 1. Build the image
@@ -43,10 +47,13 @@ Artefacts:
 - runtime user `umba` (UID/GID 10001), read-only root filesystem compatible,
 - `tini` as PID 1, `git`, `openssh-client`, `sqlite3`, `curl`.
 
-The release workflow defines `linux/amd64` and `linux/arm64` builds on matching
-native runners so native packages match the target; as of the 15 December 2026
-audit that workflow has not executed (zero hosted CI runs). Cross-compiling is
-avoided.
+The release workflow defines `linux/amd64` and `linux/arm64` engine and gateway
+image builds on matching native runners so native packages match the target;
+cross-compiling is avoided. The non-publishing dry-run path executed in hosted
+CI (evidence in `docs/PRODUCTION_READINESS_ASSESSMENT.md`); the publish path
+(push-by-digest, multi-arch manifest, cosign signing, protected `release`
+environment) remains unexecuted because GHCR ownership is unresolved and
+publication is not authorized.
 
 ## 2. Compose
 
@@ -312,34 +319,66 @@ available for rollback. Back up before every production upgrade.
 
 ## 8. CI/CD
 
-**Execution status:** these workflows are defined in source and present on the
-remote `umba-rebrand` branch, but as of the 15 December 2026 audit GitHub
-reported **zero workflow runs** for the repository (Actions is enabled and the
-workflows exist; hosted CI execution is UNVERIFIED). No tag, GHCR image or
-GitHub release has been published, and cosign signing has not been exercised.
-The repository is private, commits are unsigned and the branch is unprotected.
+**Execution status (reassessed 15 December 2026):** five UMBA workflows are
+registered and active on `ivonexauce/UMBA-CODE`: `UMBA verify`, `UMBA release`,
+`UMBA deploy`, `UMBA web deploy` and `UMBA evals`. `UMBA verify` passed all seven
+jobs on commit `26d2ef86d5` (run `49545996431`) and was re-run for the later
+release-engineering commit; `UMBA release` (dry-run), `UMBA web deploy`
+(non-deploying dry-run) and `UMBA evals` executed in hosted CI without
+publishing, deploying or contacting a model provider. Failed intermediate runs
+are retained. No tag, GHCR image, GitHub release or hosted deployment exists;
+cosign publish signing has not been exercised. The repository is private,
+commits are unsigned, the branch is unprotected and GitHub reports zero
+configured environments.
 
-`.github/workflows/umba-verify.yml` runs brand checks, browser bridge/MCP/DevOps
-tests, the Chrome extension build, Compose rendering, Helm lint/render and
-kubeconform schema validation. It builds the image on non-PR runs and uploads
-Trivy SARIF results.
+`.github/workflows/umba-verify.yml` runs seven jobs: lint/typecheck, licence
+freshness, release-tooling tests, action pinning, actionlint over all five
+workflows, blocking CRITICAL dependency audit (`bun audit --audit-level=critical`;
+full JSON advisory report uploaded), application tests (CLI, website, console,
+mobile preflight, docs site, web hosting config, agent eval tests/self-test and
+BLOCKED real-mode report, gateway tests/typecheck, extension tests/build,
+typechecks), required PostgreSQL integration (unmasked), engine and gateway
+image builds, gateway fail-closed and Compose smoke, Trivy image scans
+(CRITICAL blocks, HIGH reported), a disposable kind deployment, Compose/Helm/
+Kustomize/kubeconform manifest validation, and Gitleaks plus Trivy filesystem
+scans (CRITICAL blocks, HIGH SARIF uploaded). Runner-disk cleanup steps keep the
+image, scan and kind jobs within the native runner's disk budget.
 
-`.github/workflows/umba-release.yml` is defined to build native `linux/amd64`
-and `linux/arm64` engine images, publish a multi-arch manifest to GHCR, sign it
-with cosign and create a GitHub release. It has not run yet. **Gap found in the
-audit:** the workflow only builds `deploy/docker/Dockerfile` and publishes
-`umba-code`; it has no job that builds or publishes the gateway image
-(`deploy/docker/gateway.Dockerfile`). The Compose gateway overlay, Kustomize
-overlays and Helm chart reference
-`ghcr.io/umba-consulting-engineers/umba-gateway`, which does not exist yet. It
-never attaches unsigned desktop or mobile binaries.
+`.github/workflows/umba-release.yml` is dry-run by default. Publishing requires
+`publish=true`, the typed confirmation `PUBLISH <tag>`, the protected `release`
+environment and signing secrets; tag pushes always run dry-run. It builds
+native `linux/amd64` and `linux/arm64` engine and gateway images (dry-run loads
+locally; publish pushes by digest), creates signed multi-arch manifests with
+cosign keyless signing on publish, builds five CLI archives (linux-x64,
+linux-arm64, darwin-arm64, darwin-x64, windows-x64) with clean-install,
+upgrade and uninstall smoke tests, packages a reproducible unsigned Chrome
+extension preview ZIP, assembles `release-manifest.json` and `SHA256SUMS`, and
+signs checksums on publish. Every archive packages `LICENSE`, `NOTICE`,
+`THIRD_PARTY_NOTICES.md`, `licenses/inventory.json` and
+`licenses/sbom.cdx.json`. Unsigned desktop and mobile binaries are never
+attached. Signing hooks fail closed when Apple notarisation, Windows
+Authenticode or Linux signing secrets are missing; those credentials are not
+configured.
 
 `.github/workflows/umba-deploy.yml` is manual, requires typing `DEPLOY`, writes a
-short-lived kubeconfig from environment secrets, dry-runs server-side, applies,
-waits for rollout, and rolls back on failure. The `production` GitHub
-Environment must be configured with required reviewers. Staging and production
-currently render Kustomize overlays; Helm deployments can use the same workflow
-with a Helm step once a cluster is available.
+short-lived kubeconfig from `KUBE_CONFIG_STAGING`/`KUBE_CONFIG_PRODUCTION`,
+validates immutable engine and gateway tags, dry-runs server-side, applies,
+waits for both deployments to roll out, and rolls back both on failure. It has
+never executed; the `staging` and `production` GitHub Environments, required
+reviewers and kubeconfig secrets do not exist.
+
+`.github/workflows/umba-web-deploy.yml` is manual and dry-run by default. It
+builds the website, web console and docs bundles with `deploy/web`, validates
+Caddy configuration and tests; deployment requires `deploy=true`, typed
+confirmation `DEPLOY`, restricted `web-production` environment, SSH credentials,
+atomic release symlink swap, Caddy validate/reload and a post-deploy probe. The
+dry-run passed in hosted CI; no deployment or DNS change has been performed.
+
+`.github/workflows/umba-evals.yml` runs manually and weekly, executes the
+deterministic agent-policy harness tests and self-test, and attempts the real
+provider-backed mode. Without `UMBA_EVAL_API_KEY` and `UMBA_EVAL_MODEL` the real
+mode reports `BLOCKED` (no provider contacted, cases skipped) and uploads the
+report artifact; this is not counted as a pass.
 
 Required repository secrets:
 
@@ -397,10 +436,12 @@ keys.
   failover have not been tested in a live cluster.
 - No built-in metrics or tracing endpoint; use the platform's collector.
 - The Compose TLS profile is single-host and not a substitute for a load balancer.
-- The deploy workflow needs a reachable cluster and environment secrets, neither
-  of which exists in this repository; hosted CI has zero observed runs.
+- The deploy workflow needs a reachable cluster, environment secrets, protected
+  environments and published images; none exists in this repository, and the
+  workflow has never executed.
 - No hosted website, console, gateway or downloadable artefacts exist; the
-  public hostnames return NXDOMAIN.
+  public hostnames return NXDOMAIN. Hosting configuration, a dry-run deployment
+  workflow and built static bundles exist in source only.
 - Windows containers are not supported; the runtime image is Debian-based.
 
 ## 11. Verification record (14 December 2026, local developer machine)
@@ -409,8 +450,9 @@ Environment: macOS arm64, Docker 29.9.3, kind v0.33.0, kubectl 1.34 client,
 Helm v4.3.0. The kind cluster and its volumes were deleted after the run; the
 `umba-code:dev` image was kept. **Scope:** every row below is local verification
 on that machine. None of it constitutes hosted CI verification or a production
-deployment. A 15 December 2026 audit confirmed zero GitHub Actions workflow
-runs, no published release/registry image, and unresolved public DNS.
+deployment. Later hosted CI verification and dry runs are recorded in
+`docs/PRODUCTION_READINESS_ASSESSMENT.md`; no release, registry image or public
+DNS record exists.
 
 | Check | Command | Observed result |
 | --- | --- | --- |

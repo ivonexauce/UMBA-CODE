@@ -8,10 +8,12 @@ engine API with RBAC, workspace isolation and an audit trail.
 The gateway is dependency-free Bun/TypeScript (`bun:sqlite`, `Bun.SQL`); it has
 no build step and no runtime packages.
 
-**Status (15 December 2026):** source only and locally verified (26 tests pass,
-1 conditional PostgreSQL skip; disposable PostgreSQL check passed). No gateway
-image is published, no hosted gateway is deployed, and hosted CI has not run.
-See `docs/PRODUCTION_READINESS_ASSESSMENT.md`.
+**Status (15 December 2026):** source verified locally and in hosted CI (26
+tests pass with 1 conditional PostgreSQL skip locally; PostgreSQL integration,
+image build/Compose smoke, Trivy image scan and kind deployment are wired into
+`UMBA verify`). No gateway image is published (GHCR ownership unresolved), no
+signed release exists, and no hosted gateway is deployed. See
+`docs/PRODUCTION_READINESS_ASSESSMENT.md`.
 
 ## Responsibilities
 
