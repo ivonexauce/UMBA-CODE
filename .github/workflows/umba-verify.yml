@@ -239,6 +239,9 @@ jobs:
             exit 1
           fi
 
+      - name: Prune Docker before image scans
+        run: docker system prune -af --volumes
+
       - name: Scan engine image (CRITICAL blocks)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -258,6 +261,9 @@ jobs:
           exit-code: "0"
           format: table
           output: trivy-engine-high.txt
+
+      - name: Prune Docker before gateway scan
+        run: docker system prune -af --volumes
 
       - name: Scan gateway image (CRITICAL blocks)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
