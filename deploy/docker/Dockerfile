@@ -33,7 +33,7 @@ WORKDIR /src
 COPY . .
 
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --frozen-lockfile --omit=optional
+    bun install --frozen-lockfile --omit=optional --os=linux --cpu=x64 --libc=glibc
 
 ARG OPENCODE_VERSION=2.5.1-umba.0
 ENV OPENCODE_VERSION=${OPENCODE_VERSION}
