@@ -74,9 +74,17 @@ async function run(command: string[], extraEnv: Record<string, string> = {}) {
 }
 
 function extract(destination: string): void {
+  // Git Bash's GNU tar treats Windows drive paths such as D:\... as a remote
+  // host unless forced local, so expand Windows ZIPs with PowerShell instead.
   const args = archive.endsWith(".zip")
     ? windows
-      ? ["tar", "-xf", archive, "-C", destination]
+      ? [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          `Expand-Archive -LiteralPath '${archive.replace(/'/g, "''")}' -DestinationPath '${destination.replace(/'/g, "''")}' -Force`,
+        ]
       : ["unzip", "-q", "-o", archive, "-d", destination]
     : ["tar", "-xzf", archive, "-C", destination]
   const result = Bun.spawnSync(args, { stdout: "pipe", stderr: "pipe" })
