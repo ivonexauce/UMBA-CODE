@@ -328,6 +328,9 @@ jobs:
           kubectl_version: ${{ env.KUBECTL_VERSION }}
           wait: 180s
 
+      - name: Prune Docker disk before loading images
+        run: docker system prune -af --volumes
+
       - name: Load images
         run: |
           kind load docker-image ghcr.io/umba-consulting-engineers/umba-code:dev --name umba-code
