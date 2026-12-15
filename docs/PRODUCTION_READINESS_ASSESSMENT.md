@@ -4,10 +4,10 @@
 **Subject:** UMBA CODE ecosystem on branch `umba-rebrand`
 **Original audit baseline commit:** `d6f770e565dac5672aa239b7b803afe0a1685fd6` (`d6f770e565`)
 **Release-candidate code commit assessed:** `4a5ad1bb03912662c39a0beafd20815603895c15` (`4a5ad1bb03`)
-**Repository HEAD at this update:** `562d9cd6c7837f886c3d27520b9ec544ba18cd13` (`562d9cd6c7`; deploy-only change on top of `4a5ad1bb03`, no code delta)
+**Repository HEAD at this update:** `cd7511ce84b8f3a31a27130c4651ee5451be0d06` (`cd7511ce84`; Phase 5 documentation on top of `562d9cd6c7`, no code delta)
 **Assessor:** UMBA CODE engineering (internal product/security audit; not an independent certification)
 **Repository at assessment:** `https://github.com/ivonexauce/UMBA-CODE` (private, default branch `umba-rebrand`)
-**Related documents:** [Installation guide](INSTALLATION.md) · [Deployment guide](DEPLOYMENT.md) · [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Licensing](LICENSING.md) · [Release runbook](RELEASING.md) · [Release governance](RELEASE_GOVERNANCE.md) · [Security verification plan](SECURITY_VERIFICATION_PLAN.md) · [Incident response](INCIDENT_RESPONSE.md) · [Hardening plan](PRODUCTION_HARDENING_PLAN.md)
+**Related documents:** [Installation guide](INSTALLATION.md) · [Deployment guide](DEPLOYMENT.md) · [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Licensing](LICENSING.md) · [Release runbook](RELEASING.md) · [Release governance](RELEASE_GOVERNANCE.md) · [Security verification plan](SECURITY_VERIFICATION_PLAN.md) · [Incident response](INCIDENT_RESPONSE.md) · [Hardening plan](PRODUCTION_HARDENING_PLAN.md) · [GitHub governance](GITHUB_GOVERNANCE.md) · [Org migration plan](ORG_MIGRATION.md) · [Operations](OPERATIONS.md) · [Release checklist](RELEASE_CHECKLIST.md) · [Owner decision register](OWNER_DECISION_REGISTER.md) · [Security vulnerability register](SECURITY_VULNERABILITY_REGISTER.md)
 
 ---
 
@@ -520,6 +520,7 @@ All changes are on `umba-rebrand` in the UMBA CODE working tree/repository; `ori
 | `4a5ad1bb03` | Release/hardening: pin runtime base images by multi-arch digest, package gateway notices/licenses/SBOM, assert licence files in both images, reconcile hosted evidence in docs/website/gateway/licensing/hardening/security/roadmap. |
 | `6e8a5fb909` | Docs: reconcile production readiness assessment with final hosted evidence; record run `49581549592` (7/7 verify success on `562d9cd6c7`) and release dry-run `49557183147` attempt 2; update gateway scan count to 56 HIGH; docs site expects 452; website references latest verify run. Verified by hosted `UMBA verify` run `49563663381` (7/7 success on `6e8a5fb909`). |
 | `562d9cd6c7` | Deploy: keep production gateway credentials out of ConfigMap; `UMBA_GATEWAY_DATABASE_URL` via `secretKeyRef` referencing `umba-postgres-secrets`; 3 gateway replicas with RollingUpdate in production overlay; add kustomize secretGenerators (REPLACE_ME placeholders); overlays `.gitignore`; `kubectl kustomize` and `helm template` render validated; verify run `49581549592` 7/7 success on `562d9cd6c7`. |
+| `cd7511ce84` | Phase 5 docs: add GitHub governance requirements, org migration plan, operations handover, release checklist, owner decision register, security vulnerability register; cross-reference all in readiness assessment; verify run `49584002591` 7/7 success on `cd7511ce84`. |
 
 **Generated/ignored artifacts not committed:** local `apps/website/dist/` (25 files), `apps/web-console/dist/` (15 files), `apps/docs/dist/` (29 files), extension dist/preview ZIP (ignored), hosted dry-run `release-bundle` artifact (14-day workflow artifact retention, not a published release), temp build directories outside repo, local `deploy/compose/secrets/*.txt` (git-ignored). No ignored artifact was added to git; no hosted artifact was published.
 
@@ -578,5 +579,6 @@ The original audit changes were committed in logical commits on `umba-rebrand` a
 | `49557183147` | `UMBA release` | `4a5ad1bb03` | dispatch | **success (dry run)** | Validate/preflight/verify; four native image builds (digest-pinned base images); five native CLI build+smoke; extension; bundle assembly/verify; publish skipped |
 | `49563663381` | `UMBA verify` | `6e8a5fb909` | push | **success** | All 7 jobs (verify on docs/release-readiness commit) |
 | `49581549592` | `UMBA verify` | `562d9cd6c7` | push | **success** | All 7 jobs (verify on deploy-fix commit) |
+| `49584002591` | `UMBA verify` | `cd7511ce84` | push | **success** | All 7 jobs (verify on Phase 5 documentation commit) |
 
 Failed/cancelled runs remain visible in GitHub Actions history; they were diagnosed and fixed rather than hidden. Hosted artifacts listed are retained by workflow retention (14 days) and are not published releases.

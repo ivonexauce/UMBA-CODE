@@ -213,3 +213,14 @@ acceptance package for when the owner authorises an engagement.
 7. **Preview surfaces:** Chrome extension is not store-reviewed; desktop/mobile
    are not distributable; hosts are not deployed. Do not represent them as
    production-ready.
+
+## Phase 5 prepared documents (decision-ready, not executed)
+
+| Document | Purpose |
+|---|---|
+| [GITHUB_GOVERNANCE.md](GITHUB_GOVERNANCE.md) | GitHub plan requirements, branch protection, environment reviewers, org ownership, commands and safe execution procedure |
+| [ORG_MIGRATION.md](ORG_MIGRATION.md) | `umba-consulting-engineers` org migration plan: ownership, teams, GHCR, secrets, rollback |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Controlled release checklist: versioning, signing, publishing, security approval, deployment authorization |
+| [OWNER_DECISION_REGISTER.md](OWNER_DECISION_REGISTER.md) | Every external dependency: owner, cost, authorization required, current state |
+| [OPERATIONS.md](OPERATIONS.md) | Infrastructure handover: Compose, Kubernetes, Helm, PostgreSQL backup, storage, secrets, monitoring, TLS/DNS, DR, rollback |
+| [SECURITY_VULNERABILITY_REGISTER.md](SECURITY_VULNERABILITY_REGISTER.md) | Vulnerability register: 41 dependency HIGH, 118 container HIGH, severity/exploitability, remediation, risk acceptance |

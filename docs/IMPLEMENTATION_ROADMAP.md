@@ -179,6 +179,8 @@ Implemented and executed in hosted CI; publishing remains blocked:
 
 **Exit criteria:** CI green on every push; signed release artifacts verified; store listings live. Partially met: CI green in hosted runs and non-publishing dry-run plumbing exists; signed artifacts, publication and store listings do not exist.
 
+**Phase 5 decision-ready documents:** [GITHUB_GOVERNANCE.md](GITHUB_GOVERNANCE.md) · [ORG_MIGRATION.md](ORG_MIGRATION.md) · [OPERATIONS.md](OPERATIONS.md) · [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) · [OWNER_DECISION_REGISTER.md](OWNER_DECISION_REGISTER.md) · [SECURITY_VULNERABILITY_REGISTER.md](SECURITY_VULNERABILITY_REGISTER.md). All require owner authorization before execution; none change code, visibility, DNS, registry, or production state.
+
 ## Phase 13 — Cross-platform testing and security audit 🟡
 
 - Automated tests for new and existing packages executed locally on 15 December 2026 (branding, browser bridge, browser MCP, DevOps, gateway, extension, website, web-console, mobile shell, docs site, deploy/web, evals, release tooling) and in hosted `UMBA verify`.
