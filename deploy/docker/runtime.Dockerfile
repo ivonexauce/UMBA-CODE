@@ -54,7 +54,7 @@ COPY THIRD_PARTY_NOTICES.md /usr/local/share/umba/THIRD_PARTY_NOTICES.md
 COPY licenses/inventory.json /usr/local/share/umba/licenses/inventory.json
 COPY licenses/sbom.cdx.json /usr/local/share/umba/licenses/sbom.cdx.json
 
-RUN chmod +x /usr/local/bin/opencode /usr/local/bin/umba-entrypoint \
+RUN chmod +x /usr/local/bin/opencode /usr/local/bin/umba-entrypoint /usr/local/bin/umba-healthcheck \
     && chown -R umba:umba /home/umba \
     && mkdir -p /data /data/cache /data/state \
     && chown -R umba:umba /data
