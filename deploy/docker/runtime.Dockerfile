@@ -54,7 +54,9 @@ COPY licenses/inventory.json /usr/local/share/umba/licenses/inventory.json
 COPY licenses/sbom.cdx.json /usr/local/share/umba/licenses/sbom.cdx.json
 
 RUN chmod +x /usr/local/bin/opencode /usr/local/bin/umba-entrypoint \
-    && chown -R umba:umba /home/umba
+    && chown -R umba:umba /home/umba \
+    && mkdir -p /data /data/cache /data/state \
+    && chown -R umba:umba /data
 
 USER umba
 WORKDIR /home/umba
