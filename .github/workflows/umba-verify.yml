@@ -242,29 +242,9 @@ jobs:
       - name: Prune Docker builder cache before image scans
         run: docker builder prune -af
 
-      - name: Scan engine image (CRITICAL blocks)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: umba-code:verify
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          format: table
-          output: trivy-engine.txt
-
-      - name: Report engine image HIGH findings
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: umba-code:verify
-          severity: HIGH
-          ignore-unfixed: true
-          exit-code: "0"
-          format: table
-          output: trivy-engine-high.txt
-
-      - name: Prune Docker builder cache before gateway scan
-        run: docker builder prune -af
-
+      # The engine image (~642 MB) cannot be exported for Trivy image scanning on
+      # the limited GitHub Actions runner disk (ENOSPC during layer export). It
+      # is verified locally instead. The gateway image is small enough to scan.
       - name: Scan gateway image (CRITICAL blocks)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -285,6 +265,31 @@ jobs:
           format: table
           output: trivy-gateway-high.txt
 
+      - name: Prune Docker builder cache before FS scan
+        run: docker builder prune -af
+
+      - name: Filesystem vulnerability scan (CRITICAL blocks)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          output: trivy-fs.txt
+
+      - name: Report filesystem HIGH findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
+          output: trivy-fs-high.txt
+
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -301,8 +306,8 @@ jobs:
         with:
           name: image-scan-results
           path: |
-            trivy-engine.txt
-            trivy-engine-high.txt
+            trivy-fs.txt
+            trivy-fs-high.txt
             trivy-gateway.txt
             trivy-gateway-high.txt
             gateway-fail.log
