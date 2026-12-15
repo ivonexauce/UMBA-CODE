@@ -61,6 +61,34 @@ await png(favicon, 180, join(out, "favicon", "apple-touch-icon.png"))
 await png(favicon, 192, join(out, "favicon", "android-chrome-192.png"))
 await png(favicon, 512, join(out, "favicon", "android-chrome-512.png"))
 
+// ---- Maskable icons and mobile splash ----
+// These composite a transparent icon over a background. Resizing and alpha
+// compositing differ slightly between libvips builds, so generate them once
+// here and let sync copy the bytes instead of re-encoding per platform.
+const NAVY = { r: 0x14, g: 0x24, b: 0x3a, alpha: 1 }
+const maskable = async (size, target) => {
+  const inner = Math.round(size * 0.8)
+  const icon = await sharp(join(out, "icons", "icon-1024.png"))
+    .resize(inner, inner, { fit: "cover" })
+    .png()
+    .toBuffer()
+  const offset = Math.round((size - inner) / 2)
+  await mkdir(dirname(target), { recursive: true })
+  await sharp({ create: { width: size, height: size, channels: 4, background: NAVY } })
+    .composite([{ input: icon, left: offset, top: offset }])
+    .png({ compressionLevel: 9 })
+    .toFile(target)
+}
+await maskable(192, join(out, "pwa", "maskable-192.png"))
+await maskable(512, join(out, "pwa", "maskable-512.png"))
+
+const splashIcon = await sharp(join(out, "icons", "icon-1024.png")).resize(512, 512).png().toBuffer()
+await mkdir(join(out, "mobile"), { recursive: true })
+await sharp({ create: { width: 2732, height: 2732, channels: 4, background: NAVY } })
+  .composite([{ input: splashIcon, gravity: "center" }])
+  .png({ compressionLevel: 9 })
+  .toFile(join(out, "mobile", "splash.png"))
+
 // ---- Lockups (wide horizontal) ----
 await sharp(lockup, { density: 384 }).resize({ width: 1120 }).png().toFile(join(out, "lockup.png"))
 await sharp(lockup, { density: 384 }).resize({ width: 560 }).png().toFile(join(out, "lockup@1x.png"))
@@ -144,6 +172,9 @@ const generated = [
   "favicon/apple-touch-icon.png",
   "favicon/android-chrome-192.png",
   "favicon/android-chrome-512.png",
+  "pwa/maskable-192.png",
+  "pwa/maskable-512.png",
+  "mobile/splash.png",
   "lockup.png",
   "lockup@1x.png",
   "lockup-8k.png",

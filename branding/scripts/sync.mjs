@@ -80,17 +80,6 @@ async function text(target, value) {
   await write(target, Buffer.from(value))
 }
 
-async function maskable(source, size, target) {
-  const inner = Math.round(size * 0.8)
-  const icon = await sharp(source).resize(inner, inner, { fit: "cover" }).png().toBuffer()
-  const offset = Math.round((size - inner) / 2)
-  const buffer = await sharp({ create: { width: size, height: size, channels: 4, background: NAVY } })
-    .composite([{ input: icon, left: offset, top: offset }])
-    .png()
-    .toBuffer()
-  await writePng(target, buffer)
-}
-
 // ---- Desktop app, installer and native icon sets ----
 const linuxSizes = [16, 22, 24, 32, 48, 64, 128, 256]
 for (const variant of ["icon-prod", "icon-dev"]) {
@@ -140,8 +129,8 @@ await png(join(icons, "icon-1024.png"), 96, join(pwa, "icons", "favicon-96.png")
 await png(join(icons, "icon-1024.png"), 180, join(pwa, "icons", "apple-touch-icon.png"))
 await png(join(icons, "icon-1024.png"), 192, join(pwa, "icons", "icon-192.png"))
 await png(join(icons, "icon-1024.png"), 512, join(pwa, "icons", "icon-512.png"))
-await maskable(join(icons, "icon-1024.png"), 192, join(pwa, "icons", "maskable-192.png"))
-await maskable(join(icons, "icon-1024.png"), 512, join(pwa, "icons", "maskable-512.png"))
+await copy(join(generated, "pwa", "maskable-192.png"), join(pwa, "icons", "maskable-192.png"))
+await copy(join(generated, "pwa", "maskable-512.png"), join(pwa, "icons", "maskable-512.png"))
 
 await text(
   join(pwa, "manifest.webmanifest"),
@@ -208,8 +197,8 @@ await png(join(icons, "icon-1024.png"), 96, join(uiFavicons, "favicon-96x96.png"
 await png(join(icons, "icon-1024.png"), 96, join(uiFavicons, "favicon-96x96-v3.png"))
 await copy(join(favicons, "apple-touch-icon.png"), join(uiFavicons, "apple-touch-icon.png"))
 await copy(join(favicons, "apple-touch-icon.png"), join(uiFavicons, "apple-touch-icon-v3.png"))
-await maskable(join(icons, "icon-1024.png"), 192, join(uiFavicons, "web-app-manifest-192x192.png"))
-await maskable(join(icons, "icon-1024.png"), 512, join(uiFavicons, "web-app-manifest-512x512.png"))
+await copy(join(generated, "pwa", "maskable-192.png"), join(uiFavicons, "web-app-manifest-192x192.png"))
+await copy(join(generated, "pwa", "maskable-512.png"), join(uiFavicons, "web-app-manifest-512x512.png"))
 await text(
   join(uiFavicons, "site.webmanifest"),
   `${JSON.stringify(
@@ -233,15 +222,8 @@ await text(
 )
 
 // ---- Mobile launcher and splash ----
-await png(join(icons, "icon-1024.png"), 1024, join(mobile, "icon.png"), { compressionLevel: 9 })
-const splashIcon = await sharp(join(icons, "icon-1024.png")).resize(512, 512).png().toBuffer()
-await writePng(
-  join(mobile, "splash.png"),
-  await sharp({ create: { width: 2732, height: 2732, channels: 4, background: NAVY } })
-    .composite([{ input: splashIcon, gravity: "center" }])
-    .png({ compressionLevel: 9 })
-    .toBuffer(),
-)
+await copy(join(icons, "icon-1024.png"), join(mobile, "icon.png"))
+await copy(join(generated, "mobile", "splash.png"), join(mobile, "splash.png"))
 
 // ---- GitHub repository artwork ----
 await copy(join(generated, "og.png"), join(repo, ".github/assets/social-preview.png"))
