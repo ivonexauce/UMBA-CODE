@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE security model: loopback browser bridge, explicit tab grants, gateway authentication, RBAC, credential encryption, audit logging and current limitations."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Security — UMBA CODE" />
+    <meta property="og:description" content="Autonomy with a boundary: browser, gateway and release security controls." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/security" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html" aria-current="page">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
+          <a href="/download.html">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Security</p>
+          <h1 class="page-title">Autonomy with a boundary.</h1>
+          <p class="lede">
+            UMBA CODE treats the browser, the model and remote workspaces as separate trust boundaries. This
+            page summarises the controls that exist in the source and the limits of what has been verified.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Verification scope</strong>
+          <span>
+            Controls below are covered by automated tests and local integration checks recorded in the
+            repository. No independent penetration test, bug bounty or hosted production deployment has been
+            performed. See <code>docs/PRODUCTION_READINESS_ASSESSMENT.md</code> for the full audit record.
+          </span>
+        </div>
+
+        <section class="section section-tight">
+          <div class="grid">
+            <article class="card">
+              <span class="index">01</span>
+              <h3>Browser bridge and extension</h3>
+              <p>
+                The bridge binds to loopback only. A random pairing token is required by agent and extension
+                endpoints, the first extension ID is pinned, and site allowlists are enforced on lending and
+                on every call. Agents act only on tabs the user explicitly lends with <code>read</code> or
+                <code>interact</code> grants.
+              </p>
+              <p>
+                Password, one-time-code and payment fields trigger a handoff to the user. The extension never
+                requests cookies or page storage, requests no host permissions at install time, and wraps page
+                content as untrusted data.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">02</span>
+              <h3>Gateway authentication</h3>
+              <p>
+                Passwords are hashed with scrypt. Cookie sessions are random opaque tokens stored as SHA-256
+                hashes, sent in an <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie, with a matching
+                CSRF token required for cookie mutations. Native clients use bearer tokens. Foreign origins are
+                rejected and CORS only echoes configured origins.
+              </p>
+              <p>
+                Failed sign-ins are rate limited, logout revokes the session, and disabling a user revokes all
+                of their sessions. Sessions expire after the configured TTL (eight hours by default).
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">03</span>
+              <h3>Isolation and RBAC</h3>
+              <p>
+                Global roles are <code>owner</code>, <code>admin</code>, <code>member</code> and
+                <code>viewer</code>; workspace roles are <code>admin</code>, <code>member</code> and
+                <code>viewer</code>. Workspace membership is explicit and non-members receive <code>404</code>
+                so workspace existence is not disclosed. Viewers cannot write.
+              </p>
+              <p>
+                The proxy exposes only allowlisted engine routes. Redirects are refused, upstream errors are
+                mapped without leaking internals, request bodies and responses are size-limited, and engine
+                credentials never reach clients.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">04</span>
+              <h3>Secrets and audit</h3>
+              <p>
+                Engine passwords are encrypted with AES-256-GCM using a key supplied by environment, secret
+                file, or generated once with mode <code>0600</code>. Gateway secrets can be mounted via
+                <code>*_FILE</code> variables. The gateway fails closed if no owner or bootstrap token exists.
+              </p>
+              <p>
+                Sign-in, administration, workspace changes and proxied requests append events to the audit
+                table. Audit details exclude passwords, tokens and request bodies; tests assert the proxy audit
+                does not contain engine credentials.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">05</span>
+              <h3>Deployment control plane</h3>
+              <p>
+                Deployment requests are separated from approval and apply. <code>viewer</code> reads,
+                <code>operator</code> requests, and <code>admin</code> approves and applies. Production
+                requires the exact phrase <code>APPROVE PRODUCTION</code> typed on a terminal.
+              </p>
+              <p>
+                The DevOps MCP surface deliberately has no approve or apply tools. Requests are immutable and
+                expire, and every attempt is written to a JSONL audit log.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">06</span>
+              <h3>Release safety</h3>
+              <p>
+                The website publishes no download button without a real artefact, version, byte size and
+                SHA-256 checksum. Unsigned desktop and mobile builds are never advertised as available.
+                Desktop auto-updates are disabled at compile time until UMBA signing and feed infrastructure
+                exist.
+              </p>
+              <p>
+                The licence text, upstream notices and product attribution travel with the source and packaged
+                artefacts.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="limitations">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Known limitations</p>
+              <h2>What is not proven yet.</h2>
+              <p class="lede">
+                Honest security documentation names the gaps. These are recorded in the production readiness
+                assessment and must be resolved or accepted before a full production launch.
+              </p>
+            </div>
+            <ul class="checklist">
+              <li>No independent penetration test or external security review has been completed.</li>
+              <li>Rate limiters are in-memory per gateway replica; multi-replica deployments need a shared limiter for consistent brute-force protection.</li>
+              <li>No password reset, email verification, MFA or OIDC/SAML federation in the gateway yet.</li>
+              <li>Session tokens are opaque and fixed-lifetime; there is no refresh or rotation endpoint yet.</li>
+              <li>Engine URL validation blocks metadata and link-local hosts and gates loopback, but does not block every private network range and DNS is not pinned between validation and fetch; keep the gateway on a trusted network and restrict egress.</li>
+              <li>Audit records are append-only by application behaviour, with no database-level immutability or external retention/export policy.</li>
+              <li>The gateway proxies the engine API; a production reverse proxy/TLS ingress and hosted web console deployment are not verified here.</li>
+              <li>Model-backed prompt-injection and agent permission evaluations are pending approved provider credentials.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="verify" aria-labelledby="disclosure-heading">
+          <h2 id="disclosure-heading">Reporting a vulnerability</h2>
+          <p>
+            Please report suspected vulnerabilities privately through the GitHub Security Advisory tab on
+            <a href="https://github.com/ivonexauce/UMBA-CODE/security/advisories/new">ivonexauce/UMBA-CODE</a>
+            rather than opening a public issue. Include affected component, version or commit, reproduction
+            steps and impact. Do not include production credentials or live customer data.
+          </p>
+          <p>
+            <a href="/support.html">Support and contact</a> · <a href="/releases.html">Release status</a> ·
+            <a href="/docs.html">Documentation</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

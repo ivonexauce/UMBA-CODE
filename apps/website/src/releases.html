@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Release notes and status — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE release status: source milestones, what is verified locally, what is not executed in hosted CI, and which distribution channels are planned or preview."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Release notes and status — UMBA CODE" />
+    <meta property="og:description" content="Source milestones, verified builds and honest distribution status." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/releases" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html" aria-current="page">Releases</a>
+          <a href="/download.html">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Releases</p>
+          <h1 class="page-title">No published release yet.</h1>
+          <p class="lede">
+            This page records source milestones and the exact distribution status. UMBA CODE is developed on
+            the <code>umba-rebrand</code> branch of a private repository. There are no signed installers, store
+            listings, public binaries or hosted production services as of 15 December 2026.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Release status — 15 December 2026</strong>
+          <span>
+            No GitHub release, container registry image or store listing has been published. The release and
+            deploy workflows exist in source, but hosted CI has not executed them. The download centre carries
+            zero available artefacts.
+          </span>
+        </div>
+
+        <section class="section section-tight" id="channels">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Distribution channels</p>
+              <h2>What exists, and how.</h2>
+            </div>
+            <p>
+              “Verified locally” means tests or builds were executed on a developer machine during the audit. It
+              does not mean signed, hosted or generally available.
+            </p>
+          </div>
+
+          <div class="verify">
+            <h2>Channel matrix</h2>
+            <p><strong>CLI / engine — build from source.</strong> The TypeScript CLI in <code>packages/cli</code> compiles to a standalone binary per target. Verified locally on macOS arm64: source run, standalone build, clean-directory install and authenticated <code>serve</code>. Linux and Windows targets are defined in the build script but untested. No signed binaries or package-manager releases are published.</p>
+            <p><strong>Desktop — source only.</strong> macOS arm64 debug build verified locally and UMBA identity applied. Windows/Linux builds, installers, notarisation and Authenticode signing are not done. Updates are disabled at compile time.</p>
+            <p><strong>Chrome extension — preview.</strong> Manifest V3, Chrome 116 or later. Automated tests and a real-Chrome options/picker/popup flow pass locally; <code>bun run build.ts --zip</code> builds a deterministic release ZIP. Not submitted to or published on the Chrome Web Store; no signed store listing exists.</p>
+            <p><strong>Web console — source only.</strong> Static console builds and passes local tests and headless-Chrome verification. The hosted console at <code>app.code.umbaconsulting.com</code> is not deployed; DNS does not resolve.</p>
+            <p><strong>Gateway and container — source only.</strong> Gateway tests (26 pass, 1 conditional skip), live PostgreSQL adapter check and a local <code>umba-gateway:dev</code> image were verified. Compose/Kubernetes/Helm manifests render locally. No public image, three-replica cluster run or TLS production deployment has been verified.</p>
+            <p><strong>Mobile — planned.</strong> Android and iOS Capacitor shell configuration and preflight checks only. No native projects, signed builds, emulator runs or store listings exist.</p>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="changelog">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Changelog</p>
+              <h2>Source milestones.</h2>
+            </div>
+            <p>
+              These are repository milestones, not a published release. Exact commits and tests are recorded in
+              <code>docs/IMPLEMENTATION_ROADMAP.md</code> and <code>docs/PRODUCTION_READINESS_ASSESSMENT.md</code>.
+            </p>
+          </div>
+
+          <div class="verify">
+            <h2>15 December 2026 — Audit and documentation</h2>
+            <p>
+              Full product audit and production readiness assessment. Added installation guide and documentation,
+              security, enterprise, release and support pages. Corrected stale branding and completion claims,
+              replaced the upstream OpenCode root README with UMBA CODE documentation, and synchronised
+              <code>bun.lock</code> with the gateway workspace so <code>bun install --frozen-lockfile</code> passes.
+              No release artefacts were published.
+            </p>
+
+            <h2>14–15 December 2026 — Brand identity</h2>
+            <p>
+              Lion mark recoloured to the UMBA palette, light mark variant for dark backgrounds, 8K masters and 45
+              generated brand assets verified by <code>branding/scripts/check.mjs</code>.
+            </p>
+
+            <h2>14 December 2026 — Gateway, deployment and clients</h2>
+            <p>
+              Multi-user workspace gateway implemented with RBAC, curated engine proxy, AES-256-GCM credential
+              encryption, audit log, SQLite and PostgreSQL adapters. Compose, Kubernetes and Helm profiles
+              validated locally; local kind verification recorded for backup, restore, rollout and rollback. Six
+              workforce agents defined. Chrome extension, local browser bridge and browser MCP server implemented.
+              Website and download centre implemented in source with an honest catalogue of zero available
+              artefacts; no public deployment exists.
+            </p>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="process">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Release process</p>
+              <h2>What a real release still requires.</h2>
+              <p class="lede">
+                <code>.github/workflows/umba-release.yml</code> defines a tag-triggered pipeline for multi-arch
+                engine images, cosign signing and a GitHub release. It has not run in hosted CI, does not yet
+                build or publish the separate gateway image, and does not attach unsigned desktop or mobile
+                binaries.
+              </p>
+            </div>
+            <ul class="checklist">
+              <li>Hosted CI passing on the release commit, with protected branch and signed commits enforced.</li>
+              <li>Signed and notarised CLI and desktop artefacts with published SHA-256 checksums and SBOM.</li>
+              <li>Chrome Web Store listing and review for the extension, plus gateway TLS ingress verification.</li>
+              <li>Public deployment of the website and documentation domains, verified over HTTPS.</li>
+              <li>Approved provider credentials for model-backed agent and prompt-injection evaluations.</li>
+              <li>Independent security review and a support/incident runbook before a public production launch.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="verify" aria-labelledby="release-links">
+          <h2 id="release-links">Related</h2>
+          <p>
+            <a href="/download.html">Download centre</a> · <a href="/docs.html">Documentation</a> ·
+            <a href="/security.html">Security model</a> ·
+            <code>docs/PRODUCTION_READINESS_ASSESSMENT.md</code>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

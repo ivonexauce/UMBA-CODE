@@ -38,10 +38,11 @@
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav class="nav" id="site-nav" aria-label="Primary">
           <a href="/#platform">Platform</a>
-          <a href="/#security">Security</a>
-          <a href="/#deployments">Deployments</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
           <a href="/download.html">Download</a>
-          <a href="/licensing.html">Licensing</a>
         </nav>
       </div>
     </header>
@@ -57,12 +58,12 @@
               software with you. Your code, your machine, your approval — from the first commit to production.
             </p>
             <div class="actions">
-              <a class="button button-primary" href="/download.html">Explore the download centre</a>
-              <a class="button button-ghost" href="#platform">See the platform</a>
+              <a class="button button-primary" href="/docs.html">Install from source</a>
+              <a class="button button-ghost" href="/download.html">Download status</a>
             </div>
             <p class="hero-note">
-              Built on the MIT-licensed OpenCode engine. UMBA CODE adds the product, security and deployment
-              layer.
+              Built on the MIT-licensed OpenCode engine. Build from source today; signed installers and store
+              builds are planned and labelled honestly in the download centre.
             </p>
           </div>
 
@@ -125,7 +126,19 @@
           <span>Local-first by default</span>
           <span>Approval-gated deployments</span>
           <span>MIT-licensed engine</span>
-          <span>Desktop · Web · Mobile · Chrome</span>
+          <span>Source available · signed builds planned</span>
+        </div>
+      </div>
+
+      <div class="shell">
+        <div class="notice audit-notice">
+          <strong>Current availability — 15 December 2026</strong>
+          <span>
+            The CLI can be built and installed from source. The Chrome extension is an unpacked preview. No
+            signed desktop, mobile or store downloads are published, hosted CI has not run, and the public
+            hostname is not verified as deployed. See <a href="/releases.html">release status</a> and
+            <a href="/docs.html">documentation</a>.
+          </span>
         </div>
       </div>
 
@@ -171,16 +184,17 @@
               <span class="index">04</span>
               <h3>Specialised agents</h3>
               <p>
-                Architect, engineer, reviewer, security and operator roles with explicit tools, permissions
-                and escalation paths instead of one undifferentiated chat.
+                Six roles — architect, engineer, reviewer, security, operator and docs — with explicit tools,
+                permissions and escalation paths instead of one undifferentiated chat.
               </p>
             </article>
             <article class="card">
               <span class="index">05</span>
               <h3>Every surface</h3>
               <p>
-                Desktop, web console, Android, iOS and a Chrome extension share the same engine and policy
-                layer. The download centre tells you exactly what is available and verified.
+                Desktop shell, web console, mobile shells and a Chrome extension share one engine direction.
+                The extension is a preview and signed installers are planned; the download centre states
+                exactly what is buildable today.
               </p>
             </article>
             <article class="card">
@@ -223,9 +237,9 @@
             <p class="eyebrow">Deployments</p>
             <h2>Build locally. Deploy deliberately.</h2>
             <p class="lede">
-              The repository ships a production container image, Compose overlays, Kubernetes manifests and a
-              Helm chart. SQLite is treated as what it is: a single-writer store, with backups and a
-              Recreate strategy rather than false high availability.
+              The repository contains a container Dockerfile, Compose overlays, Kubernetes manifests and a Helm
+              chart. SQLite is treated as what it is: a single-writer store, with backups and a Recreate
+              strategy rather than false high availability.
             </p>
           </div>
           <div class="code-card">
@@ -240,7 +254,7 @@ openssl rand -base64 48 \
 docker compose -f deploy/compose/compose.yaml \
   -f deploy/compose/compose.dev.yaml up --build
 
-<span class="c"># cluster manifests, validated in CI</span>
+<span class="c"># cluster manifests (validated locally; hosted CI not yet run)</span>
 kubectl apply -k deploy/kubernetes/overlays/local
 helm lint deploy/helm/umba-code \
   --set serverPassword=verify</pre>
@@ -263,6 +277,7 @@ helm lint deploy/helm/umba-code \
             <div class="actions">
               <a class="button button-primary" href="https://umbaconsulting.com">Talk to UMBA</a>
               <a class="button button-ghost" href="/download.html">Download status</a>
+              <a class="button button-ghost" href="/docs.html">Documentation</a>
             </div>
           </div>
         </div>
@@ -280,8 +295,17 @@ helm lint deploy/helm/umba-code \
             <h3>Product</h3>
             <ul>
               <li><a href="/#platform">Platform</a></li>
-              <li><a href="/#security">Security</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
               <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
             </ul>
           </div>
           <div>

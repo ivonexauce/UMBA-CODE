@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enterprise — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE enterprise deployment: multi-user workspace gateway, RBAC, PostgreSQL, Docker Compose, Kubernetes, Helm, backups and audit logging."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Enterprise — UMBA CODE" />
+    <meta property="og:description" content="Self-hosted multi-user workspace gateway with RBAC, audit and PostgreSQL." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/enterprise" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html" aria-current="page">Enterprise</a>
+          <a href="/releases.html">Releases</a>
+          <a href="/download.html">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Enterprise deployment</p>
+          <h1 class="page-title">A workspace gateway your team can audit.</h1>
+          <p class="lede">
+            UMBA CODE ships a multi-user gateway in front of workspace engines: identity, workspace isolation,
+            role-based access, encrypted engine credentials, a curated proxy and an audit trail. It runs
+            self-hosted with Docker Compose, Kubernetes or Helm.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Enterprise status</strong>
+          <span>
+            The gateway is implemented and locally verified, including a real engine behind Compose and a
+            PostgreSQL adapter test against a disposable database. A hosted three-replica production deployment
+            and failure injection have not been run yet. Treat initial deployments as a supported pilot.
+          </span>
+        </div>
+
+        <section class="section section-tight">
+          <div class="grid">
+            <article class="card">
+              <span class="index">01</span>
+              <h3>Roles and workspace isolation</h3>
+              <p>
+                Global roles: <code>owner</code>, <code>admin</code>, <code>member</code>, <code>viewer</code>.
+                Workspace roles: <code>admin</code>, <code>member</code>, <code>viewer</code>. Membership is
+                explicit; non-members receive <code>404</code> and viewers cannot send prompts.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">02</span>
+              <h3>Credential isolation</h3>
+              <p>
+                Engine passwords are encrypted with AES-256-GCM and never sent to clients. The gateway proxies
+                only allowlisted engine routes with its own credentials. Secrets can be mounted from files via
+                <code>*_FILE</code> variables.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">03</span>
+              <h3>SQLite or PostgreSQL</h3>
+              <p>
+                SQLite (WAL) is the local and small-team store and must run as a single gateway replica.
+                PostgreSQL enables multiple replicas and rolling updates. Choose the profile that matches your
+                scale and backup plan.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">04</span>
+              <h3>Audit trail</h3>
+              <p>
+                Sign-ins, user and workspace administration, and every proxied request are recorded with
+                request id, actor, workspace, outcome and duration. Passwords, tokens and request bodies are
+                excluded.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">05</span>
+              <h3>Backups and rollback</h3>
+              <p>
+                Kubernetes ships a backup CronJob using SQLite's backup API with <code>integrity_check</code>
+                and retention. Restores and rollout/rollback were exercised in kind on 14 December 2026.
+              </p>
+            </article>
+            <article class="card">
+              <span class="index">06</span>
+              <h3>Deployment control plane</h3>
+              <p>
+                The DevOps CLI and MCP server separates request from approval. Production requires the exact
+                phrase <code>APPROVE PRODUCTION</code> in a terminal, and the MCP surface cannot approve or
+                apply.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="profiles">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Deployment profiles</p>
+              <h2>Pick the right footprint.</h2>
+            </div>
+            <p>All profiles are in the repository under <code>deploy/</code>; see <code>docs/DEPLOYMENT.md</code> for the full procedure.</p>
+          </div>
+          <div class="verify">
+            <h2>Local · Enterprise · Production</h2>
+            <p><strong>Local:</strong> SQLite, one gateway replica, loopback engine allowed, NodePort service for a kind cluster.</p>
+            <p><strong>Enterprise:</strong> PostgreSQL, three gateway replicas, secure cookies, external secrets required; Kubernetes overlay <code>deploy/kubernetes/overlays/enterprise</code>.</p>
+            <p><strong>Production:</strong> the enterprise profile plus TLS ingress at <code>app.code.umbaconsulting.com/api/gateway</code>; Kubernetes overlay <code>deploy/kubernetes/overlays/production</code>.</p>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="deploy">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Deploy</p>
+              <h2>Start from the repository.</h2>
+              <p class="lede">
+                Container images are built from source until a signed release is published. Set admin
+                credentials or a bootstrap token; the gateway fails closed if neither exists.
+              </p>
+              <p>
+                Before any production apply, review <code>docs/DEPLOYMENT.md</code> for secrets, TLS,
+                PostgreSQL backup/restore, upgrade and rollback commands.
+              </p>
+              <div class="actions">
+                <a class="button button-primary" href="/docs.html">Installation docs</a>
+                <a class="button button-ghost" href="/support.html">Talk to UMBA</a>
+              </div>
+            </div>
+            <div class="code-card">
+              <header><span>gateway deployment</span><span>manifests verified locally</span></header>
+              <pre><span class="c"># local Compose profile with gateway overlay (gateway image not published)</span>
+docker build -f deploy/docker/gateway.Dockerfile -t umba-gateway:dev .
+UMBA_GATEWAY_IMAGE=umba-gateway UMBA_TAG=dev \
+  docker compose -f deploy/compose/compose.yaml \
+  -f deploy/compose/compose.gateway.yaml up -d
+
+<span class="c"># kustomize renders for all profiles</span>
+kubectl kustomize deploy/kubernetes/overlays/enterprise
+kubectl kustomize deploy/kubernetes/overlays/production
+
+<span class="c"># Helm chart with gateway + PostgreSQL</span>
+helm lint deploy/helm/umba-code \
+  --set serverPassword=verify \
+  --set gateway.enabled=true \
+  --set database.kind=postgres</pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="limits">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Limits</p>
+              <h2>Verified locally, not a hosted service.</h2>
+            </div>
+            <ul class="checklist">
+              <li>No hosted gateway, web console or managed update service is deployed at <code>app.code.umbaconsulting.com</code>.</li>
+              <li>Three-replica gateway consistency and database-failure tests have not been run in a live cluster.</li>
+              <li>Rate limiters are per-process in memory; use a single replica or place controls at your edge until a shared limiter is configured.</li>
+              <li>No OIDC/SAML federation, password reset or MFA yet; plan identity integration accordingly.</li>
+              <li>Metrics, tracing export and log shipping are not wired in; use platform collectors.</li>
+              <li>SQLite is single-writer with a Recreate strategy; high availability requires PostgreSQL.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

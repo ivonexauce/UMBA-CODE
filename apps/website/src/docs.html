@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentation — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE documentation: install the CLI from source, connect a model provider, run the six engineering agents, pair the Chrome extension and deploy the gateway."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Documentation — UMBA CODE" />
+    <meta property="og:description" content="Install, connect a provider, run the workforce and pair the browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/docs" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/docs.html" aria-current="page">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
+          <a href="/download.html">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Documentation</p>
+          <h1 class="page-title">Install, connect, build.</h1>
+          <p class="lede">
+            A quick-start for developers and operators. The current installation path is building from source:
+            signed installers and release binaries are not published yet. Every command below was exercised on
+            macOS arm64 during the 15 December 2026 audit unless marked otherwise.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Current status</strong>
+          <span>
+            Build from source is available now. Signed CLI binaries, desktop installers and store listings are
+            planned. The Chrome extension is a preview that you build and load unpacked. The download centre
+            lists exactly what exists.
+          </span>
+        </div>
+
+        <section class="section section-tight" id="quick-start">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Quick start</p>
+              <h2>From clone to first task.</h2>
+            </div>
+            <p>Requirements: Git, Bun 1.4.5 and an interactive terminal for the TUI.</p>
+          </div>
+
+          <div class="grid">
+            <article class="card">
+              <span class="index">01</span>
+              <h3>Get the source</h3>
+              <p>
+                Clone the authorised UMBA repository on the <code>umba-rebrand</code> branch, install the frozen
+                workspace dependencies and confirm the CLI runs from source.
+              </p>
+              <pre><code>git clone https://github.com/ivonexauce/UMBA-CODE.git
+cd UMBA-CODE
+git checkout umba-rebrand
+bun install --frozen-lockfile
+bun run --cwd packages/cli src/index.ts --version</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="index">02</span>
+              <h3>Build the standalone CLI</h3>
+              <p>
+                The single-target build produces a self-contained executable for the current platform. On an
+                Apple silicon Mac this writes <code>dist/cli-darwin-arm64/bin/opencode</code>.
+              </p>
+              <pre><code>cd packages/cli
+bun run script/build.ts --single \
+  --skip-web-ui --skip-install --outdir=dist
+ls dist/cli-*-*/bin/opencode</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="index">03</span>
+              <h3>Install on your PATH</h3>
+              <p>
+                Copy the executable into a user-owned bin directory and make sure that directory is on your
+                <code>PATH</code>. Renaming is not required; the binary keeps the upstream <code>opencode</code>
+                identifier.
+              </p>
+              <pre><code>mkdir -p "$HOME/.local/bin"
+cp dist/cli-darwin-arm64/bin/opencode \
+  "$HOME/.local/bin/opencode"
+chmod +x "$HOME/.local/bin/opencode"
+export PATH="$HOME/.local/bin:$PATH"
+opencode --version</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="index">04</span>
+              <h3>Start the engine</h3>
+              <p>
+                Headless mode is the verified startup path. Set a password before starting the server; requests
+                without credentials receive <code>401</code>.
+              </p>
+              <pre><code>export OPENCODE_PASSWORD='choose-a-long-password'
+opencode serve --hostname 127.0.0.1 --port 4096
+
+# in another terminal
+curl -u "opencode:$OPENCODE_PASSWORD" \
+  http://127.0.0.1:4096/api/info</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="index">05</span>
+              <h3>Connect a model provider</h3>
+              <p>
+                Use the interactive login or export a provider key in your shell. No provider key is bundled
+                with UMBA CODE.
+              </p>
+              <pre><code>opencode auth login
+opencode auth list
+
+# or export a provider key supported by the engine
+export ANTHROPIC_API_KEY='...'
+export OPENAI_API_KEY='...'</code></pre>
+            </article>
+
+            <article class="card">
+              <span class="index">06</span>
+              <h3>Run an engineering task</h3>
+              <p>
+                Launch the TUI with <code>opencode</code> inside a repository, or run a one-shot task and pick
+                one of the six workforce agents.
+              </p>
+              <pre><code>opencode
+opencode run --agent architect \
+  "Plan the change and list verification steps"
+opencode run --agent engineer \
+  "Implement the plan and run the tests"</code></pre>
+            </article>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="agents">
+          <div class="split">
+            <div>
+              <p class="eyebrow">AI workforce</p>
+              <h2>Six specialised roles.</h2>
+              <p class="lede">
+                Agents are project configuration in <code>.opencode/agent/</code>. Each carries explicit tool
+                permissions; the prompt is not the only control. Select a role in the agent picker, mention it
+                with <code>@architect</code>, or pass <code>--agent</code> to <code>opencode run</code>.
+              </p>
+              <p>
+                Agents inherit the model and provider configured for the workspace. Loading and permission
+                wiring are verified; model-backed task evaluations are pending approved provider credentials.
+              </p>
+            </div>
+            <ul class="checklist">
+              <li><strong>architect</strong> — plans and decomposes work; cannot edit files.</li>
+              <li><strong>engineer</strong> — implements changes and runs tests; cannot push.</li>
+              <li><strong>reviewer</strong> — reviews diffs, tests, security and licence risk; read-only.</li>
+              <li><strong>security</strong> — threat models code, containers and CI; read-only.</li>
+              <li><strong>operator</strong> — prepares deployment requests; no direct Docker/Kubernetes apply.</li>
+              <li><strong>docs</strong> — writes documentation under <code>docs/</code>; read-only shell.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="browser">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Browser automation</p>
+              <h2>Pair the Chrome extension.</h2>
+              <p class="lede">
+                The Manifest V3 extension talks only to a local loopback bridge. You pick the tabs an agent may
+                use; the bridge re-checks the allowlist and grant on every call.
+              </p>
+              <p>
+                The production ZIP can be built with <code>bun run build.ts --zip</code> in
+                <code>extensions/chrome</code>. Chrome Web Store publication has not happened yet; loading
+                unpacked is the only verified install path.
+              </p>
+            </div>
+            <div class="code-card">
+              <header><span>local setup</span><span>verified flow</span></header>
+              <pre><span class="c"># 1. build the extension and preview ZIP</span>
+cd extensions/chrome
+bun run build.ts --zip
+
+<span class="c"># 2. terminal 1: start the local bridge (foreground)</span>
+cd ../../packages/browser-bridge
+bun run src/cli.ts start
+
+<span class="c"># 3. terminal 2: copy the pairing token, allowlist a site</span>
+cd packages/browser-bridge
+bun run src/cli.ts pair
+bun run src/cli.ts allow example.com
+
+<span class="c"># 4. load unpacked: chrome://extensions → Developer mode</span>
+<span class="c">#    → Load unpacked → extensions/chrome</span>
+<span class="c"># 5. paste the token in the extension options, then</span>
+<span class="c">#    lend a tab from the popup.</span></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="requirements">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Requirements</p>
+              <h2>System support.</h2>
+              <p class="lede">
+                UMBA CODE builds on the MIT-licensed OpenCode engine. The table records what has actually been
+                verified in this repository rather than the full set of targets the build scripts define.
+              </p>
+            </div>
+            <div class="verify">
+              <h2>Supported and verified</h2>
+              <p><strong>CLI / engine:</strong> macOS 13+ on Apple silicon is verified (build from source, clean-directory install, authenticated <code>serve</code>). Linux and Windows targets exist in the build script but were not executed in the audit environment.</p>
+              <p><strong>Desktop:</strong> macOS arm64 debug build verified; Windows and Linux builds, installers and signing are not verified or published.</p>
+              <p><strong>Chrome extension:</strong> Manifest V3, Chrome 116 or later, verified in Chrome for Testing; not on the Chrome Web Store.</p>
+              <p><strong>Web console:</strong> read-only static console; the hosted console at <code>app.code.umbaconsulting.com</code> is not deployed.</p>
+              <p><strong>Gateway:</strong> Bun 1.4.5; SQLite local mode and PostgreSQL enterprise mode. SQLite is single-replica only.</p>
+              <p><strong>Mobile:</strong> Android and iOS are planned shells only; no native projects or signed builds exist.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="upgrade">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Maintenance</p>
+              <h2>Upgrade and uninstall.</h2>
+              <p class="lede">
+                Source installations upgrade by pulling the branch and rebuilding. Package-manager installs,
+                signed binaries and automatic updates are not available yet.
+              </p>
+            </div>
+            <div class="code-card">
+              <header><span>upgrade</span><span>source build</span></header>
+              <pre>git pull --ff-only umba umba-rebrand
+bun install --frozen-lockfile
+cd packages/cli
+bun run script/build.ts --single \
+  --skip-web-ui --skip-install --outdir=dist
+cp dist/cli-darwin-arm64/bin/opencode \
+  "$HOME/.local/bin/opencode"
+opencode --version</pre>
+            </div>
+          </div>
+          <div class="code-card">
+            <header><span>uninstall</span><span>full data wipe is optional</span></header>
+            <pre><span class="c"># remove the executable installed on PATH</span>
+rm -f "$HOME/.local/bin/opencode"
+
+<span class="c"># optional: remove the Chrome extension from chrome://extensions</span>
+<span class="c"># optional: remove browser bridge state, captures and audit log</span>
+rm -rf "$HOME/.umba-code"
+
+<span class="c"># optional: remove engine sessions, configuration, state and logs</span>
+<span class="c"># back up anything you want to keep first</span>
+rm -rf "$HOME/.local/share/opencode" \
+       "$HOME/.local/state/opencode" \
+       "$HOME/.config/opencode" \
+       "$HOME/.cache/opencode"</pre>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="desktop">
+          <div class="split">
+            <div>
+              <p class="eyebrow">Desktop</p>
+              <h2>Not published yet.</h2>
+              <p class="lede">
+                The desktop shell carries the UMBA CODE identity and builds from source with Cargo. The macOS
+                arm64 debug build was verified on 14 December 2026; signed or notarised installers do not exist.
+              </p>
+              <p>
+                Auto-update is disabled at compile time until a UMBA update feed and signing identities exist.
+                Do not use desktop builds from this source tree as production releases.
+              </p>
+            </div>
+            <div class="code-card">
+              <header><span>desktop from source</span><span>requires Rust</span></header>
+              <pre>cd packages/desktop
+cargo run -p opencode-desktop</pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="verify" aria-labelledby="more-docs-heading">
+          <h2 id="more-docs-heading">Repository documentation</h2>
+          <p>
+            <a href="/enterprise.html">Enterprise deployment</a> ·
+            <a href="/security.html">Security model</a> ·
+            <a href="/releases.html">Release notes</a> ·
+            <a href="/support.html">Support</a> ·
+            <code>docs/INSTALLATION.md</code> ·
+            <code>docs/DEPLOYMENT.md</code> ·
+            <code>docs/ARCHITECTURE.md</code> ·
+            <code>docs/AGENTS.md</code>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

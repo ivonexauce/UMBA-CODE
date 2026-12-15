@@ -356,6 +356,37 @@ try {
     [{ label: "desktop", width: 1440, height: 1200 }],
   )
 
+  for (const [name, path, heading] of [
+    ["website-docs", "/docs.html", "Install, connect, build."],
+    ["website-security", "/security.html", "Autonomy with a boundary."],
+    ["website-enterprise", "/enterprise.html", "A workspace gateway your team can audit."],
+    ["website-releases", "/releases.html", "No published release yet."],
+    ["website-support", "/support.html", "Help, honestly scoped."],
+    ["website-licensing", "/licensing.html", "Licensing and notices."],
+  ] as const) {
+    await checkPage(
+      base,
+      name,
+      `${site}${path}`,
+      `(() => {
+        const h1 = document.querySelector("h1")?.textContent?.replace(/\\s+/g, " ").trim() ?? ""
+        const logo = document.querySelector(".brand img")
+        const links = document.querySelectorAll("#site-nav a").length
+        const fits = document.documentElement.scrollWidth <= window.innerWidth + 1
+        return {
+          ok: h1 === ${JSON.stringify(heading)} && (logo?.naturalWidth ?? 0) > 0 && links === 6 && fits,
+          detail: "h1=" + h1 + " navLinks=" + links + " fits=" + fits,
+        }
+      })()`,
+      name === "website-docs"
+        ? [
+            { label: "desktop", width: 1440, height: 1000 },
+            { label: "mobile", width: 390, height: 844 },
+          ]
+        : [{ label: "desktop", width: 1440, height: 1000 }],
+    )
+  }
+
   await checkPage(
     base,
     "web-console",

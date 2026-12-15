@@ -27,10 +27,11 @@
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav class="nav" id="site-nav" aria-label="Primary">
           <a href="/#platform">Platform</a>
-          <a href="/#security">Security</a>
-          <a href="/#deployments">Deployments</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
           <a href="/download.html">Download</a>
-          <a href="/licensing.html" aria-current="page">Licensing</a>
         </nav>
       </div>
     </header>
@@ -42,13 +43,13 @@
           <h1>Licensing and notices.</h1>
           <p class="lede">
             UMBA CODE is a fork of the OpenCode project. The engine remains MIT-licensed. The UMBA name, the
-            arch mark and the UMBA CODE product identity are not.
+            UMBA lion mark and the UMBA CODE product identity are not.
           </p>
         </div>
       </section>
 
       <div class="shell">
-        <section class="section" class="section-tight">
+        <section class="section section-tight">
           <div class="split">
             <div>
               <h2>Upstream</h2>
@@ -71,7 +72,7 @@
                 says otherwise.
               </p>
               <p>
-                “UMBA”, “UMBA CODE” and the UMBA arch mark are trademarks of UMBA Consulting Engineers. They
+                “UMBA”, “UMBA CODE” and the UMBA lion mark are trademarks of UMBA Consulting Engineers. They
                 are not licensed under the MIT License.
               </p>
             </div>
@@ -101,12 +102,19 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </section>
 
-        <section class="section" class="section-tight">
+        <section class="section section-tight">
           <h2>Third-party components</h2>
           <p>
             The repository includes third-party dependencies under their own licences. Their notices travel
             with the source tree and bundled artefacts. UMBA CODE does not relicense them. If a distributed
             binary omits a required notice, that is a release blocker, not a documentation detail.
+          </p>
+          <p>
+            Current gap: upstream desktop notices exist under
+            <code>packages/desktop/THIRD_PARTY_NOTICES.md</code>, but a consolidated root
+            <code>THIRD_PARTY_NOTICES.md</code>, per-artifact SBOMs and the planned
+            <code>licenses:inventory</code> script have not been generated yet. They are required before any
+            public binary release.
           </p>
           <p><a href="/download.html">Back to the download centre</a></p>
         </section>
@@ -124,8 +132,17 @@ SOFTWARE.</pre>
             <h3>Product</h3>
             <ul>
               <li><a href="/#platform">Platform</a></li>
-              <li><a href="/#security">Security</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
               <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
             </ul>
           </div>
           <div>

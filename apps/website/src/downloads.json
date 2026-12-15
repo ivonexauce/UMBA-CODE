@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "platforms": [
     {
       "id": "macos",
@@ -29,7 +29,7 @@
     {
       "id": "chrome",
       "name": "Chrome extension",
-      "detail": "Manifest V3, Chrome 120 or later",
+      "detail": "Manifest V3, Chrome 116 or later",
       "status": "preview",
       "artifacts": [],
       "install": "Build and load unpacked from extensions/chrome. The Web Store listing and signing key do not exist yet.",

@@ -34,10 +34,11 @@
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
         <nav class="nav" id="site-nav" aria-label="Primary">
           <a href="/#platform">Platform</a>
-          <a href="/#security">Security</a>
-          <a href="/#deployments">Deployments</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
           <a href="/download.html" aria-current="page">Download</a>
-          <a href="/licensing.html">Licensing</a>
         </nav>
       </div>
     </header>
@@ -59,7 +60,8 @@
         <div class="notice">
           <strong>Current status</strong>
           <span>
-            No signed desktop, mobile or store build is published yet. The catalogue below is generated from
+            No signed CLI, desktop, mobile or store build is published yet. The CLI can be built and installed
+            from source — see <a href="/docs.html">documentation</a>. The catalogue below is generated from
             <code>apps/website/src/downloads.json</code> and the build refuses an artefact without a checksum.
           </span>
           <span id="catalogue-updated"></span>
@@ -83,7 +85,8 @@ Get-FileHash .\UMBA-Code-&lt;version&gt;.exe -Algorithm SHA256</pre>
           <p>
             Desktop releases will also publish detached signatures and macOS notarisation tickets when the
             signing infrastructure exists. Until then, build from source using
-            <code>docs/DEPLOYMENT.md</code> and <code>docs/DESKTOP_BRANDING.md</code>.
+            <code>docs/INSTALLATION.md</code> (CLI and Chrome extension), <code>docs/DEPLOYMENT.md</code> and
+            <code>docs/DESKTOP_BRANDING.md</code>, or read the <a href="/docs.html">online documentation</a>.
           </p>
         </section>
       </div>
@@ -100,8 +103,17 @@ Get-FileHash .\UMBA-Code-&lt;version&gt;.exe -Algorithm SHA256</pre>
             <h3>Product</h3>
             <ul>
               <li><a href="/#platform">Platform</a></li>
-              <li><a href="/#security">Security</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
               <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
             </ul>
           </div>
           <div>

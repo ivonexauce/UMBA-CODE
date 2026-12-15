@@ -39,7 +39,30 @@ async function loadCatalogue(): Promise<{ catalogue: Catalogue; text: string }> 
   return { catalogue: validateCatalogue(parsed), text: `${JSON.stringify(validateCatalogue(parsed), null, 2)}\n` }
 }
 
-const REQUIRED_SOURCES = ["index.html", "download.html", "licensing.html", "styles.css", "app.js", "downloads.json", "robots.txt"]
+const REQUIRED_SOURCES = [
+  "index.html",
+  "download.html",
+  "licensing.html",
+  "docs.html",
+  "security.html",
+  "enterprise.html",
+  "releases.html",
+  "support.html",
+  "styles.css",
+  "app.js",
+  "downloads.json",
+  "robots.txt",
+]
+
+const CLEAN_ROUTES: Record<string, string> = {
+  "/download": "/download.html",
+  "/licensing": "/licensing.html",
+  "/docs": "/docs.html",
+  "/security": "/security.html",
+  "/enterprise": "/enterprise.html",
+  "/releases": "/releases.html",
+  "/support": "/support.html",
+}
 
 const REQUIRED_BRAND = [
   "assets/lockup.svg",
@@ -92,6 +115,11 @@ async function build() {
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://code.umbaconsulting.com/</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
+  <url><loc>https://code.umbaconsulting.com/docs</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
+  <url><loc>https://code.umbaconsulting.com/security</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
+  <url><loc>https://code.umbaconsulting.com/enterprise</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
+  <url><loc>https://code.umbaconsulting.com/releases</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
+  <url><loc>https://code.umbaconsulting.com/support</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
   <url><loc>https://code.umbaconsulting.com/download</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
   <url><loc>https://code.umbaconsulting.com/licensing</loc><lastmod>${catalogue.updatedAt}</lastmod></url>
 </urlset>
@@ -145,7 +173,8 @@ async function run() {
       }
       if (pathname.includes("\0")) return new Response("bad request", { status: 400 })
       if (pathname === "/") pathname = "/index.html"
-      if (pathname === "/download" || pathname === "/download/") pathname = "/download.html"
+      const clean = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname
+      if (CLEAN_ROUTES[clean]) pathname = CLEAN_ROUTES[clean]
       const file = normalize(join(base, pathname))
       if (!file.startsWith(base + sep) && file !== base) return new Response("not found", { status: 404 })
       const info = await stat(file).catch(() => undefined)

@@ -464,6 +464,48 @@ h3 {
   font-size: 0.95rem;
 }
 
+.card p + p {
+  margin-top: 0.7rem;
+}
+
+.card pre {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(247, 245, 240, 0.08);
+  border-radius: 10px;
+  background: rgba(7, 12, 19, 0.7);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  color: #d7dee8;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.card code,
+.split code,
+.notice code,
+.verify code {
+  color: var(--gold-bright);
+  background: rgba(180, 154, 99, 0.1);
+  border-radius: 4px;
+  padding: 0.08em 0.35em;
+}
+
+.card pre code,
+.verify pre code,
+.code-card pre code {
+  color: inherit;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
 .card .index {
   display: block;
   font-family: var(--mono);
@@ -574,7 +616,7 @@ h3 {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
   gap: 2rem;
   margin-bottom: 2.2rem;
 }
@@ -629,6 +671,14 @@ h3 {
 
 .section-tight {
   padding-top: 0;
+}
+
+.audit-notice {
+  margin-top: 2.4rem;
+}
+
+.audit-notice a {
+  color: var(--gold-bright);
 }
 
 .notice {
@@ -769,7 +819,20 @@ h3 {
     grid-template-columns: 1fr;
   }
 
+  .nav {
+    gap: 1rem;
+    font-size: 0.86rem;
+  }
+
+  .brand-tag {
+    display: none;
+  }
+
   .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -823,6 +886,10 @@ h3 {
 
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .card pre {
+    font-size: 0.72rem;
   }
 
   .agent {

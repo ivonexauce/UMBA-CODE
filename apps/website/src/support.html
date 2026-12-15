@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support — UMBA CODE</title>
+    <meta
+      name="description"
+      content="UMBA CODE support and contact: repository access status, issue reporting, security disclosures, documentation and commercial pilot enquiries."
+    />
+    <meta name="theme-color" content="#14243A" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/brand/favicon/apple-touch-icon.png" />
+    <meta property="og:title" content="Support — UMBA CODE" />
+    <meta property="og:description" content="Where to get help, report issues and disclose security concerns." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.umbaconsulting.com/support" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell">
+        <a class="brand" href="/" aria-label="UMBA CODE home">
+          <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="148" height="42" />
+          <span class="brand-tag">Your AI<br />Engineering Workforce.</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          <a href="/#platform">Platform</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/security.html">Security</a>
+          <a href="/enterprise.html">Enterprise</a>
+          <a href="/releases.html">Releases</a>
+          <a href="/download.html">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="shell">
+          <p class="eyebrow">Support</p>
+          <h1 class="page-title">Help, honestly scoped.</h1>
+          <p class="lede">
+            UMBA CODE is in pre-release. There is no published installer, hosted service or formal SLA yet.
+            Documentation is the primary self-service path; commercial pilots and enterprise deployment
+            questions go through UMBA Consulting Engineers.
+          </p>
+        </div>
+      </section>
+
+      <div class="shell">
+        <div class="notice">
+          <strong>Repository access</strong>
+          <span>
+            The source repository <code>ivonexauce/UMBA-CODE</code> is private at the time of the 15 December
+            2026 audit. Links to issues and security advisories work for authorised collaborators only.
+          </span>
+        </div>
+
+        <section class="section section-tight">
+          <div class="grid">
+            <article class="card">
+              <span class="index">01</span>
+              <h3>Documentation first</h3>
+              <p>
+                Installation, provider login, agent usage, browser pairing and gateway deployment are documented
+                with the commands that were actually executed. Start with the quick start and the repository
+                <code>docs/INSTALLATION.md</code>.
+              </p>
+              <p><a href="/docs.html">Open documentation</a></p>
+            </article>
+
+            <article class="card">
+              <span class="index">02</span>
+              <h3>Bugs and feature requests</h3>
+              <p>
+                Authorised collaborators can open issues at
+                <a href="https://github.com/ivonexauce/UMBA-CODE/issues">ivonexauce/UMBA-CODE/issues</a>. Include the
+                component, commit SHA, platform, exact command and what you expected. Never paste provider keys,
+                gateway secrets or customer data.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">03</span>
+              <h3>Security disclosures</h3>
+              <p>
+                Use the private GitHub Security Advisory form on
+                <a href="https://github.com/ivonexauce/UMBA-CODE/security/advisories/new">ivonexauce/UMBA-CODE</a>
+                when you have access, or contact UMBA Consulting Engineers through
+                <a href="https://umbaconsulting.com">umbaconsulting.com</a> and ask for the UMBA CODE security
+                contact. Do not open a public issue for a vulnerability.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">04</span>
+              <h3>Enterprise and pilots</h3>
+              <p>
+                For deployment planning, gateway evaluation or a controlled source-based pilot, contact UMBA
+                Consulting Engineers via <a href="https://umbaconsulting.com">umbaconsulting.com</a>. Initial
+                deployments are scoped as supported pilots until hosted CI, production ingress and signing are
+                in place.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="index">05</span>
+              <h3>Licensing and attribution</h3>
+              <p>
+                UMBA CODE is built on the MIT-licensed OpenCode engine. Upstream notices, trademark boundaries
+                and third-party terms are set out on the licensing page and in the repository
+                <code>LICENSE</code> and <code>NOTICE</code> files.
+              </p>
+              <p><a href="/licensing.html">Licensing and notices</a></p>
+            </article>
+
+            <article class="card">
+              <span class="index">06</span>
+              <h3>Current limitations</h3>
+              <p>
+                No signed downloads, no Chrome Web Store listing, no hosted console or gateway and no model
+                provider keys are included. The <a href="/releases.html">release status</a> and
+                <a href="/security.html">security pages</a> list verified capabilities and known gaps.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section section-tight" id="faq">
+          <div class="split">
+            <div>
+              <p class="eyebrow">FAQ</p>
+              <h2>Common questions.</h2>
+              <p class="lede">
+                Short answers with the current evidence. Anything not verified locally or in hosted CI is marked
+                as unverified rather than assumed to work.
+              </p>
+            </div>
+            <ul class="checklist">
+              <li><strong>Can I download an installer?</strong> Not yet. Signed CLI binaries, desktop installers, mobile builds and store listings are planned; the download centre publishes nothing without a real file and checksum.</li>
+              <li><strong>How do I use it today?</strong> Build the CLI from source and load the Chrome extension unpacked. See the <a href="/docs.html">documentation</a>.</li>
+              <li><strong>Is this an official OpenCode release?</strong> No. It is a UMBA CODE fork built on the MIT-licensed OpenCode engine.</li>
+              <li><strong>Does UMBA CODE include model access?</strong> No. You configure your own supported provider credentials with <code>opencode auth login</code> or environment variables.</li>
+              <li><strong>Is the website live at code.umbaconsulting.com?</strong> The site exists as a static build in source. The public hostname did not resolve during the 15 December 2026 audit, so it is not verified as deployed.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="verify" aria-labelledby="support-links">
+          <h2 id="support-links">Company</h2>
+          <p>
+            UMBA CODE is a product of UMBA Consulting Engineers. Website:
+            <a href="https://umbaconsulting.com">umbaconsulting.com</a>. Source repository (private):
+            <a href="https://github.com/ivonexauce/UMBA-CODE">github.com/ivonexauce/UMBA-CODE</a>.
+          </p>
+          <p><a href="/releases.html">Release status</a> · <a href="/docs.html">Documentation</a> · <a href="/security.html">Security</a></p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="132" height="38" />
+            <p>Your AI Engineering Workforce.<br />A product of UMBA Consulting Engineers.</p>
+          </div>
+          <div>
+            <h3>Product</h3>
+            <ul>
+              <li><a href="/#platform">Platform</a></li>
+              <li><a href="/docs.html">Documentation</a></li>
+              <li><a href="/download.html">Download centre</a></li>
+              <li><a href="/releases.html">Release notes</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/enterprise.html">Enterprise</a></li>
+              <li><a href="/security.html">Security</a></li>
+              <li><a href="/support.html">Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="/licensing.html">Licensing and notices</a></li>
+              <li><a href="https://github.com/anomalyco/opencode">Upstream engine</a></li>
+              <li><a href="https://umbaconsulting.com">UMBA Consulting Engineers</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> UMBA Consulting Engineers. UMBA CODE is not an official OpenCode release.</span>
+          <span>Built on the MIT-licensed OpenCode engine. OpenCode © 2025 opencode.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
