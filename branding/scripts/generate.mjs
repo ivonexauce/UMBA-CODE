@@ -14,6 +14,7 @@ const out = join(root, "generated")
 const assets = join(root, "assets")
 
 const mark = await readFile(join(assets, "mark.svg"))
+const markLight = await readFile(join(assets, "mark-light.svg"))
 const markCircle = await readFile(join(assets, "mark-circle.svg"))
 const favicon = await readFile(join(assets, "favicon.svg"))
 const lockup = await readFile(join(assets, "lockup.svg"))
@@ -45,6 +46,10 @@ const pngResize = async (source, width, height, target) => {
 // ---- App icon sizes (rounded-square mark) ----
 const iconSizes = [16, 24, 32, 48, 64, 128, 256, 512, 1024, 4096, 7680]
 for (const size of iconSizes) await png(mark, size, join(out, "icons", `icon-${size}.png`))
+
+// ---- Light mark (ivory background for dark surfaces) ----
+const lightSizes = [16, 32, 64, 128, 256, 512, 1024, 4096, 7680]
+for (const size of lightSizes) await png(markLight, size, join(out, "icons", `icon-light-${size}.png`))
 
 // ---- Circular mark (social / favicon without rounded corners) ----
 const circleSizes = [16, 32, 64, 128, 256, 512, 1024, 4096, 7680]
@@ -129,6 +134,7 @@ await writeFile(join(out, "icons", "icon.icns"), Buffer.concat([icnsHeader, icns
 
 const generated = [
   ...iconSizes.map((size) => `icons/icon-${size}.png`),
+  ...lightSizes.map((size) => `icons/icon-light-${size}.png`),
   ...circleSizes.map((size) => `icons/circle-${size}.png`),
   "icons/icon.ico",
   "icons/icon.icns",
