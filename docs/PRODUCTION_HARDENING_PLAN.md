@@ -300,7 +300,7 @@ Work proceeds in this order; later workstreams may be prepared in parallel only 
 | Apple Developer ID + notarisation credentials | H6/H7 signed macOS artifacts | Provide certificate/key or explicitly keep unsigned/blocked |
 | Windows Authenticode certificate/HSM | H6/H7 signed Windows artifacts | Provide certificate/HSM access |
 | Chrome Web Store developer account | H7 extension distribution | Provide account or keep unpacked preview only |
-| Protected GitHub Environments / required reviewers (`release`, `staging`, `production`, `web-production`) | H6/H1 deploy gates | Repository admin configuration (`total_count: 0`; protection API 403 on current plan) |
+| Protected GitHub Environments / required reviewers (`release`, `staging`, `production`, `web-production`) | H6/H1 deploy gates | Repository admin configuration (environments created 15 Dec 2026; required reviewers cannot be added — protection API 404/403 on current plan) |
 | External security reviewer/pentest | H9 | Authorize engagement/budget |
 | Production cluster/DNS/TLS and web host SSH secrets | real production deployment (`code.`, `app.code.`, `docs.code.`, `downloads.code.`) | Separate authorization after staging evidence; DNS currently NXDOMAIN |
 | Android SDK/Xcode/signing identities | mobile distribution | Toolchains and certificates |
