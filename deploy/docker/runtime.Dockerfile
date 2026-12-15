@@ -47,6 +47,7 @@ RUN apt-get update \
 # The build context contains the prebuilt engine binary (named `opencode`).
 COPY opencode /usr/local/bin/opencode
 COPY entrypoint.sh /usr/local/bin/umba-entrypoint
+COPY healthcheck.sh /usr/local/bin/umba-healthcheck
 COPY LICENSE /usr/local/share/umba/LICENSE
 COPY NOTICE /usr/local/share/umba/NOTICE
 COPY THIRD_PARTY_NOTICES.md /usr/local/share/umba/THIRD_PARTY_NOTICES.md

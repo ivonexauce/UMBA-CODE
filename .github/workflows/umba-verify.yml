@@ -195,6 +195,7 @@ jobs:
           BIN=$(find /tmp/umba-engine-bin -name opencode -type f | head -1)
           cp "$BIN" /tmp/umba-engine-bin/opencode
           cp deploy/docker/entrypoint.sh /tmp/umba-engine-bin/
+          cp deploy/docker/healthcheck.sh /tmp/umba-engine-bin/
           cp LICENSE NOTICE THIRD_PARTY_NOTICES.md /tmp/umba-engine-bin/
           mkdir -p /tmp/umba-engine-bin/licenses
           cp licenses/inventory.json licenses/sbom.cdx.json /tmp/umba-engine-bin/licenses/
@@ -282,6 +283,7 @@ jobs:
           BIN=$(find /tmp/umba-engine-bin -name opencode -type f | head -1)
           cp "$BIN" /tmp/umba-engine-bin/opencode
           cp deploy/docker/entrypoint.sh /tmp/umba-engine-bin/
+          cp deploy/docker/healthcheck.sh /tmp/umba-engine-bin/
           cp LICENSE NOTICE THIRD_PARTY_NOTICES.md /tmp/umba-engine-bin/
           mkdir -p /tmp/umba-engine-bin/licenses
           cp licenses/inventory.json licenses/sbom.cdx.json /tmp/umba-engine-bin/licenses/
