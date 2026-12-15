@@ -297,8 +297,10 @@ jobs:
           tags: ghcr.io/umba-consulting-engineers/umba-code:dev
           build-args: |
             OPENCODE_VERSION=0.0.0-verify
-          cache-from: type=gha,scope=umba-engine
-          cache-to: type=gha,mode=max,scope=umba-engine
+          # Layer caching is disabled because the bun install cache mount can
+          # retain platform-specific optional dependencies from prior builds,
+          # causing ENOSPC on the limited runner disk. --no-cache and
+          # --os/--cpu/--libc flags in the Dockerfile keep the install small.
 
       - name: Build gateway image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
