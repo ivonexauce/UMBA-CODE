@@ -17,7 +17,7 @@ the upstream OpenCode glyphs. No installer or production release exists.
 | Help / documentation links | `https://docs.code.umbaconsulting.com`; feedback opens `https://umbaconsulting.com` |
 | Connect screen | UMBA CODE lockup with the tagline instead of the upstream wordmark |
 | Splash | Upstream stroke animation plus the UMBA CODE lockup and tagline |
-| App, installer, PWA icons | Generated from `branding/assets/mark.svg` by `branding/scripts/sync-desktop-icons.mjs` |
+| App, installer, PWA icons | Generated from `branding/assets/mark.svg` and synced by `branding/scripts/sync.mjs` |
 | Default theme | `packages/desktop/apps/desktop/assets/theme.json` uses UMBA navy, ivory and gold tokens |
 | Updates | Disabled at compile time until UMBA signing and feed infrastructure exist |
 
@@ -25,9 +25,14 @@ The icon sync is reproducible:
 
 ```sh
 cd branding
-node scripts/generate.mjs
-node scripts/sync-desktop-icons.mjs
+npm run build
+npm run sync
+npm run check
 ```
+
+`npm run check` also verifies the PWA icons, extension icons, shared identity artwork, UI favicons,
+mobile launcher assets, the GitHub social card and the README banners. See
+[Brand assets](BRANDING.md).
 
 ## Identifiers deliberately left alone
 

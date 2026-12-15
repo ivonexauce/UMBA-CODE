@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/generate.mjs",
-    "check": "node scripts/check.mjs"
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/check.mjs && node scripts/sync.mjs --check"
   },
   "devDependencies": {
     "sharp": "^0.34.5"

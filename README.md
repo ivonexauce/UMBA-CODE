@@ -94,6 +94,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust
 - [Architecture](docs/ARCHITECTURE.md)
 - [Agents](docs/AGENTS.md)
 - [Browser security](docs/BROWSER_SECURITY.md)
+- [Brand assets](docs/BRANDING.md)
 - [Desktop branding](docs/DESKTOP_BRANDING.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Licensing and notices](docs/LICENSING.md)
@@ -111,8 +112,9 @@ UMBA CODE is a fork of [OpenCode](https://github.com/anomalyco/opencode), used u
 - UMBA CODE is **not** an official OpenCode release and is not endorsed by the upstream authors.
 
 See [NOTICE](NOTICE) and [docs/LICENSING.md](docs/LICENSING.md). Upstream translation README files
-(`README.*.md`) are retained from the upstream repository and have not been rebranded; treat them as
-upstream engine documentation, not UMBA product documentation.
+(`README.*.md`) are retained from the upstream repository; their body text remains upstream engine
+documentation and may be out of date. Their repository banner and upstream-translation notice are
+maintained by `branding/scripts/sync.mjs`; see [README.md](README.md) for UMBA product documentation.
 
 ## Security and support
 

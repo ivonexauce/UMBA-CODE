@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 💬 Discord Community
-    url: https://discord.gg/opencode
-    about: For support, troubleshooting, how-to questions, and real-time discussion.
+  - name: UMBA Consulting Engineers
+    url: https://umbaconsulting.com
+    about: Commercial pilots, enterprise deployment and security contact.
+  - name: UMBA CODE documentation
+    url: https://github.com/ivonexauce/UMBA-CODE/blob/umba-rebrand/README.md
+    about: Build, install, licensing and deployment documentation for this repository.

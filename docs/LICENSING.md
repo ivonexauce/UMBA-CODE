@@ -85,7 +85,7 @@ The audit covers runtime code, build tooling, fonts, icons, sample media, and ge
 - **Fonts:** UMBA web surfaces use Inter, Inter Tight, and JetBrains Mono under the SIL Open Font License 1.1. The OFL text and copyright notices must ship with the WOFF2 files. If fonts are subset or renamed, follow the OFL reserved-font-name rules.
 - **Icons:** UMBA product marks are original SVG artwork in `branding/assets`. No third-party icon set is copied into the brand package. Upstream interface icons remain under the upstream MIT licence.
 - **Screenshots and media:** only capture UMBA-built surfaces with no customer data, third-party logos, or personal information. Keep a source file and capture date for every published image.
-- **Generated artifacts:** record SHA-256 hashes in `branding/generated/manifest.json` and in release metadata.
+- **Generated artifacts:** record SHA-256 hashes in `branding/generated/manifest.json` and in release metadata. Every downstream copy (desktop, PWA, extension, identity, UI favicons, mobile, GitHub card, README banners) is verified by `branding/npm run check`; see [Brand assets](BRANDING.md).
 
 **Gap found in the 15 December 2026 audit:** the planned root dependency
 licence inventory (`THIRD_PARTY_NOTICES.md`) and the `bun run licenses:inventory`

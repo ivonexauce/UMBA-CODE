@@ -1,12 +1,9 @@
 <p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
+  <img src="branding/generated/og.png" alt="UMBA CODE — Your AI Engineering Workforce" width="640" />
 </p>
+
+> **Upstream translation.** This file is retained from the OpenCode repository. Its text may describe upstream OpenCode rather than UMBA CODE; see [README.md](README.md) for current UMBA CODE documentation.
+
 <p align="center">ওপেন সোর্স এআই কোডিং এজেন্ট।</p>
 <p align="center">
   <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
