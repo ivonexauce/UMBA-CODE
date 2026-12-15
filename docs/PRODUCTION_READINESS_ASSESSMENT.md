@@ -30,7 +30,7 @@ UMBA CODE is a substantial, mostly implemented and locally verified engineering 
 - **DevOps control plane:** 24 tests pass locally; request/approval/apply separation, production phrase confirmation on a TTY, single apply lock, audit JSONL, MCP surface without approve/apply tools.
 - **Gateway:** 26 tests pass, 1 conditional skip; disposable PostgreSQL 17.6 adapter test passes; typecheck clean; code review confirms substantive security controls (scrypt, hashed opaque sessions, HttpOnly cookies + CSRF double-submit, origin checks, RBAC, workspace 404 isolation, curated engine proxy, AES-256-GCM credential encryption, fail-closed first-run configuration).
 - **Clients and website:** web console (12 tests), mobile shell preflight (6 tests), website (8 pages, 11 tests, build check, real-Chrome smoke across all 8 pages + console login view with 11 screenshots, zero browser errors, strict CSP without inline script/style).
-- **Lockfile:** fixed the missing `services/gateway` workspace entry in `bun.lock`; `bun install --frozen-lockfile` now passes (`1046 installs across 1403 packages`).
+- **Lockfile and workspace check:** fixed the missing `services/gateway` workspace entry in `bun.lock`; `bun install --frozen-lockfile` now passes (`1046 installs across 1403 packages`). Root `bun run check` passes locally (39/39 typecheck tasks) after aligning `packages/branding/tsconfig.json` with the other workspaces' DOM lib/Bun types.
 - **Documentation honesty:** upstream README replaced; installation guide written from executed commands; stale branding/completion claims in roadmap/deployment docs corrected; findings 1–8 addressed in source.
 
 ### 1.2 Why public production launch is NO-GO
@@ -125,6 +125,7 @@ Every status in this report uses four distinct levels. A higher level is never i
 | --- | --- | --- | --- |
 | Branding | `cd branding && node scripts/check.mjs` | `verified 45 brand assets` | Local pass |
 | Dependency lockfile | `bun install --frozen-lockfile` | `Checked 1046 installs across 1403 packages (no changes)`, exit 0 | Local pass |
+| Root lint and typecheck | `bun run check` (oxlint, ast-grep, repo checks and `turbo typecheck` across workspaces) | Exit 0; **39/39 typecheck tasks pass**; 68 pre-existing `anti-slop` warnings in upstream UI files only (no errors). Required fixing `packages/branding/tsconfig.json`, which lacked the DOM lib/Bun types used by the global `URL` in `domainOf()` | Local pass |
 | Website tests | `cd apps/website && bun test` | **11 pass, 0 fail**, 228 expects, 2 files (8 catalogue + 3 page/CSP/link checks) | Local pass |
 | Website build check/build | `bun run build.ts --check && bun run build.ts` | `built 25 files into apps/website/dist (0 available, 1 preview, 6 planned)` | Local pass |
 | Website real-Chrome smoke | `UMBA_CHROME=… bun run scripts/smoke-web.ts` against local preview servers | Home (6 cards, 4 concept agents, h1), download (7 platforms, 6 planned, 1 preview, 0 available), docs, security, enterprise, releases, support, licensing, and web-console login view rendered; **11 screenshots**; zero page/console errors | Local pass (real Chrome) |
@@ -482,6 +483,7 @@ All changes are in the UMBA CODE working tree/repository on `umba-rebrand`; `ori
 | `install` | Added header warning that this upstream installer installs upstream OpenCode, not UMBA CODE; points to `docs/INSTALLATION.md`. |
 | `packages/cli-rs/README.md` | Added UMBA note that `opencode-native` is not the UMBA CLI and is not currently released; recommends `packages/cli` source build. |
 | `bun.lock` | Added missing `services/gateway` (`@umba/gateway`) workspace entry so `bun install --frozen-lockfile` succeeds. |
+| `packages/branding/tsconfig.json` | Added `lib: ["ES2023", "DOM", "DOM.Iterable"]` and `types: ["bun"]` (matching other workspaces) so `domainOf()`'s global `URL` typechecks; found by the pre-push `bun run check` gate, now 39/39 typecheck tasks pass locally. |
 | `docs/INSTALLATION.md` (new) | Full installation/administration guide: recommended install path, excluded upstream methods, platform matrix, build/install/PATH (macOS/Linux/Windows marked verified/unverified), auth/serve/run, clean-env record, upgrade/uninstall, desktop source build, Chrome extension/bridge setup and Web Store status, gateway local deployment (with local gateway image fix), troubleshooting, remaining requirements. |
 | `docs/PRODUCTION_READINESS_ASSESSMENT.md` (new) | This formal assessment with verdict, findings 1–8, test evidence, component status, journey, security review, conditions/effort, file-change record. |
 | `docs/IMPLEMENTATION_ROADMAP.md` | Reconciled statuses (Phase 1 lion mark/remaining desktop glyphs; Phase 2 🟡; Phase 7 local scope; Phase 11 eight pages/🟡 not deployed; Phase 12 lockfile/zero CI/gateway gap; Phase 13 audit; Phase 14 blockers; Phase 15 local scope; updated next actions; 15 Dec date/legend/availability). |
@@ -548,5 +550,7 @@ The audit changes were committed in logical commits on `umba-rebrand` after the 
 | `e285bd1293` | `fix(deps): add gateway workspace entry to bun.lock` |
 | `89dd514caf` | `feat(website): add docs, security, enterprise, releases and support pages` |
 | `dfe4b4e075` | `docs: add installation guide and reconcile availability claims` |
+| `57b4ac0552` | `docs: add production readiness assessment` |
+| `b1748effec` | `fix(branding): align tsconfig with workspace typecheck` |
 
-This assessment report is committed in the following commit on the same branch. All four commits above and the report commit are unsigned because no signing key is configured on the audit host; they have not been verified by hosted CI (zero workflow runs) or deployed.
+The report update recording the full workspace check and the `packages/branding/tsconfig.json` fix is committed in the following commit on the same branch. All commits in this audit are unsigned because no signing key is configured on the audit host; they have not been verified by hosted CI (zero workflow runs) or deployed.
