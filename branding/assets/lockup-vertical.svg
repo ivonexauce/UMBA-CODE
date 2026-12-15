@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 768" role="img" aria-label="UMBA CODE">
+  <title>UMBA CODE</title>
+  <g transform="translate(0 0) scale(0.5)">
+    <rect width="512" height="512" rx="116" fill="#14243A"/>
+    <path d="M120 420 V236 C120 148 178 96 256 96 C334 96 392 148 392 236 V420" fill="none" stroke="#B49A63" stroke-width="48"/>
+    <rect x="236" y="316" width="40" height="40" rx="4" fill="#F7F5F0"/>
+  </g>
+  <text x="256" y="560" font-family="Inter Tight, Inter, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="1.5" fill="#F7F5F0" text-anchor="middle">UMBA</text>
+  <text x="256" y="640" font-family="Inter Tight, Inter, Helvetica, Arial, sans-serif" font-size="54" font-weight="300" letter-spacing="12" fill="#B49A63" text-anchor="middle">CODE</text>
+</svg>

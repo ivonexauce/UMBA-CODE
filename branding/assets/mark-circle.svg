@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="UMBA CODE">
+  <title>UMBA CODE</title>
+  <circle cx="256" cy="256" r="256" fill="#14243A"/>
+  <circle cx="256" cy="256" r="254.5" fill="none" stroke="#B49A63" stroke-opacity="0.28" stroke-width="3"/>
+  <path d="M120 420 V236 C120 148 178 96 256 96 C334 96 392 148 392 236 V420"
+        fill="none" stroke="#B49A63" stroke-width="48" stroke-linecap="butt"/>
+  <rect x="236" y="316" width="40" height="40" rx="4" fill="#F7F5F0"/>
+</svg>
