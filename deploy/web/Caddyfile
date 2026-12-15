@@ -1,0 +1,116 @@
+# UMBA CODE static hosting Caddyfile.
+#
+# Hosts:
+#   code.umbaconsulting.com      UMBA CODE website (apps/website/dist)
+#   app.code.umbaconsulting.com  web console preview (apps/web-console/dist)
+#   docs.code.umbaconsulting.com documentation site (apps/docs/dist)
+#   downloads.code.umbaconsulting.com  published release artifacts (immutable store)
+#
+# Automatic HTTPS is enabled by Caddy for every hostname below. DNS records and
+# TLS issuance are operational steps documented in deploy/web/README.md; this
+# file is validated in CI and must not be installed until DNS is authorised.
+#
+# Directory layout on the host:
+#   /srv/umba/website  -> /srv/umba/releases/<sha>/website   (symlink)
+#   /srv/umba/console  -> /srv/umba/releases/<sha>/console   (symlink)
+#   /srv/umba/docs     -> /srv/umba/releases/<sha>/docs      (symlink)
+#   /srv/umba/downloads                                      (persistent, never replaced)
+
+(umba_security_headers) {
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    Content-Security-Policy "frame-ancestors 'none'"
+    X-Frame-Options "DENY"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    -Server
+    -X-Powered-By
+  }
+}
+
+(umba_access_log) {
+  log {
+    output stdout
+    format console
+  }
+}
+
+code.umbaconsulting.com {
+  root * /srv/umba/website
+  import umba_security_headers
+  import umba_access_log
+  encode zstd gzip
+  @static path /assets/* /styles.css /app.js
+  header @static Cache-Control "public, max-age=3600"
+  header /healthz Cache-Control "no-store"
+  header / Cache-Control "no-cache"
+  header /*.html Cache-Control "no-cache"
+
+  handle /healthz {
+    respond "ok" 200
+  }
+  handle {
+    try_files {path} {path}.html {path}/index.html
+    file_server
+  }
+}
+
+app.code.umbaconsulting.com {
+  root * /srv/umba/console
+  import umba_security_headers
+  import umba_access_log
+  encode zstd gzip
+  @static path /assets/* /styles.css /app.js /api.js /manifest.webmanifest
+  header @static Cache-Control "public, max-age=3600"
+  header /healthz Cache-Control "no-store"
+  header / Cache-Control "no-cache"
+  header /*.html Cache-Control "no-cache"
+
+  handle /healthz {
+    respond "ok" 200
+  }
+  handle {
+    try_files {path} {path}.html {path}/index.html
+    file_server
+  }
+}
+
+docs.code.umbaconsulting.com {
+  root * /srv/umba/docs
+  import umba_security_headers
+  import umba_access_log
+  encode zstd gzip
+  @static path /assets/* /styles.css
+  header @static Cache-Control "public, max-age=3600"
+  header /healthz Cache-Control "no-store"
+  header / Cache-Control "no-cache"
+  header /*.html Cache-Control "no-cache"
+
+  handle /healthz {
+    respond "ok" 200
+  }
+  handle {
+    try_files {path} {path}/index.html {path}.html
+    file_server
+  }
+}
+
+downloads.code.umbaconsulting.com {
+  root * /srv/umba/downloads
+  import umba_security_headers
+  import umba_access_log
+  encode zstd gzip
+  header /healthz Cache-Control "no-store"
+  header /downloads/* Cache-Control "public, max-age=31536000, immutable"
+  header / Cache-Control "no-cache"
+
+  handle /healthz {
+    respond "ok" 200
+  }
+  handle {
+    # No browse directive: directory listing is disabled. Release artifacts are
+    # published separately and are never deleted by web deployments.
+    file_server
+  }
+}

@@ -39,6 +39,13 @@ jobs:
       - name: Lint and typecheck
         run: bun run check
 
+      - name: Licence inventory freshness
+        run: bun run licenses:check
+
+      - name: Release tooling tests
+        working-directory: script/release
+        run: bun test
+
       - name: Workflow action pinning
         run: bun script/check-actions-pinned.ts
 
@@ -48,10 +55,32 @@ jobs:
             rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
             .github/workflows/umba-verify.yml \
             .github/workflows/umba-release.yml \
-            .github/workflows/umba-deploy.yml
+            .github/workflows/umba-deploy.yml \
+            .github/workflows/umba-web-deploy.yml \
+            .github/workflows/umba-evals.yml
 
       - name: Dependency audit (CRITICAL blocks)
         run: bun audit --audit-level=critical
+
+      - name: Dependency audit JSON report
+        run: |
+          set +e
+          bun audit --json > bun-audit.json 2> bun-audit.stderr
+          status=$?
+          set -e
+          echo "$status" > bun-audit.exit
+          echo "bun audit JSON report exit code: $status (the blocking CRITICAL check is the previous step; lower-severity advisories are reported for triage)."
+
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dependency-audit
+          path: |
+            bun-audit.json
+            bun-audit.stderr
+            bun-audit.exit
+          if-no-files-found: warn
 
   unit:
     name: Application tests
@@ -112,6 +141,60 @@ jobs:
         run: |
           bun test
           bun run check
+
+      - name: Documentation site tests and build
+        working-directory: apps/docs
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Web hosting configuration tests
+        working-directory: deploy/web
+        run: |
+          bun test
+          bash -n deploy.sh
+
+      - name: Agent evaluation tests and deterministic self-test
+        working-directory: evals
+        run: |
+          bun test
+          bun run.ts --mode self-test --report "$RUNNER_TEMP/eval-self-test.json"
+
+      - name: Model-backed agent evaluation (BLOCKED without approved provider credentials)
+        env:
+          UMBA_EVAL_API_KEY: ${{ secrets.UMBA_EVAL_API_KEY }}
+          UMBA_EVAL_MODEL: ${{ secrets.UMBA_EVAL_MODEL }}
+          UMBA_EVAL_BASE_URL: ${{ secrets.UMBA_EVAL_BASE_URL }}
+        run: |
+          set +e
+          bun evals/run.ts --mode real --report "$RUNNER_TEMP/eval-report.json"
+          rc=$?
+          set -e
+          if [ -f "$RUNNER_TEMP/eval-report.json" ]; then
+            status=$(jq -r .status "$RUNNER_TEMP/eval-report.json")
+            {
+              echo "### Agent evaluation"
+              echo ""
+              echo "- Harness self-test: \`SELF_TEST_PASSED\` (deterministic rubric/harness check only; not live model behaviour)"
+              echo "- Real model-backed evaluation: **\`${status}\`**"
+              if [ "$status" = "BLOCKED" ]; then
+                echo "- Missing credentials: \`$(jq -r '.missing | join(", ")' "$RUNNER_TEMP/eval-report.json")\`"
+                echo "- No provider was contacted and no case was executed. This is UNVERIFIED, not passed."
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+
+      - name: Upload agent evaluation reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: eval-report
+          path: |
+            ${{ runner.temp }}/eval-report.json
+            ${{ runner.temp }}/eval-self-test.json
+          if-no-files-found: warn
 
       - name: Gateway tests
         working-directory: services/gateway
@@ -246,6 +329,56 @@ jobs:
           docker tag umba-gateway:verify umba-gateway:dev
           bun script/verify-compose.ts
 
+      - name: Scan gateway image with Trivy (CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: umba-gateway:verify
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: json
+          output: trivy-gateway.json
+
+      - name: Scan engine image with Trivy (CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: umba-code:verify
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: json
+          output: trivy-engine.json
+
+      - name: Enforce container scan policy (CRITICAL blocks, HIGH reported)
+        run: |
+          bun -e '
+            const fs = require("node:fs");
+            const lines = [];
+            let critical = 0;
+            for (const name of ["engine", "gateway"]) {
+              const data = JSON.parse(fs.readFileSync(`trivy-${name}.json`, "utf8"));
+              let c = 0;
+              let h = 0;
+              for (const result of data.Results ?? []) {
+                for (const v of result.Vulnerabilities ?? []) {
+                  if (v.Severity === "CRITICAL") c++;
+                  if (v.Severity === "HIGH") h++;
+                }
+              }
+              critical += c;
+              const line = `${name}: CRITICAL=${c} HIGH=${h}`;
+              console.log(line);
+              lines.push(line);
+            }
+            fs.writeFileSync("image-scan-summary.txt", lines.join("\n") + "\n");
+            if (critical > 0) {
+              console.error(`::error::Container images contain ${critical} CRITICAL vulnerabilities (ignore-unfixed=true).`);
+              process.exit(1);
+            }
+          '
+
       - name: Upload image scan results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -253,6 +386,9 @@ jobs:
           name: image-scan-results
           path: |
             gateway-fail.log
+            trivy-gateway.json
+            trivy-engine.json
+            image-scan-summary.txt
           if-no-files-found: warn
 
   kind:

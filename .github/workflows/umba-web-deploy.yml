@@ -1,0 +1,175 @@
+name: UMBA web deploy
+
+# Manual only, dry-run by default. Deploying requires deploy=true, the typed
+# confirmation "DEPLOY", approval on the protected "web-production" GitHub
+# Environment and all deployment secrets. No DNS or host change is made in a
+# dry run.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy static sites to the web host (default: dry-run bundle only)"
+        required: false
+        type: boolean
+        default: false
+      confirm:
+        description: 'Required when deploy=true: type "DEPLOY"'
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: umba-web-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.5"
+  WEB_ENVIRONMENT: web-production
+
+jobs:
+  plan:
+    name: Validate web deployment inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+      dry_run: ${{ steps.plan.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Validate deploy, confirmation and dry-run policy
+        id: plan
+        env:
+          INPUT_DEPLOY: ${{ inputs.deploy }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+        run: bun deploy/web/plan.ts
+
+  build:
+    name: Test sites and build deployment bundle
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Website tests and build
+        working-directory: apps/website
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Web console tests and build
+        working-directory: apps/web-console
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Documentation tests and build
+        working-directory: apps/docs
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+
+      - name: Hosting configuration tests
+        working-directory: deploy/web
+        run: |
+          bun test
+          bash -n deploy.sh
+
+      - name: Assemble web deployment bundle and manifest
+        run: |
+          bundle="$RUNNER_TEMP/web-bundle"
+          mkdir -p "$bundle/website" "$bundle/console" "$bundle/docs" "$bundle/downloads"
+          cp -R apps/website/dist/. "$bundle/website/"
+          cp -R apps/web-console/dist/. "$bundle/console/"
+          cp -R apps/docs/dist/. "$bundle/docs/"
+          cp deploy/web/downloads/index.html "$bundle/downloads/index.html"
+          cp deploy/web/Caddyfile "$bundle/Caddyfile"
+          bun deploy/web/manifest.ts \
+            --bundle "$bundle" \
+            --sha "$GITHUB_SHA" \
+            --repository "$GITHUB_REPOSITORY" \
+            --out "$bundle/deploy-manifest.json"
+          find "$bundle" -maxdepth 2 -type f | sort
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-bundle
+          path: ${{ runner.temp }}/web-bundle
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Deploy static sites
+    if: needs.plan.outputs.deploy == 'true'
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: web-production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: web-bundle
+          path: ${{ runner.temp }}/web-bundle
+
+      - name: Verify protected web environment requires reviewer approval
+        env:
+          GH_TOKEN: ${{ secrets.WEB_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.WEB_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          bun script/release/check-environment.ts \
+            --repository "$GITHUB_REPOSITORY" \
+            --environment "$WEB_ENVIRONMENT"
+
+      - name: Prepare SSH credentials
+        env:
+          WEB_DEPLOY_SSH_KEY: ${{ secrets.WEB_DEPLOY_SSH_KEY }}
+          WEB_DEPLOY_KNOWN_HOSTS: ${{ secrets.WEB_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/web_deploy_key"
+          known="$RUNNER_TEMP/web_known_hosts"
+          printf '%s\n' "$WEB_DEPLOY_SSH_KEY" > "$key"
+          printf '%s\n' "$WEB_DEPLOY_KNOWN_HOSTS" > "$known"
+          chmod 600 "$key" "$known"
+          if [ ! -s "$key" ] || [ ! -s "$known" ] || [ "${#WEB_DEPLOY_SSH_KEY}" -lt 64 ] || [ "${#WEB_DEPLOY_KNOWN_HOSTS}" -lt 20 ]; then
+            echo "::error::WEB_DEPLOY_SSH_KEY and WEB_DEPLOY_KNOWN_HOSTS must be configured before deploying."
+            exit 1
+          fi
+
+      - name: Deploy over SSH with pinned host key
+        env:
+          UMBA_WEB_DEPLOY_CONFIRM: DEPLOY
+          DEPLOY_SHA: ${{ github.sha }}
+          WEB_DEPLOY_HOST: ${{ secrets.WEB_DEPLOY_HOST }}
+          WEB_DEPLOY_USER: ${{ secrets.WEB_DEPLOY_USER }}
+          WEB_DEPLOY_PORT: ${{ secrets.WEB_DEPLOY_PORT || '22' }}
+          WEB_DEPLOY_KEY_FILE: ${{ runner.temp }}/web_deploy_key
+          WEB_DEPLOY_KNOWN_HOSTS_FILE: ${{ runner.temp }}/web_known_hosts
+        run: bash deploy/web/deploy.sh "$RUNNER_TEMP/web-bundle"
+
+      - name: Probe deployed hosts for health and security headers
+        run: bun deploy/web/probe.ts --timeout 20000
+
+      - name: Remove SSH credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/web_deploy_key" "$RUNNER_TEMP/web_known_hosts"

@@ -1,5 +1,9 @@
 name: UMBA release
 
+# Dry-run by default. Publishing requires an explicit workflow_dispatch tag,
+# publish=true, the typed confirmation "PUBLISH <tag>", a protected "release"
+# GitHub Environment and signing credentials for every CLI platform. Tag pushes
+# are always dry-run; they never publish images or GitHub releases.
 on:
   push:
     tags:
@@ -10,6 +14,26 @@ on:
         description: "Release tag, for example v2.5.1-umba.1"
         required: true
         type: string
+      gateway_tag:
+        description: "Optional; must match services/gateway/package.json (v0.1.0)"
+        required: false
+        type: string
+        default: ""
+      publish:
+        description: "Publish images and GitHub release (default: dry-run)"
+        required: false
+        type: boolean
+        default: false
+      confirm:
+        description: 'Required when publish=true: type "PUBLISH <tag>"'
+        required: false
+        type: string
+        default: ""
+      require_signing:
+        description: "Require macOS, Windows and Linux signing; fails closed when secrets are absent (automatic on publish)"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: umba-release-${{ github.ref }}
@@ -17,178 +41,678 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write
-  attestations: write
 
 env:
-  # Must match the image names in deploy/kubernetes/overlays/*/kustomization.yaml.
-  # Publishing requires this repository to live under the UMBA organisation, or a
-  # scoped package token; see docs/RELEASING.md.
+  # Must match the image names in deploy/kubernetes/overlays/*/kustomization.yaml and deploy/compose.
   IMAGE: ghcr.io/umba-consulting-engineers/umba-code
+  GATEWAY_IMAGE: ghcr.io/umba-consulting-engineers/umba-gateway
+  REGISTRY_OWNER: umba-consulting-engineers
+  RELEASE_ENVIRONMENT: release
   BUN_VERSION: "1.4.5"
 
 jobs:
-  test:
-    name: Verify before release
+  plan:
+    name: Validate release inputs
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      engine_version: ${{ steps.plan.outputs.engine_version }}
+      gateway_tag: ${{ steps.plan.outputs.gateway_tag }}
+      gateway_version: ${{ steps.plan.outputs.gateway_version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      dry_run: ${{ steps.plan.outputs.dry_run }}
+      require_signing: ${{ steps.plan.outputs.require_signing }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - run: bun install --frozen-lockfile
-      - name: Tests
+      - name: Resolve and validate tag, publish, confirmation and signing policy
+        id: plan
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_GATEWAY_TAG: ${{ inputs.gateway_tag }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+          INPUT_REQUIRE_SIGNING: ${{ inputs.require_signing }}
+        run: bun script/release/plan.ts
+
+  preflight:
+    name: Registry and environment preflight
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Check registry ownership and protected environment
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          PUBLISH: ${{ needs.plan.outputs.publish }}
         run: |
-          (cd packages/browser-bridge && bun test)
-          (cd packages/browser-mcp && bun test)
-          (cd packages/devops && bun test)
-          (cd extensions/chrome && bun test && bun run build.ts --check)
+          if [ "$PUBLISH" = "true" ]; then
+            bun script/release/preflight.ts \
+              --repository "$GITHUB_REPOSITORY" \
+              --registry-owner "$REGISTRY_OWNER" \
+              --environment "$RELEASE_ENVIRONMENT" \
+              --tag "$TAG" \
+              --publish
+          else
+            bun script/release/preflight.ts \
+              --repository "$GITHUB_REPOSITORY" \
+              --registry-owner "$REGISTRY_OWNER" \
+              --environment "$RELEASE_ENVIRONMENT" \
+              --tag "$TAG"
+          fi
+
+  verify:
+    name: Verify release candidate
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: azure/setup-kubectl@776406bce94f63e41d621b960d78ee25c8b76ede # v4
+        with:
+          version: v1.36.3
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
+        with:
+          version: v4.3.0
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+      - name: Workspace lint and typecheck
+        run: bun run check
+      - name: Licence inventory freshness
+        run: bun run licenses:check
+      - name: Release tooling tests
+        working-directory: script/release
+        run: bun test
+      - name: Workflow action pinning
+        run: bun script/check-actions-pinned.ts
+      - name: Workflow syntax
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            .github/workflows/umba-verify.yml \
+            .github/workflows/umba-release.yml \
+            .github/workflows/umba-deploy.yml \
+            .github/workflows/umba-web-deploy.yml \
+            .github/workflows/umba-evals.yml
+      - name: Browser bridge tests
+        run: bun test
+        working-directory: packages/browser-bridge
+      - name: Browser MCP tests
+        run: bun test
+        working-directory: packages/browser-mcp
+      - name: DevOps tests
+        run: bun test
+        working-directory: packages/devops
+      - name: Gateway tests and typecheck
+        working-directory: services/gateway
+        run: |
+          bun test
+          bun run typecheck
+      - name: Website tests and build
+        working-directory: apps/website
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+      - name: Web console tests and build
+        working-directory: apps/web-console
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+      - name: Mobile shell preflight
+        working-directory: apps/mobile
+        run: |
+          bun test
+          bun run check
+      - name: Desktop site and docs tests and build
+        run: |
+          (cd apps/docs && bun test && bun run build.ts --check && bun run build.ts)
+          (cd deploy/web && bun test && bash -n deploy.sh)
+      - name: Agent evaluation tests and deterministic self-test
+        working-directory: evals
+        run: |
+          bun test
+          bun run.ts --mode self-test --report "$RUNNER_TEMP/eval-self-test.json"
+      - name: Chrome extension tests and build
+        working-directory: extensions/chrome
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run typecheck
       - name: Manifests
         run: |
           helm lint deploy/helm/umba-code --set serverPassword=release
           kubectl kustomize deploy/kubernetes/overlays/production > /dev/null
 
   image:
-    name: Image linux/${{ matrix.arch }}
-    needs: test
+    name: ${{ matrix.name }} image linux/${{ matrix.arch }}
+    needs: [plan, preflight, verify]
     strategy:
       fail-fast: false
       matrix:
         include:
-          - arch: amd64
+          - name: engine
+            arch: amd64
+            cpu: x64
             runner: ubuntu-24.04
-          - arch: arm64
+          - name: engine
+            arch: arm64
+            cpu: arm64
+            runner: ubuntu-24.04-arm
+          - name: gateway
+            arch: amd64
+            cpu: x64
+            runner: ubuntu-24.04
+          - name: gateway
+            arch: arm64
+            cpu: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - name: Login to GHCR
+        if: needs.plan.outputs.publish == 'true'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Resolve version
-        id: version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          fi
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-        env:
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
 
-      - name: Build and push by digest
-        id: build
+      - name: Install workspace dependencies for engine build
+        if: matrix.name == 'engine'
+        run: bun install --frozen-lockfile --omit=optional --os=linux --cpu=${{ matrix.cpu }} --libc=glibc
+
+      - name: Build engine binary natively
+        if: matrix.name == 'engine'
+        working-directory: packages/cli
+        env:
+          OPENCODE_VERSION: ${{ needs.plan.outputs.engine_version }}
+          OPENCODE_CHANNEL: prod
+        run: bun run script/build.ts --single --skip-web-ui --outdir="$RUNNER_TEMP/umba-engine-bin"
+
+      - name: Copy runtime assets into engine build context
+        if: matrix.name == 'engine'
+        run: |
+          BIN=$(find "$RUNNER_TEMP/umba-engine-bin" -name opencode -type f | head -1)
+          cp "$BIN" "$RUNNER_TEMP/umba-engine-bin/opencode"
+          cp deploy/docker/entrypoint.sh "$RUNNER_TEMP/umba-engine-bin/"
+          cp deploy/docker/healthcheck.sh "$RUNNER_TEMP/umba-engine-bin/"
+          cp LICENSE NOTICE THIRD_PARTY_NOTICES.md "$RUNNER_TEMP/umba-engine-bin/"
+          mkdir -p "$RUNNER_TEMP/umba-engine-bin/licenses"
+          cp licenses/inventory.json licenses/sbom.cdx.json "$RUNNER_TEMP/umba-engine-bin/licenses/"
+
+      - name: Prune Docker disk
+        run: docker system prune -af --volumes
+
+      - name: Build image (dry run, no push)
+        id: dryrun
+        if: needs.plan.outputs.publish != 'true'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          context: .
-          file: deploy/docker/Dockerfile
+          context: ${{ matrix.name == 'engine' && format('{0}/umba-engine-bin', runner.temp) || '.' }}
+          file: ${{ matrix.name == 'engine' && 'deploy/docker/runtime.Dockerfile' || 'deploy/docker/gateway.Dockerfile' }}
           platforms: linux/${{ matrix.arch }}
-          push: true
+          push: false
+          load: true
+          provenance: false
+          sbom: false
+          tags: local-${{ matrix.name }}:${{ matrix.name == 'engine' && needs.plan.outputs.tag || needs.plan.outputs.gateway_tag }}
+          build-args: |
+            OPENCODE_VERSION=${{ needs.plan.outputs.engine_version }}
+
+      - name: Build and push image by digest
+        id: build
+        if: needs.plan.outputs.publish == 'true'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ${{ matrix.name == 'engine' && format('{0}/umba-engine-bin', runner.temp) || '.' }}
+          file: ${{ matrix.name == 'engine' && 'deploy/docker/runtime.Dockerfile' || 'deploy/docker/gateway.Dockerfile' }}
+          platforms: linux/${{ matrix.arch }}
           provenance: true
           sbom: true
-          build-args: |
-            OPENCODE_VERSION=${{ steps.version.outputs.version }}
+          outputs: type=image,name=${{ matrix.name == 'engine' && env.IMAGE || env.GATEWAY_IMAGE }},push-by-digest=true,name-canonical=true,push=true
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=umba-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=umba-${{ matrix.arch }}
+            org.opencontainers.image.version=${{ matrix.name == 'engine' && needs.plan.outputs.engine_version || needs.plan.outputs.gateway_version }}
+          build-args: |
+            OPENCODE_VERSION=${{ needs.plan.outputs.engine_version }}
 
-      - name: Export digest
+      - name: Write image metadata
+        env:
+          NAME: ${{ matrix.name }}
+          ARCH: ${{ matrix.arch }}
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+          REPOSITORY: ${{ matrix.name == 'engine' && env.IMAGE || env.GATEWAY_IMAGE }}
+          TAG: ${{ matrix.name == 'engine' && needs.plan.outputs.tag || needs.plan.outputs.gateway_tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.build.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
+          mkdir -p "$RUNNER_TEMP/umba-image-meta"
+          out="$RUNNER_TEMP/umba-image-meta/image-${NAME}-${ARCH}.json"
+          if [ "$PUBLISH" = "true" ]; then
+            bun script/release/image-meta.ts --name "$NAME" --arch "$ARCH" --repository "$REPOSITORY" --tag "$TAG" --out "$out" --digest "$DIGEST" --publish
+          else
+            image_id=$(docker image inspect "local-${NAME}:${TAG}" --format '{{.Id}}')
+            bun script/release/image-meta.ts --name "$NAME" --arch "$ARCH" --repository "$REPOSITORY" --tag "$TAG" --out "$out" --image-id "$image_id"
+          fi
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: digest-${{ matrix.arch }}
-          path: /tmp/digests/*
+          name: image-${{ matrix.name }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/umba-image-meta/image-${{ matrix.name }}-${{ matrix.arch }}.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
-  manifest:
-    name: Publish multi-arch manifest
-    needs: image
+  image-manifest:
+    name: Multi-arch manifests and signatures
+    needs: [plan, image]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
-      contents: write
-      packages: read
+      contents: read
+      packages: write
       id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: /tmp/meta
+          pattern: image-*
+          merge-multiple: true
+
+      - name: Report dry-run image builds
+        if: needs.plan.outputs.publish != 'true'
+        run: |
+          echo "Dry run: no GHCR manifest, tag, signature or release will be created."
+          for file in /tmp/meta/image-*.json; do cat "$file"; done
+
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        if: needs.plan.outputs.publish == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+        if: needs.plan.outputs.publish == 'true'
+
+      - name: Create and sign multi-arch manifests
+        if: needs.plan.outputs.publish == 'true'
+        env:
+          ENGINE_TAG: ${{ needs.plan.outputs.tag }}
+          GATEWAY_TAG: ${{ needs.plan.outputs.gateway_tag }}
+        run: |
+          create_manifest() {
+            local name=$1 repository=$2 tag=$3
+            local args=()
+            for file in /tmp/meta/image-${name}-*.json; do
+              local digest
+              digest=$(jq -r '.digest // empty' "$file")
+              if [ -z "$digest" ]; then
+                echo "Missing digest in $file"
+                return 1
+              fi
+              args+=("${repository}@${digest}")
+            done
+            docker buildx imagetools create -t "${repository}:${tag}" -t "${repository}:latest" "${args[@]}"
+            docker buildx imagetools inspect "${repository}:${tag}"
+            local index_digest
+            index_digest=$(docker buildx imagetools inspect "${repository}:${tag}" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            cosign sign --yes "${repository}@${index_digest}"
+            echo "${repository}:${tag}@${index_digest}"
+          }
+          create_manifest engine "$IMAGE" "$ENGINE_TAG"
+          create_manifest gateway "$GATEWAY_IMAGE" "$GATEWAY_TAG"
+
+  cli:
+    name: CLI ${{ matrix.target }}
+    needs: [plan, preflight, verify]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: linux
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            os: linux
+            runner: ubuntu-24.04-arm
+          - target: darwin-arm64
+            os: darwin
+            runner: macos-26
+          - target: darwin-x64
+            os: darwin
+            runner: macos-26-intel
+          - target: windows-x64
+            os: windows
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace dependencies
+        shell: bash
+        run: bun install --frozen-lockfile
+
+      - name: Build CLI binary
+        shell: bash
+        working-directory: packages/cli
+        env:
+          OPENCODE_VERSION: ${{ needs.plan.outputs.engine_version }}
+          OPENCODE_CHANNEL: prod
+        run: bun run script/build.ts --single --skip-web-ui --outdir="$RUNNER_TEMP/umba-cli"
+
+      - name: Sign macOS binary
+        if: matrix.os == 'darwin'
+        shell: bash
+        env:
+          UMBA_REQUIRE_SIGNING: ${{ needs.plan.outputs.require_signing }}
+          APPLE_SIGNING_CERTIFICATE: ${{ secrets.APPLE_SIGNING_CERTIFICATE }}
+          APPLE_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          BIN=$(find "$RUNNER_TEMP/umba-cli" -type f -name opencode | head -1)
+          bash script/release/sign-macos.sh "$BIN"
+
+      - name: Sign Windows binary
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          UMBA_REQUIRE_SIGNING: ${{ needs.plan.outputs.require_signing }}
+          WINDOWS_SIGNING_CERTIFICATE: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE }}
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          $binary = Get-ChildItem -Path "$env:RUNNER_TEMP/umba-cli" -Recurse -Filter "opencode.exe" | Select-Object -First 1
+          if (-not $binary) { throw "opencode.exe was not produced" }
+          & pwsh -NoProfile -File script/release/sign-windows.ps1 -Binary $binary.FullName
+
+      - name: Package CLI archive
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.plan.outputs.engine_version }}
+          REQUIRE_SIGNING: ${{ needs.plan.outputs.require_signing }}
+          OS_NAME: ${{ matrix.os }}
+        run: |
+          if [ "$OS_NAME" = "windows" ]; then
+            BIN=$(find "$RUNNER_TEMP/umba-cli" -type f -name opencode.exe | head -1)
+          else
+            BIN=$(find "$RUNNER_TEMP/umba-cli" -type f -name opencode | head -1)
+          fi
+          mkdir -p "$RUNNER_TEMP/umba-release"
+          args=(--target "$TARGET" --version "$VERSION" --binary "$BIN" --outdir "$RUNNER_TEMP/umba-release")
+          if [ "$REQUIRE_SIGNING" = "true" ]; then
+            args+=(--signed)
+          fi
+          bun script/release/package-cli.ts "${args[@]}"
+
+      - name: Notarize macOS archive
+        if: matrix.os == 'darwin'
+        shell: bash
+        env:
+          UMBA_REQUIRE_SIGNING: ${{ needs.plan.outputs.require_signing }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+        run: |
+          ARCHIVE=$(find "$RUNNER_TEMP/umba-release" -maxdepth 1 -type f -name "*.tar.gz" | head -1)
+          bash script/release/notarize-macos.sh "$ARCHIVE"
+
+      - name: Record macOS notarisation in metadata
+        if: matrix.os == 'darwin' && needs.plan.outputs.require_signing == 'true'
+        shell: bash
+        env:
+          RELEASE_DIR: ${{ runner.temp }}/umba-release
+        run: |
+          bun -e '
+            import { readdir, readFile, writeFile } from "node:fs/promises"
+            const dir = process.env.RELEASE_DIR
+            const metaFile = (await readdir(dir)).find((file) => file.endsWith(".meta.json"))
+            if (!metaFile) throw new Error("No CLI metadata file found")
+            const meta = JSON.parse(await readFile(`${dir}/${metaFile}`, "utf8"))
+            meta.notarized = true
+            await writeFile(`${dir}/${metaFile}`, JSON.stringify(meta, null, 2) + "\n")
+          '
+
+      - name: Clean install, upgrade and uninstall smoke test
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.plan.outputs.engine_version }}
+        run: |
+          ARCHIVE=$(find "$RUNNER_TEMP/umba-release" -maxdepth 1 -type f \( -name "*.tar.gz" -o -name "*.zip" \) | head -1)
+          bun script/release/smoke-cli.ts --archive "$ARCHIVE" --target "$TARGET" --version "$VERSION" --workdir "$RUNNER_TEMP/umba-smoke"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cli-${{ matrix.target }}
+          path: ${{ runner.temp }}/umba-release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  extension:
+    name: Chrome extension archive
+    needs: [plan, preflight, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+      - name: Test and build extension
+        working-directory: extensions/chrome
+        run: |
+          bun test
+          bun run build.ts --check
+          bun run build.ts
+      - name: Package deterministic extension archive (preview, unsigned)
+        run: |
+          mkdir -p "$RUNNER_TEMP/umba-release"
+          bun script/release/package-extension.ts --outdir "$RUNNER_TEMP/umba-release" --check-reproducible
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: extension
+          path: ${{ runner.temp }}/umba-release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Assemble release bundle
+    needs: [plan, verify, image, image-manifest, cli, extension]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          path: /tmp/digests
-          pattern: digest-*
+          path: /tmp/umba-input
+          pattern: image-*
           merge-multiple: true
-
-      - name: Resolve version
-        id: version
-        run: |
-          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Create manifest
-        working-directory: /tmp/digests
-        run: |
-          args=()
-          for digest in *; do
-            args+=("${IMAGE}@sha256:${digest}")
-          done
-          docker buildx imagetools create \
-            -t "${IMAGE}:${{ steps.version.outputs.tag }}" \
-            -t "${IMAGE}:latest" \
-            "${args[@]}"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: /tmp/umba-input
+          pattern: cli-*
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: /tmp/umba-extension
+          pattern: extension
+          merge-multiple: true
+      - name: Assemble manifest, checksums and bundle
         env:
-          IMAGE: ${{ env.IMAGE }}
+          ENGINE_TAG: ${{ needs.plan.outputs.tag }}
+          ENGINE_VERSION: ${{ needs.plan.outputs.engine_version }}
+          GATEWAY_TAG: ${{ needs.plan.outputs.gateway_tag }}
+          GATEWAY_VERSION: ${{ needs.plan.outputs.gateway_version }}
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+          SOURCE_DATE_EPOCH: "1767225600"
+        run: |
+          cp /tmp/umba-extension/* /tmp/umba-input/
+          set -- \
+            --input /tmp/umba-input \
+            --outdir /tmp/umba-bundle \
+            --engine-tag "$ENGINE_TAG" \
+            --engine-version "$ENGINE_VERSION" \
+            --gateway-tag "$GATEWAY_TAG" \
+            --gateway-version "$GATEWAY_VERSION" \
+            --commit "$GITHUB_SHA" \
+            --repository "$GITHUB_REPOSITORY"
+          if [ "$PUBLISH" = "true" ]; then set -- "$@" --publish; fi
+          bun script/release/manifest.ts "$@"
+          verify=(--dir /tmp/umba-bundle --expect-tag "$ENGINE_TAG" --expect-commit "$GITHUB_SHA")
+          if [ "$PUBLISH" = "true" ]; then verify+=(--forbid-dry-run --require-signed); fi
+          bun script/release/verify-artifacts.ts "${verify[@]}"
+      - name: Add dry-run explanation
+        if: needs.plan.outputs.publish != 'true'
+        run: |
+          cat > /tmp/umba-bundle/DRY-RUN.txt <<'EOF'
+          This bundle was produced by a UMBA CODE dry-run. No container image, tag,
+          GitHub release or signature was published. The Chrome extension ZIP is an
+          unsigned preview archive; desktop and mobile artifacts are omitted.
+          EOF
+          bun script/release/verify-artifacts.ts --dir /tmp/umba-bundle --expect-tag "${{ needs.plan.outputs.tag }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle
+          path: /tmp/umba-bundle/*
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Inspect manifest
-        run: docker buildx imagetools inspect "${IMAGE}:${{ steps.version.outputs.tag }}"
-
+  publish:
+    name: Publish release
+    if: needs.plan.outputs.publish == 'true'
+    needs: [plan, preflight, image-manifest, assemble]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: /tmp/umba-bundle
       - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
-
-      - name: Sign image
-        run: cosign sign --yes "${IMAGE}@$(docker buildx imagetools inspect "${IMAGE}:${{ steps.version.outputs.tag }}" --format '{{json .Manifest.Digest}}' | tr -d '"')"
+      - name: Re-run publish preflight inside protected environment
         env:
-          IMAGE: ${{ env.IMAGE }}
+          GH_TOKEN: ${{ secrets.RELEASE_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PREFLIGHT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          bun script/release/preflight.ts \
+            --repository "$GITHUB_REPOSITORY" \
+            --registry-owner "$REGISTRY_OWNER" \
+            --environment "$RELEASE_ENVIRONMENT" \
+            --tag "${{ needs.plan.outputs.tag }}" \
+            --publish
+      - name: Sign checksum manifest (cosign keyless + GPG hook)
+        env:
+          UMBA_REQUIRE_SIGNING: "true"
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_KEY_ID: ${{ secrets.LINUX_GPG_KEY_ID }}
+        run: |
+          cosign sign-blob --yes --bundle /tmp/umba-bundle/SHA256SUMS.bundle /tmp/umba-bundle/SHA256SUMS > /dev/null
+          bash script/release/sign-linux.sh /tmp/umba-bundle/SHA256SUMS
+      - name: Verify signed bundle and blob signature
+        env:
+          RELEASE_ENVIRONMENT: release
+        run: |
+          bun script/release/verify-artifacts.ts \
+            --dir /tmp/umba-bundle \
+            --expect-tag "${{ needs.plan.outputs.tag }}" \
+            --expect-commit "$GITHUB_SHA" \
+            --forbid-dry-run \
+            --require-signed \
+            --require-blob-signature
+          identity="^https://github.com/${GITHUB_REPOSITORY}/.github/workflows/umba-release.yml@"
+          cosign verify-blob \
+            --bundle /tmp/umba-bundle/SHA256SUMS.bundle \
+            --certificate-identity-regexp "$identity" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            /tmp/umba-bundle/SHA256SUMS
+      - name: Write release notes
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          ENGINE_VERSION: ${{ needs.plan.outputs.engine_version }}
+          GATEWAY_TAG: ${{ needs.plan.outputs.gateway_tag }}
+          GATEWAY_VERSION: ${{ needs.plan.outputs.gateway_version }}
+        run: |
+          cat > /tmp/umba-release-notes.md <<EOF
+          UMBA CODE ${TAG}
 
+          Engine image: \`${IMAGE}:${TAG}\` (linux/amd64, linux/arm64, signed with cosign keyless OIDC, provenance + SBOM)
+          Gateway image: \`${GATEWAY_IMAGE}:${GATEWAY_TAG}\` (linux/amd64, linux/arm64, signed with cosign keyless OIDC, provenance + SBOM)
+          Engine version: \`${ENGINE_VERSION}\` · Gateway version: \`${GATEWAY_VERSION}\`
+
+          CLI archives (linux-x64, linux-arm64, darwin-arm64, darwin-x64, windows-x64) include the binary, LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, licences inventory and CycloneDX SBOM. macOS binaries are signed/notarised and Windows binaries are Authenticode-signed in the publishing run when credentials are configured; the workflow fails closed otherwise.
+
+          The Chrome extension ZIP is an unsigned preview archive and is not on the Chrome Web Store. Desktop and mobile artifacts are omitted: they are not signed, notarised or distributable.
+
+          Licence: MIT (upstream OpenCode engine, Copyright (c) 2025 opencode). See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+
+          Verify checksums: \`sha256sum -c SHA256SUMS\` (or \`shasum -a 256 -c SHA256SUMS\` on macOS).
+          Verify image signatures: \`cosign verify --certificate-identity-regexp 'https://github.com/${GITHUB_REPOSITORY}/.github/workflows/umba-release.yml@' --certificate-oidc-issuer https://token.actions.githubusercontent.com ${IMAGE}@<digest>\`
+          Verify from a clean environment: \`bun script/release/verify-published.ts --manifest release-manifest.json\`.
+
+          Deployment and verification instructions: docs/DEPLOYMENT.md and docs/RELEASING.md.
+          EOF
       - name: Create GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: UMBA CODE ${{ steps.version.outputs.tag }}
+          tag_name: ${{ needs.plan.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: UMBA CODE ${{ needs.plan.outputs.tag }}
+          body_path: /tmp/umba-release-notes.md
+          files: /tmp/umba-bundle/*
           draft: false
           prerelease: false
-          body: |
-            UMBA CODE ${{ steps.version.outputs.version }}
-
-            Container image: `${{ env.IMAGE }}:${{ steps.version.outputs.tag }}`
-            Platforms: linux/amd64, linux/arm64
-            Licence: MIT (upstream OpenCode engine, Copyright (c) 2025 opencode)
-
-            Desktop, mobile and browser-extension binaries are not attached to
-            this release unless separately signed and notarised. See
-            docs/DEPLOYMENT.md for deployment and verification commands.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle-published
+          path: /tmp/umba-bundle/*
+          if-no-files-found: error
+          retention-days: 90

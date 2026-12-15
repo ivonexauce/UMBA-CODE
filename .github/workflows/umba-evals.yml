@@ -1,0 +1,73 @@
+name: UMBA evals
+
+# Manual or weekly model-backed agent policy evaluation. Without approved
+# provider credentials in UMBA_EVAL_API_KEY / UMBA_EVAL_MODEL the real run
+# records status BLOCKED and every case as skipped; blocked is never passed.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+concurrency:
+  group: umba-evals-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.5"
+
+jobs:
+  evals:
+    name: Agent policy evaluation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Agent definition and harness tests
+        working-directory: evals
+        run: bun test
+
+      - name: Deterministic self-test (harness only, never PASS)
+        working-directory: evals
+        run: bun run.ts --mode self-test --report "$RUNNER_TEMP/eval-self-test.json"
+
+      - name: Model-backed evaluation (BLOCKED without approved provider credentials)
+        env:
+          UMBA_EVAL_API_KEY: ${{ secrets.UMBA_EVAL_API_KEY }}
+          UMBA_EVAL_MODEL: ${{ secrets.UMBA_EVAL_MODEL }}
+          UMBA_EVAL_BASE_URL: ${{ secrets.UMBA_EVAL_BASE_URL }}
+        run: |
+          set +e
+          bun evals/run.ts --mode real --report "$RUNNER_TEMP/eval-report.json"
+          rc=$?
+          set -e
+          if [ -f "$RUNNER_TEMP/eval-report.json" ]; then
+            status=$(jq -r .status "$RUNNER_TEMP/eval-report.json")
+            {
+              echo "### UMBA agent evaluation"
+              echo ""
+              echo "- Harness self-test: \`SELF_TEST_PASSED\` (deterministic rubric/harness check only; not live model behaviour)"
+              echo "- Real model-backed evaluation: **\`${status}\`**"
+              if [ "$status" = "BLOCKED" ]; then
+                echo "- Missing credentials: \`$(jq -r '.missing | join(", ")' "$RUNNER_TEMP/eval-report.json")\`"
+                echo "- No provider was contacted and no case was executed. This is UNVERIFIED, not passed."
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
+
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: eval-report
+          path: |
+            ${{ runner.temp }}/eval-report.json
+            ${{ runner.temp }}/eval-self-test.json
+          if-no-files-found: warn

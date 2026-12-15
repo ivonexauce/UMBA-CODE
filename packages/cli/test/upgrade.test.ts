@@ -75,6 +75,13 @@ describe.concurrent("upgrade command", () => {
     expect(result.stdout).toContain("Update check failed")
   })
 
+  test("blocks self-upgrade in UMBA CODE release builds", async () => {
+    const result = await cli([], {}, "fixture/upgrade.ts", "2.5.1-umba.1")
+    expect(result.exitCode).toBe(1)
+    expect(result.events).toEqual([])
+    expect(result.stdout).toContain("Auto-update is disabled in UMBA CODE builds")
+  })
+
   test("reports installation failures with a nonzero exit code", async () => {
     const result = await cli([], { UPGRADE_TEST_INSTALL_ERROR: "1" })
     expect(result.exitCode).toBe(1)
@@ -84,11 +91,11 @@ describe.concurrent("upgrade command", () => {
   })
 })
 
-async function cli(args: string[], env: Record<string, string> = {}, entry = "fixture/upgrade.ts") {
+async function cli(args: string[], env: Record<string, string> = {}, entry = "fixture/upgrade.ts", version = "0.0.0-beta-old") {
   const root = await mkdtemp(path.join(os.tmpdir(), "opencode-upgrade-"))
   try {
     const child = Bun.spawn(
-      [process.execPath, "--define", 'OPENCODE_VERSION="0.0.0-beta-old"', path.join(import.meta.dir, entry), ...args],
+      [process.execPath, "--define", `OPENCODE_VERSION="${version}"`, path.join(import.meta.dir, entry), ...args],
       {
         cwd: path.join(import.meta.dir, ".."),
         env: {

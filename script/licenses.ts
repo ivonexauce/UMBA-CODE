@@ -10,9 +10,16 @@
 //   bun script/licenses.ts           # write the artefacts
 //   bun script/licenses.ts --check   # fail if the committed artefacts are stale
 //
-// The output contains no timestamps and is sorted by code point so it is
-// reproducible on every platform. Run `bun install --frozen-lockfile` first;
-// licence texts come from installed package metadata.
+// The output contains no timestamps and is sorted by code point. To regenerate
+// a complete inventory covering every supported release target (Linux, macOS
+// and Windows on x64/arm64), install optional packages for all platforms first:
+//
+//   bun install --frozen-lockfile --os="*" --cpu="*" --libc="*"
+//   bun run licenses:inventory
+//
+// `--check` is cross-platform: it verifies the committed artefacts against
+// bun.lock and checks the metadata/text hashes of every package installed on
+// the current host, without requiring other platforms' binaries to be present.
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises"
@@ -35,28 +42,70 @@ type Package = {
   noticeTexts: Set<string>
 }
 
+type LockEntry = [string, string, Record<string, unknown>?, string?]
+type Lockfile = { packages?: Record<string, LockEntry> }
+type InventoryPackage = {
+  name: string
+  version: string
+  license: string
+  repository?: string
+  licenseTextHash?: string
+  noticeTextHashes?: string[]
+}
+type InventoryFile = {
+  schemaVersion: number
+  packageCount: number
+  packages: InventoryPackage[]
+  licenseTexts: Record<string, { license: string; packages: string[] }>
+}
+
+const SUPPORTED_OS = new Set(["linux", "darwin", "win32"])
+const SUPPORTED_CPU = new Set(["x64", "arm64"])
+const SUPPORTED_LIBC = new Set(["glibc", "musl"])
+
+function constraintAllows(value: unknown, supported: Set<string>): boolean {
+  if (value === undefined || value === null) return true
+  const list = Array.isArray(value) ? value : [value]
+  if (list.length === 0) return true
+  return list.some((entry) => typeof entry === "string" && supported.has(entry))
+}
+
+async function readAllowedResolutions(): Promise<Set<string>> {
+  const text = await readFile("bun.lock", "utf8")
+  const lockfile = (Bun as unknown as { JSONC: { parse(input: string): Lockfile } }).JSONC.parse(text)
+  const allowed = new Set<string>()
+  for (const entry of Object.values(lockfile.packages ?? {})) {
+    const resolution = entry[0]
+    if (!resolution || resolution.includes("workspace:")) continue
+    const meta = entry[2] ?? {}
+    if (!constraintAllows(meta.os, SUPPORTED_OS)) continue
+    if (!constraintAllows(meta.cpu, SUPPORTED_CPU)) continue
+    if (!constraintAllows(meta.libc, SUPPORTED_LIBC)) continue
+    allowed.add(resolution)
+  }
+  if (allowed.size === 0) throw new Error("bun.lock contains no resolvable packages.")
+  return allowed
+}
+
+const allowedResolutions = await readAllowedResolutions()
 const workspaceNames = await readWorkspaceNames()
 const packages = await readInstalledPackages()
 const sorted = [...packages.values()].sort((a, b) => compare(`${a.name}@${a.version}`, `${b.name}@${b.version}`))
 
-const notices = renderNotices(sorted)
-const inventory = renderInventory(sorted)
-const sbom = renderSbom(sorted)
-
 if (check) {
-  const stale = await staleFiles([
-    [noticesPath, notices],
-    [inventoryPath, inventory],
-    [sbomPath, sbom],
-  ])
-  if (stale.length > 0) {
-    console.error(`Licence artefacts are out of date: ${stale.join(", ")}`)
-    console.error("Run `bun run licenses:inventory` and commit the result.")
+  const errors = await checkArtefacts(sorted)
+  if (errors.length > 0) {
+    for (const error of errors.slice(0, 40)) console.error(`licenses: ${error}`)
+    if (errors.length > 40) console.error(`licenses: ... and ${errors.length - 40} more errors`)
+    console.error("Run `bun run licenses:inventory` after installing all platforms and commit the result.")
     process.exitCode = 1
   } else {
-    console.log(`licenses: verified ${sorted.length} packages across ${stale.length === 0 ? "3" : "0"} artefacts`)
+    console.log(`licenses: verified committed artefacts and ${sorted.length} installed packages against bun.lock`)
   }
 } else {
+  const notices = renderNotices(sorted)
+  const inventory = renderInventory(sorted)
+  const sbom = renderSbom(sorted)
   await mkdir("licenses", { recursive: true })
   await writeFile(noticesPath, notices)
   await writeFile(inventoryPath, inventory)
@@ -67,13 +116,88 @@ if (check) {
   )
 }
 
-async function staleFiles(files: Array<[string, string]>): Promise<string[]> {
-  const stale: string[] = []
-  for (const [file, expected] of files) {
-    const actual = await readFile(file, "utf8").catch(() => undefined)
-    if (actual !== expected) stale.push(file)
+async function checkArtefacts(installed: Package[]): Promise<string[]> {
+  const errors: string[] = []
+  const read = async (file: string) => readFile(file, "utf8").catch(() => undefined)
+  const noticesText = await read(noticesPath)
+  const inventoryText = await read(inventoryPath)
+  const sbomText = await read(sbomPath)
+  if (!noticesText) errors.push(`${noticesPath} is missing`)
+  if (!inventoryText) errors.push(`${inventoryPath} is missing`)
+  if (!sbomText) errors.push(`${sbomPath} is missing`)
+  if (!inventoryText || !sbomText || !noticesText) return errors
+
+  let inventory: InventoryFile
+  try {
+    inventory = JSON.parse(inventoryText) as InventoryFile
+  } catch {
+    return [...errors, `${inventoryPath} is not valid JSON`]
   }
-  return stale
+  if (inventory.schemaVersion !== 1) errors.push(`${inventoryPath}: unsupported schemaVersion`)
+  if (!Array.isArray(inventory.packages)) return [...errors, `${inventoryPath}: packages must be an array`]
+  if (inventory.packageCount !== inventory.packages.length) {
+    errors.push(`${inventoryPath}: packageCount does not match packages length`)
+  }
+
+  const entries = new Map<string, InventoryPackage>()
+  let previous = ""
+  for (const pkg of inventory.packages) {
+    const key = `${pkg.name}@${pkg.version}`
+    if (previous && compare(previous, key) >= 0) errors.push(`${inventoryPath}: packages are not uniquely sorted at ${key}`)
+    previous = key
+    if (entries.has(key)) errors.push(`${inventoryPath}: duplicate package ${key}`)
+    entries.set(key, pkg)
+    if (!allowedResolutions.has(key)) errors.push(`${inventoryPath}: ${key} is not a supported resolution in bun.lock`)
+    if (workspaceNames.has(pkg.name)) errors.push(`${inventoryPath}: workspace package ${key} must be excluded`)
+    if (pkg.licenseTextHash && !(pkg.licenseTextHash in inventory.licenseTexts)) {
+      errors.push(`${inventoryPath}: ${key} references missing licence text ${pkg.licenseTextHash}`)
+    }
+    for (const digest of pkg.noticeTextHashes ?? []) {
+      if (!/^[0-9a-f]{64}$/.test(digest)) errors.push(`${inventoryPath}: ${key} has an invalid notice hash`)
+      if (!noticesText.includes(`Text SHA-256: \`${digest}\``)) {
+        errors.push(`${noticesPath}: missing notice text ${digest} for ${key}`)
+      }
+    }
+    const row = `| ${escapeCell(pkg.name)} | ${escapeCell(pkg.version)} | ${escapeCell(pkg.license)} |`
+    if (!noticesText.includes(row)) errors.push(`${noticesPath}: missing package row for ${key}`)
+  }
+  for (const digest of Object.keys(inventory.licenseTexts)) {
+    if (!noticesText.includes(`Text SHA-256: \`${digest}\``)) {
+      errors.push(`${noticesPath}: missing licence text ${digest}`)
+    }
+  }
+
+  const expectedSbom = renderSbom(
+    inventory.packages.map((pkg) => ({
+      name: pkg.name,
+      version: pkg.version,
+      license: pkg.license,
+      repository: pkg.repository,
+      licenseTexts: new Set<string>(),
+      noticeTexts: new Set<string>(),
+    })),
+  )
+  if (sbomText !== expectedSbom) errors.push(`${sbomPath}: does not match ${inventoryPath}`)
+
+  for (const pkg of installed) {
+    const key = `${pkg.name}@${pkg.version}`
+    const committed = entries.get(key)
+    if (!committed) {
+      errors.push(`${inventoryPath}: installed package ${key} is missing from the committed inventory`)
+      continue
+    }
+    if (committed.license !== pkg.license) errors.push(`${inventoryPath}: licence mismatch for ${key}`)
+    if ((committed.repository ?? "") !== (pkg.repository ?? "")) errors.push(`${inventoryPath}: repository mismatch for ${key}`)
+    const expectedHash = [...pkg.licenseTexts].map(hash).sort(compare)[0]
+    if ((committed.licenseTextHash ?? "") !== (expectedHash ?? "")) {
+      errors.push(`${inventoryPath}: licence text hash mismatch for ${key}`)
+    }
+    const expectedNotices = [...pkg.noticeTexts].map(hash).sort(compare)
+    if (JSON.stringify(committed.noticeTextHashes ?? []) !== JSON.stringify(expectedNotices)) {
+      errors.push(`${inventoryPath}: notice text hashes mismatch for ${key}`)
+    }
+  }
+  return errors
 }
 
 async function readWorkspaceNames(): Promise<Set<string>> {
@@ -107,6 +231,7 @@ async function readInstalledPackages(): Promise<Map<string, Package>> {
     if (!manifest?.name || !manifest.version) continue
     if (workspaceNames.has(manifest.name)) continue
     const key = `${manifest.name}@${manifest.version}`
+    if (!allowedResolutions.has(key)) continue
     realpaths.add(resolved)
     const existing = packages.get(key)
     if (existing) {

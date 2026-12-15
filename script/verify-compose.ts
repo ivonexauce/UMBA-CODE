@@ -14,17 +14,24 @@ import { checkEngine, checkGateway } from "./verify-http"
 const root = path.resolve(import.meta.dir, "..")
 process.chdir(root)
 
-const project = "umba-code-verify"
+const project = process.env.UMBA_COMPOSE_PROJECT ?? "umba-code-verify"
 const enginePassword = randomBytes(36).toString("base64")
 const gatewayPassword = randomBytes(36).toString("base64")
 const secretsDir = "deploy/compose/secrets"
+const overlay = process.env.UMBA_COMPOSE_OVERLAY === "prod" ? "deploy/compose/compose.prod.yaml" : "deploy/compose/compose.dev.yaml"
+const image = process.env.UMBA_IMAGE ?? "umba-code"
+const gatewayImage = process.env.UMBA_GATEWAY_IMAGE ?? "umba-gateway"
+const tag = process.env.UMBA_TAG ?? "dev"
+const gatewayTag = process.env.UMBA_GATEWAY_TAG ?? tag
+const engineRef = `${image}:${tag}`
+const gatewayRef = `${gatewayImage}:${gatewayTag}`
 const compose = [
   "docker",
   "compose",
   "-f",
   "deploy/compose/compose.yaml",
   "-f",
-  "deploy/compose/compose.dev.yaml",
+  overlay,
   "-f",
   "deploy/compose/compose.gateway.yaml",
   "-p",
@@ -32,9 +39,10 @@ const compose = [
 ]
 const env: Record<string, string> = {
   ...Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)),
-  UMBA_IMAGE: "umba-code",
-  UMBA_GATEWAY_IMAGE: "umba-gateway",
-  UMBA_TAG: "dev",
+  UMBA_IMAGE: image,
+  UMBA_GATEWAY_IMAGE: gatewayImage,
+  UMBA_TAG: tag,
+  UMBA_GATEWAY_TAG: gatewayTag,
   UMBA_ENGINE_PASSWORD: enginePassword,
   UMBA_GATEWAY_ADMIN_PASSWORD: gatewayPassword,
   UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD: enginePassword,
@@ -85,7 +93,7 @@ async function cleanup(): Promise<void> {
 
 let failed = false
 try {
-  await run(["docker", "image", "inspect", "umba-code:dev", "umba-gateway:dev"], { quiet: true })
+  await run(["docker", "image", "inspect", engineRef, gatewayRef], { quiet: true })
 
   const up = await run([...compose, "up", "-d", "--no-build", "--wait", "--wait-timeout", "240"])
   if (up.stderr.trim()) console.error(up.stderr.trim())

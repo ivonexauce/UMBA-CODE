@@ -16,7 +16,7 @@ name: umba-code
 
 services:
   gateway:
-    image: "${UMBA_GATEWAY_IMAGE:-ghcr.io/umba-consulting-engineers/umba-gateway}:${UMBA_TAG:-dev}"
+    image: "${UMBA_GATEWAY_IMAGE:-ghcr.io/umba-consulting-engineers/umba-gateway}:${UMBA_GATEWAY_TAG:-dev}"
     depends_on:
       umba-code:
         condition: service_healthy

@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:e96e04d8-7f15-53dc-b899-de491125d50a",
+  "serialNumber": "urn:uuid:a00ffea9-6840-5f72-9abd-73286e33f855",
   "version": 1,
   "metadata": {
     "tools": [
@@ -138,6 +138,100 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40anomaly/tear-cli-darwin-x64@0.3.1",
+      "name": "@anomaly/tear-cli-darwin-x64",
+      "version": "0.3.1",
+      "purl": "pkg:npm/%40anomaly/tear-cli-darwin-x64@0.3.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/tear"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anomaly/tear-cli-linux-arm64@0.3.1",
+      "name": "@anomaly/tear-cli-linux-arm64",
+      "version": "0.3.1",
+      "purl": "pkg:npm/%40anomaly/tear-cli-linux-arm64@0.3.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/tear"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anomaly/tear-cli-linux-x64@0.3.1",
+      "name": "@anomaly/tear-cli-linux-x64",
+      "version": "0.3.1",
+      "purl": "pkg:npm/%40anomaly/tear-cli-linux-x64@0.3.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/tear"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anomaly/tear-cli-win32-arm64@0.3.1",
+      "name": "@anomaly/tear-cli-win32-arm64",
+      "version": "0.3.1",
+      "purl": "pkg:npm/%40anomaly/tear-cli-win32-arm64@0.3.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/tear"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anomaly/tear-cli-win32-x64@0.3.1",
+      "name": "@anomaly/tear-cli-win32-x64",
+      "version": "0.3.1",
+      "purl": "pkg:npm/%40anomaly/tear-cli-win32-x64@0.3.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/tear"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40anomaly/tear@0.3.1",
       "name": "@anomaly/tear",
       "version": "0.3.1",
@@ -162,6 +256,104 @@
       "name": "@anthropic-ai/claude-agent-sdk-darwin-arm64",
       "version": "0.3.301",
       "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-darwin-x64@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-darwin-x64",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-darwin-x64@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-linux-arm64-musl",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-arm64@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-linux-arm64",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-arm64@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-linux-x64-musl",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-x64@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-linux-x64",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-linux-x64@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-win32-arm64@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-win32-arm64",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-win32-arm64@0.3.301",
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.md"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40anthropic-ai/claude-agent-sdk-win32-x64@0.3.301",
+      "name": "@anthropic-ai/claude-agent-sdk-win32-x64",
+      "version": "0.3.301",
+      "purl": "pkg:npm/%40anthropic-ai/claude-agent-sdk-win32-x64@0.3.301",
       "licenses": [
         {
           "license": {
@@ -256,6 +448,106 @@
       "name": "@ast-grep/cli-darwin-arm64",
       "version": "0.44.0",
       "purl": "pkg:npm/%40ast-grep/cli-darwin-arm64@0.44.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ast-grep/ast-grep"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ast-grep/cli-darwin-x64@0.44.0",
+      "name": "@ast-grep/cli-darwin-x64",
+      "version": "0.44.0",
+      "purl": "pkg:npm/%40ast-grep/cli-darwin-x64@0.44.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ast-grep/ast-grep"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ast-grep/cli-linux-arm64-gnu@0.44.0",
+      "name": "@ast-grep/cli-linux-arm64-gnu",
+      "version": "0.44.0",
+      "purl": "pkg:npm/%40ast-grep/cli-linux-arm64-gnu@0.44.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ast-grep/ast-grep"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ast-grep/cli-linux-x64-gnu@0.44.0",
+      "name": "@ast-grep/cli-linux-x64-gnu",
+      "version": "0.44.0",
+      "purl": "pkg:npm/%40ast-grep/cli-linux-x64-gnu@0.44.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ast-grep/ast-grep"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ast-grep/cli-win32-arm64-msvc@0.44.0",
+      "name": "@ast-grep/cli-win32-arm64-msvc",
+      "version": "0.44.0",
+      "purl": "pkg:npm/%40ast-grep/cli-win32-arm64-msvc@0.44.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ast-grep/ast-grep"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ast-grep/cli-win32-x64-msvc@0.44.0",
+      "name": "@ast-grep/cli-win32-x64-msvc",
+      "version": "0.44.0",
+      "purl": "pkg:npm/%40ast-grep/cli-win32-x64-msvc@0.44.0",
       "externalReferences": [
         {
           "type": "website",
@@ -1584,6 +1876,86 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20260708.1",
+      "name": "@cloudflare/workerd-darwin-64",
+      "version": "1.20260708.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20260708.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20260930.2",
+      "name": "@cloudflare/workerd-darwin-64",
+      "version": "1.20260930.2",
+      "purl": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20260930.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20261001.1",
+      "name": "@cloudflare/workerd-darwin-64",
+      "version": "1.20261001.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20261001.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20261102.1",
+      "name": "@cloudflare/workerd-darwin-64",
+      "version": "1.20261102.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-darwin-64@1.20261102.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40cloudflare/workerd-darwin-arm64@1.20260708.1",
       "name": "@cloudflare/workerd-darwin-arm64",
       "version": "1.20260708.1",
@@ -1648,6 +2020,246 @@
       "name": "@cloudflare/workerd-darwin-arm64",
       "version": "1.20261102.1",
       "purl": "pkg:npm/%40cloudflare/workerd-darwin-arm64@1.20261102.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-64@1.20260708.1",
+      "name": "@cloudflare/workerd-linux-64",
+      "version": "1.20260708.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-64@1.20260708.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-64@1.20260930.2",
+      "name": "@cloudflare/workerd-linux-64",
+      "version": "1.20260930.2",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-64@1.20260930.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-64@1.20261001.1",
+      "name": "@cloudflare/workerd-linux-64",
+      "version": "1.20261001.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-64@1.20261001.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-64@1.20261102.1",
+      "name": "@cloudflare/workerd-linux-64",
+      "version": "1.20261102.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-64@1.20261102.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20260708.1",
+      "name": "@cloudflare/workerd-linux-arm64",
+      "version": "1.20260708.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20260708.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20260930.2",
+      "name": "@cloudflare/workerd-linux-arm64",
+      "version": "1.20260930.2",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20260930.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261001.1",
+      "name": "@cloudflare/workerd-linux-arm64",
+      "version": "1.20261001.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261001.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261102.1",
+      "name": "@cloudflare/workerd-linux-arm64",
+      "version": "1.20261102.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261102.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-windows-64@1.20260708.1",
+      "name": "@cloudflare/workerd-windows-64",
+      "version": "1.20260708.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-windows-64@1.20260708.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-windows-64@1.20260930.2",
+      "name": "@cloudflare/workerd-windows-64",
+      "version": "1.20260930.2",
+      "purl": "pkg:npm/%40cloudflare/workerd-windows-64@1.20260930.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-windows-64@1.20261001.1",
+      "name": "@cloudflare/workerd-windows-64",
+      "version": "1.20261001.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-windows-64@1.20261001.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/cloudflare/workerd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40cloudflare/workerd-windows-64@1.20261102.1",
+      "name": "@cloudflare/workerd-windows-64",
+      "version": "1.20261102.1",
+      "purl": "pkg:npm/%40cloudflare/workerd-windows-64@1.20261102.1",
       "externalReferences": [
         {
           "type": "website",
@@ -1842,6 +2454,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/toyobayashi/emnapi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40esbuild/darwin-arm64@0.25.12",
       "name": "@esbuild/darwin-arm64",
       "version": "0.25.12",
@@ -1902,6 +2534,306 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/darwin-x64@0.25.12",
+      "name": "@esbuild/darwin-x64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.25.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/darwin-x64@0.28.1",
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.1",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-arm64@0.25.12",
+      "name": "@esbuild/linux-arm64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.25.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-arm64@0.28.1",
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.1",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-x64@0.25.12",
+      "name": "@esbuild/linux-x64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.25.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-x64@0.28.1",
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.1",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.28.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-arm64@0.25.12",
+      "name": "@esbuild/win32-arm64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.25.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-arm64@0.28.1",
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.1",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-x64@0.25.12",
+      "name": "@esbuild/win32-x64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.25.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-x64@0.28.1",
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.1",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.28.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40ff-labs/fff-bin-darwin-arm64@0.10.5",
       "name": "@ff-labs/fff-bin-darwin-arm64",
       "version": "0.10.5",
@@ -1922,10 +2854,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ff-labs/fff-bun@0.10.5",
-      "name": "@ff-labs/fff-bun",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-darwin-x64@0.10.5",
+      "name": "@ff-labs/fff-bin-darwin-x64",
       "version": "0.10.5",
-      "purl": "pkg:npm/%40ff-labs/fff-bun@0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-darwin-x64@0.10.5",
       "externalReferences": [
         {
           "type": "website",
@@ -1942,10 +2874,110 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ff-labs/fff-node@0.10.5",
-      "name": "@ff-labs/fff-node",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-linux-arm64-gnu@0.10.5",
+      "name": "@ff-labs/fff-bin-linux-arm64-gnu",
       "version": "0.10.5",
-      "purl": "pkg:npm/%40ff-labs/fff-node@0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-linux-arm64-gnu@0.10.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/dmtrKovalenko/fff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-linux-arm64-musl@0.10.5",
+      "name": "@ff-labs/fff-bin-linux-arm64-musl",
+      "version": "0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-linux-arm64-musl@0.10.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/dmtrKovalenko/fff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-linux-x64-gnu@0.10.5",
+      "name": "@ff-labs/fff-bin-linux-x64-gnu",
+      "version": "0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-linux-x64-gnu@0.10.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/dmtrKovalenko/fff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-linux-x64-musl@0.10.5",
+      "name": "@ff-labs/fff-bin-linux-x64-musl",
+      "version": "0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-linux-x64-musl@0.10.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/dmtrKovalenko/fff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-win32-arm64@0.10.5",
+      "name": "@ff-labs/fff-bin-win32-arm64",
+      "version": "0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-win32-arm64@0.10.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/dmtrKovalenko/fff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40ff-labs/fff-bin-win32-x64@0.10.5",
+      "name": "@ff-labs/fff-bin-win32-x64",
+      "version": "0.10.5",
+      "purl": "pkg:npm/%40ff-labs/fff-bin-win32-x64@0.10.5",
       "externalReferences": [
         {
           "type": "website",
@@ -2086,6 +3118,106 @@
       "name": "@hona/strobe-darwin-arm64",
       "version": "0.44.1",
       "purl": "pkg:npm/%40hona/strobe-darwin-arm64@0.44.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/strobe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40hona/strobe-darwin-x64@0.44.1",
+      "name": "@hona/strobe-darwin-x64",
+      "version": "0.44.1",
+      "purl": "pkg:npm/%40hona/strobe-darwin-x64@0.44.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/strobe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40hona/strobe-linux-arm64@0.44.1",
+      "name": "@hona/strobe-linux-arm64",
+      "version": "0.44.1",
+      "purl": "pkg:npm/%40hona/strobe-linux-arm64@0.44.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/strobe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40hona/strobe-linux-x64@0.44.1",
+      "name": "@hona/strobe-linux-x64",
+      "version": "0.44.1",
+      "purl": "pkg:npm/%40hona/strobe-linux-x64@0.44.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/strobe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40hona/strobe-win32-arm64@0.44.1",
+      "name": "@hona/strobe-win32-arm64",
+      "version": "0.44.1",
+      "purl": "pkg:npm/%40hona/strobe-win32-arm64@0.44.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/strobe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40hona/strobe-win32-x64@0.44.1",
+      "name": "@hona/strobe-win32-x64",
+      "version": "0.44.1",
+      "purl": "pkg:npm/%40hona/strobe-win32-x64@0.44.1",
       "externalReferences": [
         {
           "type": "website",
@@ -2262,6 +3394,66 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.34.5",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.4",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.2.4",
       "name": "@img/sharp-libvips-darwin-arm64",
       "version": "1.2.4",
@@ -2317,6 +3509,690 @@
           "license": {
             "id": "LGPL-3.0-or-later"
           }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.2.4",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.2.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.3",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.3",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.2.4",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.2.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.3",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.3",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.2.4",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.2.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.3",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.3",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.2.4",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.2.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.3",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.3",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.2.4",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.2.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.2.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.3",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.3",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp-libvips"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.34.5",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.4",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.34.5",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.4",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.34.5",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.4",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.34.5",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.4",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.4",
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.34.5",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.4",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.34.5",
+      "name": "@img/sharp-win32-x64",
+      "version": "0.34.5",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.34.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.4",
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.4",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lovell/sharp"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
         }
       ]
     },
@@ -2656,6 +4532,106 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40lydell/node-pty-darwin-x64@1.2.0-beta.12",
+      "name": "@lydell/node-pty-darwin-x64",
+      "version": "1.2.0-beta.12",
+      "purl": "pkg:npm/%40lydell/node-pty-darwin-x64@1.2.0-beta.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lydell/node-pty"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40lydell/node-pty-linux-arm64@1.2.0-beta.12",
+      "name": "@lydell/node-pty-linux-arm64",
+      "version": "1.2.0-beta.12",
+      "purl": "pkg:npm/%40lydell/node-pty-linux-arm64@1.2.0-beta.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lydell/node-pty"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40lydell/node-pty-linux-x64@1.2.0-beta.12",
+      "name": "@lydell/node-pty-linux-x64",
+      "version": "1.2.0-beta.12",
+      "purl": "pkg:npm/%40lydell/node-pty-linux-x64@1.2.0-beta.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lydell/node-pty"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40lydell/node-pty-win32-arm64@1.2.0-beta.12",
+      "name": "@lydell/node-pty-win32-arm64",
+      "version": "1.2.0-beta.12",
+      "purl": "pkg:npm/%40lydell/node-pty-win32-arm64@1.2.0-beta.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lydell/node-pty"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40lydell/node-pty-win32-x64@1.2.0-beta.12",
+      "name": "@lydell/node-pty-win32-x64",
+      "version": "1.2.0-beta.12",
+      "purl": "pkg:npm/%40lydell/node-pty-win32-x64@1.2.0-beta.12",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/lydell/node-pty"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40lydell/node-pty@1.2.0-beta.12",
       "name": "@lydell/node-pty",
       "version": "1.2.0-beta.12",
@@ -2770,6 +4746,26 @@
         {
           "license": {
             "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40napi-rs/lzma-linux-x64-gnu@1.5.1",
+      "name": "@napi-rs/lzma-linux-x64-gnu",
+      "version": "1.5.1",
+      "purl": "pkg:npm/%40napi-rs/lzma-linux-x64-gnu@1.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Brooooooklyn/lzma"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
           }
         }
       ]
@@ -3154,6 +5150,126 @@
       "name": "@number0/iroh-darwin-arm64",
       "version": "1.2.0",
       "purl": "pkg:npm/%40number0/iroh-darwin-arm64@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-linux-arm64-gnu@1.2.0",
+      "name": "@number0/iroh-linux-arm64-gnu",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-linux-arm64-gnu@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-linux-arm64-musl@1.2.0",
+      "name": "@number0/iroh-linux-arm64-musl",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-linux-arm64-musl@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-linux-x64-gnu@1.2.0",
+      "name": "@number0/iroh-linux-x64-gnu",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-linux-x64-gnu@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-linux-x64-musl@1.2.0",
+      "name": "@number0/iroh-linux-x64-musl",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-linux-x64-musl@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-win32-arm64-msvc@1.2.0",
+      "name": "@number0/iroh-win32-arm64-msvc",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-win32-arm64-msvc@1.2.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/n0-computer/iroh-ffi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40number0/iroh-win32-x64-msvc@1.2.0",
+      "name": "@number0/iroh-win32-x64-msvc",
+      "version": "1.2.0",
+      "purl": "pkg:npm/%40number0/iroh-win32-x64-msvc@1.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -3648,6 +5764,146 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-darwin-x64@0.6.1",
+      "name": "@opencode/pty-darwin-x64",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-darwin-x64@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-linux-arm64-gnu@0.6.1",
+      "name": "@opencode/pty-linux-arm64-gnu",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-linux-arm64-gnu@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-linux-arm64-musl@0.6.1",
+      "name": "@opencode/pty-linux-arm64-musl",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-linux-arm64-musl@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-linux-x64-gnu@0.6.1",
+      "name": "@opencode/pty-linux-x64-gnu",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-linux-x64-gnu@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-linux-x64-musl@0.6.1",
+      "name": "@opencode/pty-linux-x64-musl",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-linux-x64-musl@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-win32-arm64@0.6.1",
+      "name": "@opencode/pty-win32-arm64",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-win32-arm64@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opencode/pty-win32-x64@0.6.1",
+      "name": "@opencode/pty-win32-x64",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40opencode/pty-win32-x64@0.6.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opencode"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40opencode/pty@0.6.1",
       "name": "@opencode/pty",
       "version": "0.6.1",
@@ -3686,6 +5942,132 @@
       "name": "@opentui/core-darwin-arm64",
       "version": "0.9.13",
       "purl": "pkg:npm/%40opentui/core-darwin-arm64@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-darwin-x64@0.9.13",
+      "name": "@opentui/core-darwin-x64",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-darwin-x64@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-linux-arm64-musl@0.9.13",
+      "name": "@opentui/core-linux-arm64-musl",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-linux-arm64-musl@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-linux-arm64@0.9.13",
+      "name": "@opentui/core-linux-arm64",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-linux-arm64@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-linux-x64-musl@0.9.13",
+      "name": "@opentui/core-linux-x64-musl",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-linux-x64-musl@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-linux-x64@0.9.13",
+      "name": "@opentui/core-linux-x64",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-linux-x64@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-win32-arm64@0.9.13",
+      "name": "@opentui/core-win32-arm64",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-win32-arm64@0.9.13",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/anomalyco/opentui"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND LGPL-2.1-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40opentui/core-win32-x64@0.9.13",
+      "name": "@opentui/core-win32-x64",
+      "version": "0.9.13",
+      "purl": "pkg:npm/%40opentui/core-win32-x64@0.9.13",
       "externalReferences": [
         {
           "type": "website",
@@ -3820,6 +6202,146 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-darwin-x64@0.141.0",
+      "name": "@oxc-parser/binding-darwin-x64",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-darwin-x64@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-linux-arm64-gnu@0.141.0",
+      "name": "@oxc-parser/binding-linux-arm64-gnu",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-linux-arm64-gnu@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-linux-arm64-musl@0.141.0",
+      "name": "@oxc-parser/binding-linux-arm64-musl",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-linux-arm64-musl@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-linux-x64-gnu@0.141.0",
+      "name": "@oxc-parser/binding-linux-x64-gnu",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-linux-x64-gnu@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-linux-x64-musl@0.141.0",
+      "name": "@oxc-parser/binding-linux-x64-musl",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-linux-x64-musl@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-win32-arm64-msvc@0.141.0",
+      "name": "@oxc-parser/binding-win32-arm64-msvc",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-win32-arm64-msvc@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxc-parser/binding-win32-x64-msvc@0.141.0",
+      "name": "@oxc-parser/binding-win32-x64-msvc",
+      "version": "0.141.0",
+      "purl": "pkg:npm/%40oxc-parser/binding-win32-x64-msvc@0.141.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40oxc-project/types@0.141.0",
       "name": "@oxc-project/types",
       "version": "0.141.0",
@@ -3900,6 +6422,146 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-darwin-x64@1.93.0",
+      "name": "@oxlint/binding-darwin-x64",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-darwin-x64@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.93.0",
+      "name": "@oxlint/binding-linux-arm64-gnu",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-linux-arm64-gnu@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.93.0",
+      "name": "@oxlint/binding-linux-arm64-musl",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-linux-arm64-musl@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.93.0",
+      "name": "@oxlint/binding-linux-x64-gnu",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-linux-x64-gnu@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.93.0",
+      "name": "@oxlint/binding-linux-x64-musl",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-linux-x64-musl@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.93.0",
+      "name": "@oxlint/binding-win32-arm64-msvc",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-win32-arm64-msvc@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.93.0",
+      "name": "@oxlint/binding-win32-x64-msvc",
+      "version": "1.93.0",
+      "purl": "pkg:npm/%40oxlint/binding-win32-x64-msvc@1.93.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/oxc-project/oxc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40oxlint/plugins@1.93.0",
       "name": "@oxlint/plugins",
       "version": "1.93.0",
@@ -3940,10 +6602,250 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40pagefind/darwin-x64@1.5.2",
+      "name": "@pagefind/darwin-x64",
+      "version": "1.5.2",
+      "purl": "pkg:npm/%40pagefind/darwin-x64@1.5.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Pagefind/pagefind"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pagefind/linux-arm64@1.5.2",
+      "name": "@pagefind/linux-arm64",
+      "version": "1.5.2",
+      "purl": "pkg:npm/%40pagefind/linux-arm64@1.5.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Pagefind/pagefind"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pagefind/linux-x64@1.5.2",
+      "name": "@pagefind/linux-x64",
+      "version": "1.5.2",
+      "purl": "pkg:npm/%40pagefind/linux-x64@1.5.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Pagefind/pagefind"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pagefind/windows-arm64@1.5.2",
+      "name": "@pagefind/windows-arm64",
+      "version": "1.5.2",
+      "purl": "pkg:npm/%40pagefind/windows-arm64@1.5.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Pagefind/pagefind"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40pagefind/windows-x64@1.5.2",
+      "name": "@pagefind/windows-x64",
+      "version": "1.5.2",
+      "purl": "pkg:npm/%40pagefind/windows-x64@1.5.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Pagefind/pagefind"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40parcel/watcher-darwin-arm64@2.5.1",
       "name": "@parcel/watcher-darwin-arm64",
       "version": "2.5.1",
       "purl": "pkg:npm/%40parcel/watcher-darwin-arm64@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-darwin-x64@2.5.1",
+      "name": "@parcel/watcher-darwin-x64",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-darwin-x64@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-linux-arm64-glibc@2.5.1",
+      "name": "@parcel/watcher-linux-arm64-glibc",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-linux-arm64-glibc@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-linux-arm64-musl@2.5.1",
+      "name": "@parcel/watcher-linux-arm64-musl",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-linux-arm64-musl@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-linux-x64-glibc@2.5.1",
+      "name": "@parcel/watcher-linux-x64-glibc",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-linux-x64-glibc@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-linux-x64-musl@2.5.1",
+      "name": "@parcel/watcher-linux-x64-musl",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-linux-x64-musl@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-win32-arm64@2.5.1",
+      "name": "@parcel/watcher-win32-arm64",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-win32-arm64@2.5.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/watcher"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40parcel/watcher-win32-x64@2.5.1",
+      "name": "@parcel/watcher-win32-x64",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40parcel/watcher-win32-x64@2.5.1",
       "externalReferences": [
         {
           "type": "website",
@@ -4282,6 +7184,286 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.14",
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.5",
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.5",
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.14",
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.5",
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.5",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.14",
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.5",
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.14",
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.5",
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.14",
+      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.5",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.5",
+      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.5",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/pluginutils@1.0.0-beta.27",
       "name": "@rolldown/pluginutils",
       "version": "1.0.0-beta.27",
@@ -4326,6 +7508,166 @@
       "name": "@rollup/rollup-darwin-arm64",
       "version": "4.62.4",
       "purl": "pkg:npm/%40rollup/rollup-darwin-arm64@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-darwin-x64@4.62.4",
+      "name": "@rollup/rollup-darwin-x64",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-darwin-x64@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.62.4",
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-arm64-musl@4.62.4",
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-linux-arm64-musl@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-gnu@4.62.4",
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-gnu@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-linux-x64-musl@4.62.4",
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-musl@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.62.4",
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-gnu@4.62.4",
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-gnu@4.62.4",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rollup/rollup"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rollup/rollup-win32-x64-msvc@4.62.4",
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.62.4",
+      "purl": "pkg:npm/%40rollup/rollup-win32-x64-msvc@4.62.4",
       "externalReferences": [
         {
           "type": "website",
@@ -5496,10 +8838,110 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40turbo/darwin-64@2.10.2",
+      "name": "@turbo/darwin-64",
+      "version": "2.10.2",
+      "purl": "pkg:npm/%40turbo/darwin-64@2.10.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel/turborepo"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40turbo/darwin-arm64@2.10.2",
       "name": "@turbo/darwin-arm64",
       "version": "2.10.2",
       "purl": "pkg:npm/%40turbo/darwin-arm64@2.10.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel/turborepo"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40turbo/linux-64@2.10.2",
+      "name": "@turbo/linux-64",
+      "version": "2.10.2",
+      "purl": "pkg:npm/%40turbo/linux-64@2.10.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel/turborepo"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40turbo/linux-arm64@2.10.2",
+      "name": "@turbo/linux-arm64",
+      "version": "2.10.2",
+      "purl": "pkg:npm/%40turbo/linux-arm64@2.10.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel/turborepo"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40turbo/windows-64@2.10.2",
+      "name": "@turbo/windows-64",
+      "version": "2.10.2",
+      "purl": "pkg:npm/%40turbo/windows-64@2.10.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/vercel/turborepo"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40turbo/windows-arm64@2.10.2",
+      "name": "@turbo/windows-arm64",
+      "version": "2.10.2",
+      "purl": "pkg:npm/%40turbo/windows-arm64@2.10.2",
       "externalReferences": [
         {
           "type": "website",
@@ -6476,6 +9918,106 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40typescript/typescript-darwin-x64@7.1.0-beta",
+      "name": "@typescript/typescript-darwin-x64",
+      "version": "7.1.0-beta",
+      "purl": "pkg:npm/%40typescript/typescript-darwin-x64@7.1.0-beta",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/TypeScript"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40typescript/typescript-linux-arm64@7.1.0-beta",
+      "name": "@typescript/typescript-linux-arm64",
+      "version": "7.1.0-beta",
+      "purl": "pkg:npm/%40typescript/typescript-linux-arm64@7.1.0-beta",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/TypeScript"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40typescript/typescript-linux-x64@7.1.0-beta",
+      "name": "@typescript/typescript-linux-x64",
+      "version": "7.1.0-beta",
+      "purl": "pkg:npm/%40typescript/typescript-linux-x64@7.1.0-beta",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/TypeScript"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40typescript/typescript-win32-arm64@7.1.0-beta",
+      "name": "@typescript/typescript-win32-arm64",
+      "version": "7.1.0-beta",
+      "purl": "pkg:npm/%40typescript/typescript-win32-arm64@7.1.0-beta",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/TypeScript"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40typescript/typescript-win32-x64@7.1.0-beta",
+      "name": "@typescript/typescript-win32-x64",
+      "version": "7.1.0-beta",
+      "purl": "pkg:npm/%40typescript/typescript-win32-x64@7.1.0-beta",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/TypeScript"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40typescript/typescript6@6.0.2",
       "name": "@typescript/typescript6",
       "version": "6.0.2",
@@ -6588,6 +10130,174 @@
       "name": "@yuuang/ffi-rs-darwin-arm64",
       "version": "1.3.7",
       "purl": "pkg:npm/%40yuuang/ffi-rs-darwin-arm64@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-darwin-x64@1.3.7",
+      "name": "@yuuang/ffi-rs-darwin-x64",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-darwin-x64@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-gnu@1.3.2",
+      "name": "@yuuang/ffi-rs-linux-arm64-gnu",
+      "version": "1.3.2",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-gnu@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-gnu@1.3.7",
+      "name": "@yuuang/ffi-rs-linux-arm64-gnu",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-gnu@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-musl@1.3.7",
+      "name": "@yuuang/ffi-rs-linux-arm64-musl",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-arm64-musl@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-x64-gnu@1.3.2",
+      "name": "@yuuang/ffi-rs-linux-x64-gnu",
+      "version": "1.3.2",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-x64-gnu@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-x64-gnu@1.3.7",
+      "name": "@yuuang/ffi-rs-linux-x64-gnu",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-x64-gnu@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-linux-x64-musl@1.3.7",
+      "name": "@yuuang/ffi-rs-linux-x64-musl",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-linux-x64-musl@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-win32-arm64-msvc@1.3.2",
+      "name": "@yuuang/ffi-rs-win32-arm64-msvc",
+      "version": "1.3.2",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-win32-arm64-msvc@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-win32-arm64-msvc@1.3.7",
+      "name": "@yuuang/ffi-rs-win32-arm64-msvc",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-win32-arm64-msvc@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-win32-ia32-msvc@1.3.7",
+      "name": "@yuuang/ffi-rs-win32-ia32-msvc",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-win32-ia32-msvc@1.3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-win32-x64-msvc@1.3.2",
+      "name": "@yuuang/ffi-rs-win32-x64-msvc",
+      "version": "1.3.2",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-win32-x64-msvc@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40yuuang/ffi-rs-win32-x64-msvc@1.3.7",
+      "name": "@yuuang/ffi-rs-win32-x64-msvc",
+      "version": "1.3.7",
+      "purl": "pkg:npm/%40yuuang/ffi-rs-win32-x64-msvc@1.3.7",
       "licenses": [
         {
           "license": {
@@ -11694,6 +15404,146 @@
       "name": "lightningcss-darwin-arm64",
       "version": "1.33.0",
       "purl": "pkg:npm/lightningcss-darwin-arm64@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-darwin-x64@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-arm64-gnu@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-arm64-musl@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-x64-gnu@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-linux-x64-musl@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-win32-arm64-msvc@1.33.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/parcel-bundler/lightningcss"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "purl": "pkg:npm/lightningcss-win32-x64-msvc@1.33.0",
       "externalReferences": [
         {
           "type": "website",

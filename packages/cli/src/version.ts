@@ -26,3 +26,7 @@ export {
   highlights as OPENCODE_HIGHLIGHTS,
 }
 export const OPENCODE_LOCAL = channel === "local"
+// UMBA release builds carry a `-umba.<n>` version suffix. Upstream self-update
+// endpoints must never replace a UMBA build; UMBA updates will ship through its
+// own signed release channel.
+export const OPENCODE_UMBA = /(?:^|[.-])umba(?:[.-]|$)/i.test(version)
