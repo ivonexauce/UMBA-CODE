@@ -58,7 +58,6 @@ RUN chmod +x /usr/local/bin/opencode /usr/local/bin/umba-entrypoint \
     && mkdir -p /data /data/cache /data/state \
     && chown -R umba:umba /data
 
-USER umba
 WORKDIR /home/umba
 
 ENTRYPOINT ["/usr/local/bin/umba-entrypoint"]
