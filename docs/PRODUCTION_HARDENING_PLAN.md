@@ -78,7 +78,7 @@ This run is baseline evidence only. It does not verify the current HEAD.
 - [x] No masked test command (`|| true`, `continue-on-error`, `exit-code: 0`) remains in a security/test gate.
 - [x] PostgreSQL integration test executes and passes in hosted CI (not skipped).
 - [x] Engine and gateway images build in hosted CI.
-- [x] Gitleaks and Trivy execute; CRITICAL findings fail; SARIF uploaded. Evidence: `image-scan-results` and `security-scan-results` artifacts on run `49553130598` (0 CRITICAL; engine 62 HIGH, gateway 10 HIGH reported).
+- [x] Gitleaks and Trivy execute; CRITICAL findings fail; SARIF uploaded. Evidence: `image-scan-results` and `security-scan-results` artifacts on run `49557176535` (0 CRITICAL; engine 62 HIGH, gateway 56 HIGH reported; earlier run `49553130598` reported gateway 10 HIGH).
 - [x] `UMBA deploy` is registered (all five UMBA workflows active); kind-based verification passes in hosted `UMBA verify` (runs above).
 - [x] Evidence recorded: run URLs/IDs, job conclusions, commit SHA in the assessment.
 

@@ -38,7 +38,9 @@ and mobile artifacts are omitted because they are not signed/distributable.
 | `UMBA deploy` (`.github/workflows/umba-deploy.yml`) | Manual dispatch only | Validates immutable tags, requires typed `DEPLOY`, protected environment and kubeconfig secrets, renders and server-validates overlay, applies, waits for engine + gateway rollouts, rolls both back on failure |
 | `UMBA evals` (`.github/workflows/umba-evals.yml`) | Manual dispatch or weekly schedule | Runs agent harness tests + deterministic self-test (never PASS) and model-backed policy evaluation when `UMBA_EVAL_*` credentials are configured; otherwise records status BLOCKED and skipped cases |
 
-Every action is pinned by full commit SHA and container action by digest;
+Every action is pinned by full commit SHA, container actions by digest, and
+the engine/gateway runtime base images (`debian:bookworm-slim`,
+`oven/bun:1.4.5`) by multi-arch index digest;
 `script/check-actions-pinned.ts` and actionlint run in CI. All publishing and
 deploying jobs have least-privilege permissions.
 

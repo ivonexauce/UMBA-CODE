@@ -36,7 +36,7 @@ identity is UMBA CODE.
 | Chrome extension (`extensions/chrome`) | Yes | 11 tests, MV3 build check, real-Chrome flows, deterministic preview ZIP built | Tests/build + deterministic preview ZIP archive pass in hosted CI | Preview only: load unpacked; not on Chrome Web Store |
 | Web console (`apps/web-console`) | Yes | 12 tests, build check, headless-Chrome flow | Tests and build pass in hosted CI | Not deployed; hostname does not resolve |
 | Website (`apps/website`) | Yes | Tests, build check, headless-Chrome smoke | Tests and build pass in hosted CI; web-deploy dry run builds a 72-file bundle | Not deployed; `code.umbaconsulting.com` returns NXDOMAIN |
-| Docs site (`apps/docs`) | Yes | 3 tests / 446 expects; build check (29 files, 15 documents) | Tests and build pass in hosted CI | Not deployed; `docs.code.umbaconsulting.com` returns NXDOMAIN |
+| Docs site (`apps/docs`) | Yes | 3 tests / 452 expects; build check (29 files, 15 documents) | Tests and build pass in hosted CI | Not deployed; `docs.code.umbaconsulting.com` returns NXDOMAIN |
 | Gateway (`services/gateway`) | Yes | 26 tests pass, 1 conditional skip; disposable PostgreSQL check; local image | Hosted tests/typecheck, required PostgreSQL integration, image scan, Compose smoke and kind deployment pass | Not deployed; image unpublished |
 | Mobile (`apps/mobile`) | Shell config only | 6 tests, preflight check | Preflight tests pass in hosted CI | Planned; no native projects or signed builds |
 
@@ -108,7 +108,8 @@ bun run script/build.ts --single --skip-web-ui --skip-install --outdir=dist
 On macOS arm64 this writes `dist/cli-darwin-arm64/bin/opencode` (a self-contained
 Mach-O executable, 204 MB in the audit build). Other targets follow the
 `dist/cli-<platform>-<arch>/bin/opencode[.exe]` pattern defined by the build
-script; Linux and Windows builds were not executed.
+script. Linux and Windows archives are built and smoke-tested natively in the
+hosted release dry run; only macOS arm64 was built on the local audit machine.
 
 ---
 

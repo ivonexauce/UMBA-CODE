@@ -241,7 +241,7 @@ bun run src/cli.ts allow example.com
             </div>
             <div class="verify">
               <h2>Supported and verified</h2>
-              <p><strong>CLI / engine:</strong> macOS 13+ on Apple silicon is verified from source (clean-directory install, authenticated <code>serve</code>). Linux and Windows target builds are wired into the dry-run release workflow's native-runner matrix; no signed binary is published for any platform.</p>
+              <p><strong>CLI / engine:</strong> macOS 13+ on Apple silicon is verified from source (clean-directory install, authenticated <code>serve</code>). Linux, macOS and Windows targets are built and smoke-tested natively in the non-publishing release dry-run matrix; no signed binary is published for any platform.</p>
               <p><strong>Desktop:</strong> macOS arm64 debug build verified; Windows and Linux builds, installers and signing are not verified or published.</p>
               <p><strong>Chrome extension:</strong> Manifest V3, Chrome 116 or later, verified in Chrome for Testing; not on the Chrome Web Store.</p>
               <p><strong>Web console:</strong> read-only static console; the hosted console at <code>app.code.umbaconsulting.com</code> is not deployed.</p>

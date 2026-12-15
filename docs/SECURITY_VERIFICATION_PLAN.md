@@ -66,7 +66,7 @@ and live exploitation/destructive testing of production systems.
 | Dependency vulnerability scanning | `bun audit --json` report artifact + `bun audit --audit-level=critical` blocking | `UMBA verify` → Lint/typecheck/dependency audit | Critical blocking passes (currently 0 critical); HIGH/MODERATE/LOW advisories tracked in JSON artifact — 41 high advisories remain open and must be triaged before public distribution |
 | Licence inventory and SBOM | `bun run licenses:check`; `licenses/inventory.json`, `licenses/sbom.cdx.json`, `THIRD_PARTY_NOTICES.md` | `UMBA verify` → Lint/typecheck/dependency audit; `UMBA release` verify | Verified in hosted `UMBA verify` runs `49553130598` and `49555025675` (1,181 packages, 211 without bundled licence file); remaining legal review noted in assessment |
 | Filesystem vulnerability scanning | Trivy filesystem scan (CRITICAL blocking table, HIGH SARIF non-blocking) | `UMBA verify` → Secret and vulnerability scan; artifact `security-scan-results` | Verified in hosted CI; exceptions require owner/expiry if any |
-| Container image vulnerability scanning | Trivy image JSON scan of built engine and gateway images; CRITICAL findings fail the job, HIGH findings are reported | `UMBA verify` → Container images and Compose; artifact `image-scan-results` (`trivy-engine.json`, `trivy-gateway.json`, `image-scan-summary.txt`) | Verified in hosted `UMBA verify` run `49553130598`: 0 CRITICAL; engine 62 HIGH, gateway 10 HIGH reported in `image-scan-summary.txt` |
+| Container image vulnerability scanning | Trivy image JSON scan of built engine and gateway images; CRITICAL findings fail the job, HIGH findings are reported | `UMBA verify` → Container images and Compose; artifact `image-scan-results` (`trivy-engine.json`, `trivy-gateway.json`, `image-scan-summary.txt`) | Verified in hosted `UMBA verify` runs `49553130598` and `49557176535`: 0 CRITICAL; latest run reports engine 62 HIGH, gateway 56 HIGH (`image-scan-summary.txt`; earlier run reported gateway 10 HIGH) |
 | Action/container pinning and workflow syntax | `script/check-actions-pinned.ts`, actionlint container | `UMBA verify` → Lint/typecheck/dependency audit | Verified in hosted CI |
 | Reproducible archives and release manifest integrity | Deterministic tar/zip tests, extension `--check-reproducible`, `verify-artifacts.ts`, tamper/unsigned/dry-run rejection tests | `UMBA verify` (release tooling tests); `UMBA release` verify/assemble | Verified locally and in hosted `UMBA release` dry-run (run `49555037046`); bundle has `dryRun: true` and no signatures |
 | Image signing and verification | cosign keyless OIDC image signatures, provenance + SBOM attestations, `verify-published.ts` (manifest digest match + cosign verify + clean Compose pull/smoke) | `UMBA release` publish path only; `verify-published.ts` on clean environment | **BLOCKED** — no authorised publish, registry ownership unresolved, cosign publish path never executed |
@@ -74,7 +74,7 @@ and live exploitation/destructive testing of production systems.
 | Protected release/deploy environments and approval | `check-environment.ts` requires `required_reviewers`; publish/deploy jobs target protected environments; dry-run default | `UMBA release`, `UMBA deploy`, `UMBA web deploy` | **BLOCKED** — GitHub environments `total_count: 0`; repository plan rejects protection API |
 | Web security headers/CSP/TLS/probe | Website tests enforce meta CSP + no inline JS/CSS; hosting Caddy tests enforce headers/TLS/clean routes; `deploy/web/probe.ts` checks live hosts | `UMBA verify` → website/console/docs/web config tests; `UMBA web deploy` post-deploy probe | Static tests verified in hosted CI; live headers/TLS **UNVERIFIED** (hosts NXDOMAIN, no deploy authorised) |
 | Availability honesty | Website catalogue tests refuse `available` without artifact/checksum/HTTPS; docs state source/local/CI/production separately | `UMBA verify` → Website tests/build | Verified locally and in hosted CI |
-| Authentication / authorisation manual checks | Engine 401/200, gateway login/CSRF/workspace isolation, viewer 403, cross-workspace 404 | Compose smoke in `UMBA verify`; smoke-cli in `UMBA release`; real-Chrome e2e local | Compose smoke verified in hosted CI; CLI smoke verified in dry-run when green |
+| Authentication / authorisation manual checks | Engine 401/200, gateway login/CSRF/workspace isolation, viewer 403, cross-workspace 404 | Compose smoke in `UMBA verify`; smoke-cli in `UMBA release`; real-Chrome e2e local | Compose smoke verified in hosted CI; CLI clean-install/upgrade/uninstall smoke verified in the hosted release dry run (run `49555037046` and later) |
 | Independent penetration test and threat-model review | External engagement using §7 scope | Not automatable; evidence stored as report + remediation tracker | **BLOCKED** — not procured/authorised |
 
 ## 4. Automated gate policy
@@ -194,8 +194,9 @@ acceptance package for when the owner authorises an engagement.
    `UMBA_EVAL_BASE_URL`; run the real mode and review failures. Self-tests are
    not a substitute.
 2. **Container scan results:** Trivy image scans now complete on hosted runners
-   (run `49553130598`: 0 CRITICAL; engine 62 HIGH, gateway 10 HIGH). HIGH
-   findings require triage/exception before public distribution.
+   (latest run `49557176535`: 0 CRITICAL; engine 62 HIGH, gateway 56 HIGH;
+   run `49553130598` reported gateway 10 HIGH). HIGH findings require
+   triage/exception before public distribution.
 3. **Dependency HIGH advisories:** 41 high advisories in the hosted `bun audit` report (root workspace graph,
    largely upstream/transitive dev and runtime dependencies such as `tar`,
    `undici`, `sharp`, `happy-dom`, `fast-uri`, `ws`, `zod`, `@ai-sdk/provider-utils`)
