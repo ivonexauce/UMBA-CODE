@@ -199,6 +199,10 @@ jobs:
           mkdir -p /tmp/umba-engine-bin/licenses
           cp licenses/inventory.json licenses/sbom.cdx.json /tmp/umba-engine-bin/licenses/
 
+      # Prune Docker to free runner disk before image builds
+      - name: Prune Docker disk
+        run: docker system prune -af --volumes
+
       - name: Build engine image from prebuilt binary
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
@@ -210,8 +214,8 @@ jobs:
           tags: umba-code:verify
           build-args: |
             OPENCODE_VERSION=0.0.0-verify
-          cache-from: type=gha,scope=umba-engine
-          cache-to: type=gha,mode=max,scope=umba-engine
+          # Layer caching is disabled: the runner disk is too small to retain
+          # intermediate BuildKit layers alongside the final image.
 
       - name: Build gateway image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -222,8 +226,6 @@ jobs:
           push: false
           load: true
           tags: umba-gateway:verify
-          cache-from: type=gha,scope=umba-gateway
-          cache-to: type=gha,mode=max,scope=umba-gateway
 
       - name: Gateway fails closed without credentials
         run: |
@@ -332,6 +334,11 @@ jobs:
           mkdir -p /tmp/umba-engine-bin/licenses
           cp licenses/inventory.json licenses/sbom.cdx.json /tmp/umba-engine-bin/licenses/
 
+      # Prune Docker to free runner disk before image builds; the runner has
+      # limited space and previous failed builds can leave layers behind.
+      - name: Prune Docker disk
+        run: docker system prune -af --volumes
+
       - name: Build engine image from prebuilt binary
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
@@ -343,8 +350,8 @@ jobs:
           tags: ghcr.io/umba-consulting-engineers/umba-code:dev
           build-args: |
             OPENCODE_VERSION=0.0.0-verify
-          cache-from: type=gha,scope=umba-engine
-          cache-to: type=gha,mode=max,scope=umba-engine
+          # Layer caching is disabled: the runner disk is too small to retain
+          # intermediate BuildKit layers alongside the final image.
 
       - name: Build gateway image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
