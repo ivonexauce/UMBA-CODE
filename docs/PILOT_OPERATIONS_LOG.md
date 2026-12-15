@@ -1,6 +1,6 @@
 # UMBA CODE — Controlled Private Pilot Operations Log
 
-**Baseline:** Branch `umba-rebrand`, commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`). Parent code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
 **Status:** Template prepared. **No pilot activated; no log entries.**  
 **Classification:** Internal. Records timestamps, commands, evidence hashes and decisions. Never paste secrets, customer data or live credentials into this log.
 
@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| Pilot commit | `212f38fb4b` (to be verified at activation) |
+| Pilot commit | `efdb9bf318` (to be verified at activation) |
 | Pilot branch | `umba-rebrand` |
 | Authorized by | _(owner name)_ |
 | Authorization date | _(date)_ |
@@ -38,7 +38,7 @@
 
 | Step | Command | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|
-| P1.1 | `git rev-parse HEAD` | `212f38fb4bec4eefc0ff83badd7add3951e12799` | _(pending)_ | _(pending)_ | `git log -1 --format=%H` |
+| P1.1 | `git rev-parse HEAD` | `efdb9bf318cc7239defe731b1932bd6e1407f75f` | _(pending)_ | _(pending)_ | `git log -1 --format=%H` |
 | P1.2 | `git branch --show-current` | `umba-rebrand` | _(pending)_ | _(pending)_ | Branch output |
 
 ### P2 — Dependency installation and CLI build
@@ -128,7 +128,7 @@
 
 | Artifact | SHA-256 | How obtained |
 |---|---|---|
-| Pilot commit | `212f38fb4bec4eefc0ff83badd7add3951e12799` | `git rev-parse HEAD` |
+| Pilot commit | `efdb9bf318cc7239defe731b1932bd6e1407f75f` | `git rev-parse HEAD` |
 | CLI binary | _(pending)_ | `sha256sum dist/cli-darwin-arm64/bin/opencode` |
 | Extension ZIP | _(pending)_ | `sha256sum umba-code-browser-*.zip` |
 | Gateway config | _(pending)_ | `sha256sum services/gateway/src/*.ts` |

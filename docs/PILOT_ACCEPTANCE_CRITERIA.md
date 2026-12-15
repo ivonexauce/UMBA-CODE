@@ -1,6 +1,6 @@
 # UMBA CODE — Controlled Private Pilot Acceptance Criteria
 
-**Baseline:** Branch `umba-rebrand`, commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`). Parent code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
 **Status:** Criteria prepared. No pilot executed; no acceptance decision made.  
 **Evidence classes:** Automated test evidence / actual deployment evidence / manual operator verification / independent security review / owner authorization.
 
@@ -16,8 +16,8 @@ These criteria define what must be true before the repository owner may declare 
 
 | # | Criterion | Evidence class | Required evidence | Status |
 |---|---|---|---|---|
-| G1 | Repository at pinned commit `212f38fb4b` | Owner authorization | `git rev-parse HEAD` = `212f38fb4b` on `umba-rebrand` | Not yet |
-| G2 | Hosted CI green on pilot commit | Automated test | `UMBA verify` run `49615764844` 7/7 success | Met |
+| G1 | Repository at pinned commit `efdb9bf318` | Owner authorization | `git rev-parse HEAD` = `efdb9bf318cc7239defe731b1932bd6e1407f75f` on `umba-rebrand` | Not yet |
+| G2 | Hosted CI green on pilot commit | Automated test | `UMBA verify` run `49615764844` on parent commit `212f38fb4b` — 7/7 success. Run `49623614704` on `efdb9bf318` failed due to GitHub Actions runner provisioning/infrastructure failure (docs-only commit, no code change); re-trigger once Actions infrastructure is healthy. | Met (parent code commit) |
 | G3 | Gateway tests green locally | Automated test | `cd services/gateway && bun test` → 50 pass / 1 skip / 0 fail | Met |
 | G4 | Release tooling tests green | Automated test | `cd script/release && bun test` → 16 pass / 0 fail / 59 expects | Met |
 | G5 | License check passes | Automated test | `bun run licenses:check` → 1,181 packages verified, 211 without bundled licence text | Met |

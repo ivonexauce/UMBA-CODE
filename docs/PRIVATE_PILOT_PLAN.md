@@ -1,6 +1,8 @@
 # UMBA CODE — Controlled Private Pilot Plan
 
-**Baseline:** Branch `umba-rebrand`, commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`).  
+**Parent code baseline:** Commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Phase 7 commit CI status:** Run `49623614704` on `efdb9bf318` failed — GitHub Actions runner provisioning/infrastructure failure (all 7 jobs failed within ~3 seconds, no step-level failures; docs-only commit, zero code changes). Parent commit `212f38fb4b` passed 7/7. Re-trigger verify once Actions infrastructure is healthy.  
 **Status:** Plan prepared. No pilot environment activated. No owner authorization requested yet.  
 **Classification:** Internal planning document. Pilot access is private; no public production deployment, no customer data, no signed release publication, no public container publishing, no production DNS changes.
 
@@ -45,7 +47,7 @@ Qualify UMBA CODE for a controlled, source-based internal/private pilot through 
 |---|---|
 | Host OS | macOS ARM64 (Apple silicon) |
 | Runtime | Bun 1.4.5, Node v26.8.1 |
-| Source | Git checkout of `umba-rebrand` at commit `212f38fb4b` (pinned; no moving HEAD mid-pilot) |
+| Source | Git checkout of `umba-rebrand` at commit `efdb9bf318` (pinned; no moving HEAD mid-pilot) |
 | Engine | `packages/cli`, `opencode serve --hostname 127.0.0.1 --port 4096` |
 | Gateway | `services/gateway`, `bun run src/cli.ts` on `127.0.0.1:8090`, SQLite data dir |
 | Browser | Chrome for Testing 116+ (dedicated profile, unpacked extension) |
@@ -59,7 +61,7 @@ Qualify UMBA CODE for a controlled, source-based internal/private pilot through 
 | Control | Requirement |
 |---|---|
 | Repository access | Private branch `umba-rebrand`; access granted to named evaluators only |
-| Commit integrity | Commits are unsigned (no signing key configured); evaluators must verify they are checking out commit `212f38fb4b` exactly |
+| Commit integrity | Commits are unsigned (no signing key configured); evaluators must verify they are checking out commit `efdb9bf318` exactly |
 | No production data | Pilot only on non-sensitive, non-customer repositories |
 | Model provider keys | Evaluator-supplied and evaluator-owned; never shared company secrets; provider data-handling policy reviewed before use |
 | Auto-update | Disabled in UMBA builds (`OPENCODE_UMBA` guard); upstream `opencode upgrade/uninstall` not used |
@@ -73,7 +75,7 @@ Qualify UMBA CODE for a controlled, source-based internal/private pilot through 
 | Phase | Activity | Owner | Evidence class | Exit criterion |
 |---|---|---|---|---|
 | P0 | Owner authorizes pilot and grants access | Repository owner | Owner authorization record | Written authorization on file |
-| P1 | Evaluator clones repo at `212f38fb4b`, verifies commit SHA | Evaluator | Manual operator verification | `git rev-parse HEAD` = `212f38fb4b` |
+| P1 | Evaluator clones repo at `efdb9bf318`, verifies commit SHA | Evaluator | Manual operator verification | `git rev-parse HEAD` = `efdb9bf318cc7239defe731b1932bd6e1407f75f` |
 | P2 | Install dependencies, build CLI from source | Evaluator | Manual operator verification | `bun install --frozen-lockfile` exit 0; standalone macOS ARM64 binary produced |
 | P3 | Install CLI on PATH, `opencode --version`/`--help` | Evaluator | Manual operator verification | Version reports `local` or embedded version; help exits 0 |
 | P4 | Start engine `opencode serve`, authenticate `401/200` | Evaluator | Manual operator verification | Unauthenticated `401`; authenticated `200` |
