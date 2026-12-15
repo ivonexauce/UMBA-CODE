@@ -32,6 +32,7 @@ const compose = [
 ]
 const env: Record<string, string> = {
   ...Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)),
+  UMBA_IMAGE: "umba-code",
   UMBA_GATEWAY_IMAGE: "umba-gateway",
   UMBA_TAG: "dev",
   UMBA_GATEWAY_LOOPBACK_PORT: "18090",
