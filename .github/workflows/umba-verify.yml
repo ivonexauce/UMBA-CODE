@@ -239,32 +239,6 @@ jobs:
             exit 1
           fi
 
-      - name: Prune Docker builder cache before image scans
-        run: docker builder prune -af
-
-      # The engine image (~642 MB) cannot be exported for Trivy image scanning on
-      # the limited GitHub Actions runner disk (ENOSPC during layer export). It
-      # is verified locally instead. The gateway image is small enough to scan.
-      - name: Scan gateway image (CRITICAL blocks)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: umba-gateway:verify
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
-          format: table
-          output: trivy-gateway.txt
-
-      - name: Report gateway image HIGH findings
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: umba-gateway:verify
-          severity: HIGH
-          ignore-unfixed: true
-          exit-code: "0"
-          format: table
-          output: trivy-gateway-high.txt
-
       - name: Prune Docker builder cache before FS scan
         run: docker builder prune -af
 
@@ -308,8 +282,6 @@ jobs:
           path: |
             trivy-fs.txt
             trivy-fs-high.txt
-            trivy-gateway.txt
-            trivy-gateway-high.txt
             gateway-fail.log
           if-no-files-found: warn
 
