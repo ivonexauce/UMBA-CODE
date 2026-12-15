@@ -129,6 +129,62 @@ describe("workspace isolation and roles", () => {
   })
 })
 
+describe("private-range and SSRF protection", () => {
+  test("rejects workspace creation with private IPv4 engine URL when allowPrivateRanges is false", async () => {
+    const env = await startGateway({ config: { allowPrivateRanges: false } })
+    try {
+      const owner = await env.login(OWNER_EMAIL, OWNER_PASSWORD)
+      for (const engineUrl of ["http://10.0.0.1", "http://172.16.0.1", "http://192.168.1.1"]) {
+        const response = await api(env.gateway, "/api/gateway/workspaces", {
+          method: "POST",
+          cookie: owner.cookie,
+          csrf: owner.csrf,
+          body: { name: "Private", engineUrl, enginePassword: "engine-password-123" },
+        })
+        expect(response.status).toBe(400)
+      }
+    } finally {
+      await env.close()
+    }
+  })
+
+  test("allows workspace creation with private IPv4 engine URL by default", async () => {
+    const env = await startGateway()
+    try {
+      const owner = await env.login(OWNER_EMAIL, OWNER_PASSWORD)
+      const response = await api(env.gateway, "/api/gateway/workspaces", {
+        method: "POST",
+        cookie: owner.cookie,
+        csrf: owner.csrf,
+        body: { name: "Private", engineUrl: "http://10.0.0.1", enginePassword: "engine-password-123" },
+      })
+      expect(response.status).toBe(201)
+    } finally {
+      await env.close()
+    }
+  })
+
+  test("rejects metadata host engine URLs", async () => {
+    const env = await startGateway()
+    try {
+      const owner = await env.login(OWNER_EMAIL, OWNER_PASSWORD)
+      const response = await api(env.gateway, "/api/gateway/workspaces", {
+        method: "POST",
+        cookie: owner.cookie,
+        csrf: owner.csrf,
+        body: {
+          name: "Metadata",
+          engineUrl: "http://169.254.169.254",
+          enginePassword: "engine-password-123",
+        },
+      })
+      expect(response.status).toBe(400)
+    } finally {
+      await env.close()
+    }
+  })
+})
+
 describe("curated engine proxy", () => {
   test("forwards only allowed routes with gateway credentials and no client secrets", async () => {
     const engine = startFakeEngine()

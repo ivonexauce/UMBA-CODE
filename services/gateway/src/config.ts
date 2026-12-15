@@ -13,6 +13,7 @@ export type GatewayConfig = {
   allowedOrigins: string[]
   allowLoopbackEngines: boolean
   allowInsecureEngines: boolean
+  allowPrivateRanges: boolean
   cookieSecure: boolean
   sessionTtlMs: number
   bootstrapToken?: string
@@ -148,6 +149,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     allowedOrigins: [...new Set(allowedOrigins)],
     allowLoopbackEngines: parseBoolean(env.UMBA_GATEWAY_ALLOW_LOOPBACK_ENGINES, true),
     allowInsecureEngines: parseBoolean(env.UMBA_GATEWAY_ALLOW_INSECURE_ENGINES, false),
+    allowPrivateRanges: parseBoolean(env.UMBA_GATEWAY_ALLOW_PRIVATE_RANGES, true),
     cookieSecure,
     sessionTtlMs: parsePositiveInt(env.UMBA_GATEWAY_SESSION_TTL_SECONDS, 8 * 60 * 60, "UMBA_GATEWAY_SESSION_TTL_SECONDS") * 1000,
     bootstrapToken,

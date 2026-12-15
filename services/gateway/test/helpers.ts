@@ -20,6 +20,7 @@ export function testConfig(dataDir: string, overrides: Partial<GatewayConfig> = 
     allowedOrigins: [],
     allowLoopbackEngines: true,
     allowInsecureEngines: false,
+    allowPrivateRanges: true,
     cookieSecure: false,
     sessionTtlMs: 60 * 60 * 1000,
     maxBodyBytes: 1024 * 1024,

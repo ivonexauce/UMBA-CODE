@@ -736,7 +736,7 @@ and must be shipped with desktop installers.
 | fast-deep-equal | 3.1.3 | MIT | <https://github.com/epoberezkin/fast-deep-equal> |
 | fast-glob | 3.3.3 | MIT |  |
 | fast-sha256 | 1.3.0 | Unlicense | <https://github.com/dchest/fast-sha256-js> |
-| fast-uri | 3.1.5 | BSD-3-Clause | <https://github.com/fastify/fast-uri> |
+| fast-uri | 3.1.9 | BSD-3-Clause | <https://github.com/fastify/fast-uri> |
 | fastq | 1.20.1 | ISC | <https://github.com/mcollina/fastq> |
 | fdir | 6.5.0 | MIT | <https://github.com/thecodrr/fdir> |
 | fetch-blob | 3.2.0 | MIT | <https://github.com/node-fetch/fetch-blob> |
@@ -1132,7 +1132,7 @@ and must be shipped with desktop installers.
 | style-to-object | 1.0.14 | MIT | <https://github.com/remarkablemark/style-to-object> |
 | supports-color | 10.2.2 | MIT |  |
 | tailwindcss | 4.1.11 | MIT | <https://github.com/tailwindlabs/tailwindcss> |
-| tar | 7.5.22 | BlueOak-1.0.0 | <https://github.com/isaacs/node-tar> |
+| tar | 7.5.24 | BlueOak-1.0.0 | <https://github.com/isaacs/node-tar> |
 | terracotta | 1.3.1 | MIT | <https://github.com/lxsmnsyc/terracotta> |
 | three | 0.180.0 | MIT | <https://github.com/mrdoob/three.js> |
 | tiny-inflate | 1.0.3 | MIT | <https://github.com/devongovett/tiny-inflate> |
@@ -1154,7 +1154,7 @@ and must be shipped with desktop installers.
 | typescript | 6.0.3 | Apache-2.0 | <https://github.com/microsoft/TypeScript> |
 | typescript | 7.1.0-beta | Apache-2.0 | <https://github.com/microsoft/TypeScript> |
 | undici-types | 7.16.0 | MIT | <https://github.com/nodejs/undici> |
-| undici | 6.29.1 | MIT | <https://github.com/nodejs/undici> |
+| undici | 6.29.2 | MIT | <https://github.com/nodejs/undici> |
 | undici | 7.28.0 | MIT | <https://github.com/nodejs/undici> |
 | undici | 7.29.1 | MIT | <https://github.com/nodejs/undici> |
 | undici | 7.30.1 | MIT | <https://github.com/nodejs/undici> |
@@ -1209,7 +1209,7 @@ and must be shipped with desktop installers.
 | wrappy | 1.0.2 | ISC | <https://github.com/npm/wrappy> |
 | write-file-atomic | 7.0.1 | ISC | <https://github.com/npm/write-file-atomic> |
 | ws | 8.21.0 | MIT | <https://github.com/websockets/ws> |
-| ws | 8.22.0 | MIT | <https://github.com/websockets/ws> |
+| ws | 8.23.2 | MIT | <https://github.com/websockets/ws> |
 | wsl-utils | 1.0.0 | MIT |  |
 | xmlhttprequest-ssl | 2.1.2 | MIT | <https://github.com/mjwwit/node-XMLHttpRequest> |
 | yallist | 3.1.1 | ISC | <https://github.com/isaacs/yallist> |
@@ -9237,7 +9237,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### BlueOak-1.0.0 — 7 packages
 
-Applies to: `common-ancestor-path@2.0.0`, `isexe@4.0.0`, `lru-cache@11.5.2`, `minipass-flush@1.0.7`, `minipass@7.1.3`, `path-scurry@2.0.2`, `tar@7.5.22`
+Applies to: `common-ancestor-path@2.0.0`, `isexe@4.0.0`, `lru-cache@11.5.2`, `minipass-flush@1.0.7`, `minipass@7.1.3`, `path-scurry@2.0.2`, `tar@7.5.24`
 
 Text SHA-256: `1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67`
 
@@ -11532,7 +11532,7 @@ For more information, please refer to <http://unlicense.org>
 
 ### BSD-3-Clause — 1 package
 
-Applies to: `fast-uri@3.1.5`
+Applies to: `fast-uri@3.1.9`
 
 Text SHA-256: `b010b0dfdfdb23d7396e03b82cd4621fc9bb8f95d6b0aea70b9c24e12074c786`
 
@@ -19030,7 +19030,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ### MIT — 6 packages
 
-Applies to: `undici-types@7.16.0`, `undici@6.29.1`, `undici@7.28.0`, `undici@7.29.1`, `undici@7.30.1`, `undici@8.12.3`
+Applies to: `undici-types@7.16.0`, `undici@6.29.2`, `undici@7.28.0`, `undici@7.29.1`, `undici@7.30.1`, `undici@8.12.3`
 
 Text SHA-256: `fe64958bfaef10b1c9628b4ee9f1c48170b0219bd4b2a7ef4a0c41aebd920c9e`
 
@@ -26441,7 +26441,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 ### MIT — 2 packages
 
-Applies to: `ws@8.21.0`, `ws@8.22.0`
+Applies to: `ws@8.21.0`, `ws@8.23.2`
 
 Text SHA-256: `7adebaeee45b60d995843745060fe5486b76eb6c9e8fc7bca6fbc67b8680d96d`
 
