@@ -43,7 +43,7 @@ ENV OPENCODE_VERSION=${OPENCODE_VERSION}
 # keeps the Rune Web wasm build out of this image.
 RUN cd packages/cli \
     && bun run script/build.ts --single --skip-web-ui \
-    && rm -rf dist/.bun
+    && rm -rf dist/.bun node_modules
 
 FROM debian:bookworm-slim AS runtime
 
