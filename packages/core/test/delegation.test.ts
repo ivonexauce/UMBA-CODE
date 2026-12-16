@@ -1,11 +1,16 @@
-import { describe, expect, test } from "bun:test"
 import { Effect } from "effect"
+import { testEffect } from "./lib/effect"
+import { Delegation } from "../src/delegation"
 import { AgentRole } from "../src/agent-role"
 import { Bus } from "../src/bus"
-import { Delegation } from "../src/delegation"
+import { AppNodeBuilder } from "../src/effect/app-node-builder"
+import { LayerNode } from "@opencode/util/effect/layer-node"
+
+const testLayer = AppNodeBuilder.build(LayerNode.group([AgentRole.node, Bus.node, Delegation.node]))
+const it = testEffect(testLayer)
 
 describe("Delegation", () => {
-  test("createTask creates a task in planned state", () =>
+  it.effect("createTask creates a task in planned state", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -26,7 +31,7 @@ describe("Delegation", () => {
       expect(task?.role).toBe("reviewer")
     }))
 
-  test("transitionTask advances state from planned to implemented", () =>
+  it.effect("transitionTask advances state from planned to implemented", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -44,7 +49,7 @@ describe("Delegation", () => {
       expect(task?.error).toBe("Feature implemented")
     }))
 
-  test("transitionTask rejects invalid transitions", () =>
+  it.effect("transitionTask rejects invalid transitions", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -66,7 +71,7 @@ describe("Delegation", () => {
       expect(task?.state).toBe("planned")
     }))
 
-  test("completeTask transitions to implemented", () =>
+  it.effect("completeTask transitions to implemented", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -85,7 +90,7 @@ describe("Delegation", () => {
       expect(task?.completedAt).toBeDefined()
     }))
 
-  test("failTask transitions to failed", () =>
+  it.effect("failTask transitions to failed", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -103,7 +108,7 @@ describe("Delegation", () => {
       expect(task?.error).toBe("Build error")
     }))
 
-  test("cancelTask transitions to cancelled", () =>
+  it.effect("cancelTask transitions to cancelled", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -121,7 +126,7 @@ describe("Delegation", () => {
       expect(task?.cancellationReason).toBe("No longer needed")
     }))
 
-  test("transitionTask from planned to reviewed is valid", () =>
+  it.effect("transitionTask from implemented to reviewed is valid", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
@@ -129,26 +134,28 @@ describe("Delegation", () => {
         description: "Task ready for review",
         delegatorId: "agent_engineer",
         delegateeId: "agent_reviewer",
-        role: "reviewer",
+        role: "engineer",
       })
 
+      yield* delegation.completeTask(id, "Feature complete")
       yield* delegation.transitionTask(id, "reviewed", "Ready for review")
 
       const task = yield* delegation.getTask(id)
       expect(task?.state).toBe("reviewed")
     }))
 
-  test("transitionTask from reviewed to approved is valid", () =>
+  it.effect("transitionTask from reviewed to approved is valid", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
         title: "Ready for approval",
         description: "Task ready for approval",
-        delegatorId: "agent_reviewer",
-        delegateeId: "agent_operator",
-        role: "operator",
+        delegatorId: "agent_engineer",
+        delegateeId: "agent_reviewer",
+        role: "engineer",
       })
 
+      yield* delegation.completeTask(id, "Feature complete")
       yield* delegation.transitionTask(id, "reviewed", "Reviewed")
       yield* delegation.transitionTask(id, "approved", "Approved")
 
@@ -156,17 +163,18 @@ describe("Delegation", () => {
       expect(task?.state).toBe("approved")
     }))
 
-  test("transitionTask from approved to deployed is valid", () =>
+  it.effect("transitionTask from approved to deployed is valid", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       const id = yield* delegation.createTask({
         title: "Ready for deployment",
         description: "Task ready for deployment",
-        delegatorId: "agent_operator",
+        delegatorId: "agent_engineer",
         delegateeId: "agent_operator",
-        role: "operator",
+        role: "engineer",
       })
 
+      yield* delegation.completeTask(id, "Feature complete")
       yield* delegation.transitionTask(id, "reviewed", "Reviewed")
       yield* delegation.transitionTask(id, "approved", "Approved")
       yield* delegation.transitionTask(id, "deployed", "Deployed")
@@ -175,7 +183,7 @@ describe("Delegation", () => {
       expect(task?.state).toBe("deployed")
     }))
 
-  test("listTasks returns all tasks", () =>
+  it.effect("listTasks returns all tasks", () =>
     Effect.gen(function* () {
       const delegation = yield* Delegation.Service
       yield* delegation.createTask({
@@ -197,4 +205,3 @@ describe("Delegation", () => {
       expect(tasks.length).toBeGreaterThanOrEqual(2)
     }))
 })
-
