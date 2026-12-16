@@ -1,7 +1,8 @@
 # UMBA CODE — Final Production Readiness Assessment
 
-**Assessment date:** 16 December 2026  
-**Branch / HEAD:** `umba-rebrand` @ `56ca3cd928646f86b8808180fefcca42ceb83bda`  
+**Assessment date:** 16 December 2026 (updated after Phase 18)  
+**Branch / HEAD:** `umba-rebrand` @ `7854abca50ccc1cc7197e4c6b9aec6313c5cc8a4`  
+**Engineering code HEAD:** `56ca3cd928646f86b8808180fefcca42ceb83bda` (HEAD `7854abca50` is a documentation-only README change)  
 **Last successful hosted CI:** Run `49615764844` on `212f38fb4bec4eefc0ff83badd7add3951e12799` — 7/7  
 **Assessment type:** Independent engineering assessment (self-assessed; **not** an external audit or penetration test)
 
@@ -27,7 +28,7 @@ This verdict is unchanged in direction from `docs/PRODUCTION_READINESS_ASSESSMEN
 | Local verification | `bun run check` 40/40; gateway 53 pass/1 skip/0 fail (206 expects); release 16 pass/0 fail; nav-menus 8 pass/0 fail; `licenses:check` 1,138 packages; Gitleaks clean; Trivy FS 0 CRITICAL; helper `npm ci` clean; Helm render clean | Hosted CI equivalence or production behaviour |
 | Hosted CI verification | 7/7 on `212f38fb4b` (run `49615764844`) and earlier commits, including image builds, kind deployment, PostgreSQL integration, dry-run release and dry-run web deploy | Verification of `cc93e52dc9`, `56ca3cd928` or any later commit |
 | Manual verification | **None executed** in Phases 10–17; pilot procedures P0–P10 remain templates | Any operational claim |
-| Hosted verification (current) | **Blocked** — GitHub billing/spending-limit annotation on all later runs | Any green result on the pilot or current commit |
+| Hosted verification (current) | **Blocked** — GitHub billing/spending-limit annotation on all later runs; run `49721414630` on HEAD `7854abca50` failed with 0 steps, empty `runner_name` | Any green result on the pilot or current commit |
 | Production availability | **None** — no deploy, no DNS, no registry image, no release, no live host | Public readiness |
 
 ---
@@ -43,10 +44,11 @@ This verdict is unchanged in direction from `docs/PRODUCTION_READINESS_ASSESSMEN
 | `4e9fbc92bf` | Docs | Phase 9 qualification report | Billing block; local loop no run produced |
 | `cc93e52dc9` | Code | Dependency remediation (22 HIGH from 35) | **Not verified**; local checks only |
 | `56ca3cd928` | Code | Gateway DNS pinning + IPv6 fix | **Not verified**; local checks only |
+| `7854abca50` | Docs | README social card banner (on top of `56ca3cd928`) | **Not verified**; billing block; adds no executable behaviour |
 
 **Owner must select one of:**
 1. **Docs-only baseline `4e9fbc92bf`** — code byte-identical to hosted-verified `212f38fb4b`; no dependency or DNS-pinning fixes; or
-2. **Code HEAD `56ca3cd928`** — contains the Phase 13 security fixes; requires a successful hosted `UMBA verify` run before pilot use.
+2. **Code HEAD `56ca3cd928`** — contains the Phase 13 security fixes; requires a successful hosted `UMBA verify` run before pilot use. Current HEAD `7854abca50` adds only documentation on top.
 
 Engineering does not select on the owner's behalf and does not claim hosted verification for either `cc93e52dc9` or `56ca3cd928`.
 
@@ -123,6 +125,7 @@ Until these are complete: no pilot activation, no evaluator access, no release, 
 | 15 | `docs/PHASE15_RELEASE_SUPPLY_CHAIN_READINESS.md` | Publish path unexecuted; credentials and governance absent |
 | 16 | `docs/PHASE16_HOSTING_OBSERVABILITY_READINESS.md` | Hosts NXDOMAIN; no live deployment or monitoring |
 | 17 | This document | Explicit NO-GO / CONDITIONAL GO verdict |
+| 18 | `docs/PHASE18_OWNER_AUTHORIZATION_REPORT.md`, `docs/PHASE18_PILOT_GATE_REPORT.md` | Owner authorization instrument + pilot gate A–E report; hosted CI still billing-blocked; verdict unchanged |
 
 ---
 
