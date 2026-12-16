@@ -1,4 +1,5 @@
 import { Effect } from "effect"
+import { describe, expect, test } from "bun:test"
 import { testEffect } from "./lib/effect"
 import { Delegation } from "../src/delegation"
 import { AgentRole } from "../src/agent-role"
