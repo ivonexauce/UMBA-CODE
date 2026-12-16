@@ -57,10 +57,15 @@ COPY licenses/sbom.cdx.json /usr/local/share/umba/licenses/sbom.cdx.json
 
 RUN chmod +x /usr/local/bin/opencode /usr/local/bin/umba-entrypoint /usr/local/bin/umba-healthcheck \
     && chown -R umba:umba /home/umba \
-    && mkdir -p /data /data/cache /data/state \
-    && chown -R umba:umba /data
+    && mkdir -p /data /data/cache /data/state /data/home /workspace /config/opencode \
+    && chown -R umba:umba /data /workspace /config/opencode
 
 WORKDIR /home/umba
+
+# Run as the unprivileged runtime user. Named volumes and bind mounts in Compose
+# inherit the ownership of these image directories; Kubernetes sets runAsUser
+# 10001 and fsGroup 10001 to match.
+USER umba
 
 ENTRYPOINT ["/usr/local/bin/umba-entrypoint"]
 CMD ["opencode", "serve", "--hostname", "0.0.0.0", "--port", "4096"]
