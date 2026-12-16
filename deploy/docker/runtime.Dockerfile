@@ -67,5 +67,18 @@ WORKDIR /home/umba
 # 10001 and fsGroup 10001 to match.
 USER umba
 
+# Keep home and XDG state on the writable data volume. Without these, the
+# engine tries to create $HOME/.local under the read-only root filesystem
+# when the container runs with read_only: true.
+ENV HOME=/data/home \
+    XDG_DATA_HOME=/data \
+    XDG_CACHE_HOME=/data/cache \
+    XDG_STATE_HOME=/data/state \
+    XDG_CONFIG_HOME=/config \
+    OPENCODE_CONFIG_DIR=/config/opencode \
+    OPENCODE_DISABLE_AUTOUPDATE=1 \
+    OPENCODE_DISABLE_CHANNEL_DB=1 \
+    OPENCODE_PORT=4096
+
 ENTRYPOINT ["/usr/local/bin/umba-entrypoint"]
 CMD ["opencode", "serve", "--hostname", "0.0.0.0", "--port", "4096"]
