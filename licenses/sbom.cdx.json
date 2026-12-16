@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:dd1ccd05-be34-5cbd-b652-38460e16f0e3",
+  "serialNumber": "urn:uuid:8b635962-8a91-55cf-a688-8cd883984463",
   "version": 1,
   "metadata": {
     "tools": [
@@ -3094,10 +3094,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40happy-dom/global-registrator@20.0.11",
+      "bom-ref": "pkg:npm/%40happy-dom/global-registrator@21.0.4",
       "name": "@happy-dom/global-registrator",
-      "version": "20.0.11",
-      "purl": "pkg:npm/%40happy-dom/global-registrator@20.0.11",
+      "version": "21.0.4",
+      "purl": "pkg:npm/%40happy-dom/global-registrator@21.0.4",
       "externalReferences": [
         {
           "type": "website",
@@ -3334,10 +3334,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.34.5",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "name": "@img/sharp-darwin-arm64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.34.5",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "externalReferences": [
         {
           "type": "website",
@@ -3354,110 +3354,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.4",
-      "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
-      "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.34.5",
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.4",
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.2.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.2.4",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "externalReferences": [
         {
           "type": "website",
@@ -3469,730 +3369,6 @@
           "license": {
             "id": "LGPL-3.0-or-later"
           }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.3",
-      "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
-      "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.2.4",
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.2.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.3",
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.2.4",
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.2.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.3",
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.2.4",
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.2.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.3",
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.2.4",
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.2.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.3",
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.2.4",
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.2.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.2.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.3",
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.3",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.3",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.4",
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp-libvips"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "LGPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.34.5",
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.4",
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.34.5",
-      "name": "@img/sharp-linux-x64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.4",
-      "name": "@img/sharp-linux-x64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
-      "name": "@img/sharp-linux-x64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.34.5",
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.4",
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.34.5",
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.4",
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.4",
-      "name": "@img/sharp-wasm32",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.5",
-      "name": "@img/sharp-wasm32",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.34.5",
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.4",
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.34.5",
-      "name": "@img/sharp-win32-x64",
-      "version": "0.34.5",
-      "purl": "pkg:npm/%40img/sharp-win32-x64@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.4",
-      "name": "@img/sharp-win32-x64",
-      "version": "0.35.4",
-      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
-      "name": "@img/sharp-win32-x64",
-      "version": "0.35.5",
-      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "Apache-2.0 AND LGPL-3.0-or-later"
         }
       ]
     },
@@ -10328,6 +9504,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/abbrev@5.0.0",
+      "name": "abbrev",
+      "version": "5.0.0",
+      "purl": "pkg:npm/abbrev@5.0.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/npm/abbrev-js"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/accepts@2.0.0",
       "name": "accepts",
       "version": "2.0.0",
@@ -13974,10 +13170,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/happy-dom@20.11.1",
+      "bom-ref": "pkg:npm/happy-dom@21.0.4",
       "name": "happy-dom",
-      "version": "20.11.1",
-      "purl": "pkg:npm/happy-dom@20.11.1",
+      "version": "21.0.4",
+      "purl": "pkg:npm/happy-dom@21.0.4",
       "externalReferences": [
         {
           "type": "website",
@@ -17312,10 +16508,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/node-gyp@12.4.0",
+      "bom-ref": "pkg:npm/node-gyp@13.2.0",
       "name": "node-gyp",
-      "version": "12.4.0",
-      "purl": "pkg:npm/node-gyp@12.4.0",
+      "version": "13.2.0",
+      "purl": "pkg:npm/node-gyp@13.2.0",
       "externalReferences": [
         {
           "type": "website",
@@ -17366,6 +16562,26 @@
         {
           "license": {
             "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/nopt@10.0.1",
+      "name": "nopt",
+      "version": "10.0.1",
+      "purl": "pkg:npm/nopt@10.0.1",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/npm/nopt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
           }
         }
       ]
@@ -18236,6 +17452,26 @@
       "name": "proc-log",
       "version": "6.1.0",
       "purl": "pkg:npm/proc-log@6.1.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/npm/proc-log"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/proc-log@7.0.0",
+      "name": "proc-log",
+      "version": "7.0.0",
+      "purl": "pkg:npm/proc-log@7.0.0",
       "externalReferences": [
         {
           "type": "website",
@@ -19370,6 +18606,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/semver@7.8.6",
+      "name": "semver",
+      "version": "7.8.6",
+      "purl": "pkg:npm/semver@7.8.6",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/npm/node-semver"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/send@1.2.1",
       "name": "send",
       "version": "1.2.1",
@@ -19458,50 +18714,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sharp@0.34.5",
+      "bom-ref": "pkg:npm/sharp@0.35.6",
       "name": "sharp",
-      "version": "0.34.5",
-      "purl": "pkg:npm/sharp@0.34.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/sharp@0.35.4",
-      "name": "sharp",
-      "version": "0.35.4",
-      "purl": "pkg:npm/sharp@0.35.4",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/lovell/sharp"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/sharp@0.35.5",
-      "name": "sharp",
-      "version": "0.35.5",
-      "purl": "pkg:npm/sharp@0.35.5",
+      "version": "0.35.6",
+      "purl": "pkg:npm/sharp@0.35.6",
       "externalReferences": [
         {
           "type": "website",
@@ -20328,6 +19544,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/tar@8.1.8",
+      "name": "tar",
+      "version": "8.1.8",
+      "purl": "pkg:npm/tar@8.1.8",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/isaacs/node-tar"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/terracotta@1.3.1",
       "name": "terracotta",
       "version": "1.3.1",
@@ -20694,66 +19930,6 @@
       "name": "undici-types",
       "version": "7.16.0",
       "purl": "pkg:npm/undici-types@7.16.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/nodejs/undici"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/undici@6.29.2",
-      "name": "undici",
-      "version": "6.29.2",
-      "purl": "pkg:npm/undici@6.29.2",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/nodejs/undici"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/undici@7.28.0",
-      "name": "undici",
-      "version": "7.28.0",
-      "purl": "pkg:npm/undici@7.28.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/nodejs/undici"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/undici@7.29.1",
-      "name": "undici",
-      "version": "7.29.1",
-      "purl": "pkg:npm/undici@7.29.1",
       "externalReferences": [
         {
           "type": "website",
@@ -21504,6 +20680,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/which@7.0.0",
+      "name": "which",
+      "version": "7.0.0",
+      "purl": "pkg:npm/which@7.0.0",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/npm/node-which"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/workerd@1.20260708.1",
       "name": "workerd",
       "version": "1.20260708.1",
@@ -21654,26 +20850,6 @@
         {
           "license": {
             "id": "ISC"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/ws@8.21.0",
-      "name": "ws",
-      "version": "8.21.0",
-      "purl": "pkg:npm/ws@8.21.0",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/websockets/ws"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
           }
         }
       ]
@@ -21918,26 +21094,6 @@
       "name": "zod",
       "version": "3.25.76",
       "purl": "pkg:npm/zod@3.25.76",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/colinhacks/zod"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/zod@4.4.3",
-      "name": "zod",
-      "version": "4.4.3",
-      "purl": "pkg:npm/zod@4.4.3",
       "externalReferences": [
         {
           "type": "website",

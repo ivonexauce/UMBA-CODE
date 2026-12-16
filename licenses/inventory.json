@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedBy": "script/licenses.ts",
   "source": "bun.lock and installed package metadata",
-  "packageCount": 1181,
+  "packageCount": 1138,
   "packages": [
     {
       "name": "@agentclientprotocol/sdk",
@@ -1187,7 +1187,7 @@
     },
     {
       "name": "@happy-dom/global-registrator",
-      "version": "20.0.11",
+      "version": "21.0.4",
       "license": "MIT",
       "repository": "https://github.com/capricorn86/happy-dom",
       "licenseTextHash": "8f48c4095e8a983dce50c97ded97bd1ea589b6154ee5fe5c8e330046636272bb",
@@ -1276,47 +1276,7 @@
     },
     {
       "name": "@img/sharp-darwin-arm64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-darwin-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "license": "Apache-2.0",
       "repository": "https://github.com/lovell/sharp",
       "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
@@ -1324,288 +1284,9 @@
     },
     {
       "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.2.4",
+      "version": "1.3.5",
       "license": "LGPL-3.0-or-later",
       "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.2.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.2.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.2.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.2.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.2.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.3",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.4",
-      "license": "LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp-libvips",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-arm64",
-      "version": "0.35.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-x64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-x64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linux-x64",
-      "version": "0.35.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-wasm32",
-      "version": "0.35.4",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-wasm32",
-      "version": "0.35.5",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.34.5",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.35.4",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-arm64",
-      "version": "0.35.5",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-x64",
-      "version": "0.34.5",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-x64",
-      "version": "0.35.4",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "@img/sharp-win32-x64",
-      "version": "0.35.5",
-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
       "noticeTextHashes": []
     },
     {
@@ -4036,6 +3717,14 @@
       "noticeTextHashes": []
     },
     {
+      "name": "abbrev",
+      "version": "5.0.0",
+      "license": "ISC",
+      "repository": "https://github.com/npm/abbrev-js",
+      "licenseTextHash": "57acdb3abc5f339e1ada2dc2a1b0438aafada3abf9c311868f1532ed9ae7eb1b",
+      "noticeTextHashes": []
+    },
+    {
       "name": "accepts",
       "version": "2.0.0",
       "license": "MIT",
@@ -5588,7 +5277,7 @@
     },
     {
       "name": "happy-dom",
-      "version": "20.11.1",
+      "version": "21.0.4",
       "license": "MIT",
       "repository": "https://github.com/capricorn86/happy-dom",
       "licenseTextHash": "8f48c4095e8a983dce50c97ded97bd1ea589b6154ee5fe5c8e330046636272bb",
@@ -7029,7 +6718,7 @@
     },
     {
       "name": "node-gyp",
-      "version": "12.4.0",
+      "version": "13.2.0",
       "license": "MIT",
       "repository": "https://github.com/nodejs/node-gyp",
       "licenseTextHash": "dcd7ee0d2a9c0867fab27a44372fff1cf6b3be11bfe437536b56c385f8255c6e",
@@ -7049,6 +6738,14 @@
       "license": "MIT",
       "repository": "https://github.com/chicoxyzzy/node-releases",
       "licenseTextHash": "b02a61dfa2f1ba35282a1887223a7b17985efe798df3e70ce874ef2e9f8949b2",
+      "noticeTextHashes": []
+    },
+    {
+      "name": "nopt",
+      "version": "10.0.1",
+      "license": "ISC",
+      "repository": "https://github.com/npm/nopt",
+      "licenseTextHash": "0ae52fe329ccfd23fedbd688361bd0dedaf5cae3e3516eb2ad17831f2d8b347c",
       "noticeTextHashes": []
     },
     {
@@ -7426,6 +7123,14 @@
     {
       "name": "proc-log",
       "version": "6.1.0",
+      "license": "ISC",
+      "repository": "https://github.com/npm/proc-log",
+      "licenseTextHash": "5773e68412c463534ea590d659adc60547a057678d36230b555d969829368eb7",
+      "noticeTextHashes": []
+    },
+    {
+      "name": "proc-log",
+      "version": "7.0.0",
       "license": "ISC",
       "repository": "https://github.com/npm/proc-log",
       "licenseTextHash": "5773e68412c463534ea590d659adc60547a057678d36230b555d969829368eb7",
@@ -7898,6 +7603,14 @@
       "noticeTextHashes": []
     },
     {
+      "name": "semver",
+      "version": "7.8.6",
+      "license": "ISC",
+      "repository": "https://github.com/npm/node-semver",
+      "licenseTextHash": "0ae52fe329ccfd23fedbd688361bd0dedaf5cae3e3516eb2ad17831f2d8b347c",
+      "noticeTextHashes": []
+    },
+    {
       "name": "send",
       "version": "1.2.1",
       "license": "MIT",
@@ -7937,23 +7650,7 @@
     },
     {
       "name": "sharp",
-      "version": "0.34.5",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "sharp",
-      "version": "0.35.4",
-      "license": "Apache-2.0",
-      "repository": "https://github.com/lovell/sharp",
-      "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "sharp",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "license": "Apache-2.0",
       "repository": "https://github.com/lovell/sharp",
       "licenseTextHash": "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2",
@@ -8301,6 +7998,14 @@
       "noticeTextHashes": []
     },
     {
+      "name": "tar",
+      "version": "8.1.8",
+      "license": "BlueOak-1.0.0",
+      "repository": "https://github.com/isaacs/node-tar",
+      "licenseTextHash": "1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67",
+      "noticeTextHashes": []
+    },
+    {
       "name": "terracotta",
       "version": "1.3.1",
       "license": "MIT",
@@ -8457,30 +8162,6 @@
     {
       "name": "undici-types",
       "version": "7.16.0",
-      "license": "MIT",
-      "repository": "https://github.com/nodejs/undici",
-      "licenseTextHash": "fe64958bfaef10b1c9628b4ee9f1c48170b0219bd4b2a7ef4a0c41aebd920c9e",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "undici",
-      "version": "6.29.2",
-      "license": "MIT",
-      "repository": "https://github.com/nodejs/undici",
-      "licenseTextHash": "fe64958bfaef10b1c9628b4ee9f1c48170b0219bd4b2a7ef4a0c41aebd920c9e",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "undici",
-      "version": "7.28.0",
-      "license": "MIT",
-      "repository": "https://github.com/nodejs/undici",
-      "licenseTextHash": "fe64958bfaef10b1c9628b4ee9f1c48170b0219bd4b2a7ef4a0c41aebd920c9e",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "undici",
-      "version": "7.29.1",
       "license": "MIT",
       "repository": "https://github.com/nodejs/undici",
       "licenseTextHash": "fe64958bfaef10b1c9628b4ee9f1c48170b0219bd4b2a7ef4a0c41aebd920c9e",
@@ -8808,6 +8489,14 @@
       "noticeTextHashes": []
     },
     {
+      "name": "which",
+      "version": "7.0.0",
+      "license": "ISC",
+      "repository": "https://github.com/npm/node-which",
+      "licenseTextHash": "0ae52fe329ccfd23fedbd688361bd0dedaf5cae3e3516eb2ad17831f2d8b347c",
+      "noticeTextHashes": []
+    },
+    {
       "name": "workerd",
       "version": "1.20260708.1",
       "license": "Apache-2.0",
@@ -8863,14 +8552,6 @@
       "license": "ISC",
       "repository": "https://github.com/npm/write-file-atomic",
       "licenseTextHash": "b6e179056c74bcb6f6d33bc308a2af1677fb688e1fb509c3dac0b14feaf8407f",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "ws",
-      "version": "8.21.0",
-      "license": "MIT",
-      "repository": "https://github.com/websockets/ws",
-      "licenseTextHash": "7adebaeee45b60d995843745060fe5486b76eb6c9e8fc7bca6fbc67b8680d96d",
       "noticeTextHashes": []
     },
     {
@@ -8970,14 +8651,6 @@
     {
       "name": "zod",
       "version": "3.25.76",
-      "license": "MIT",
-      "repository": "https://github.com/colinhacks/zod",
-      "licenseTextHash": "f61cacc2acb8b71aa79a128b3e732bf25e02aab40747bbbd5bf00c97c9cda28d",
-      "noticeTextHashes": []
-    },
-    {
-      "name": "zod",
-      "version": "4.4.3",
       "license": "MIT",
       "repository": "https://github.com/colinhacks/zod",
       "licenseTextHash": "f61cacc2acb8b71aa79a128b3e732bf25e02aab40747bbbd5bf00c97c9cda28d",
@@ -9103,14 +8776,17 @@
         "lru-cache@5.1.1",
         "minipass-pipeline@1.2.4",
         "minipass-sized@2.0.0",
+        "nopt@10.0.1",
         "nopt@9.0.0",
         "npm-packlist@10.0.4",
         "once@1.4.0",
         "semver@6.3.1",
         "semver@7.7.4",
         "semver@7.8.5",
+        "semver@7.8.6",
         "which@2.0.2",
         "which@6.0.1",
+        "which@7.0.0",
         "wrappy@1.0.2",
         "yallist@3.1.1",
         "yallist@4.0.0"
@@ -9314,7 +8990,8 @@
         "minipass-flush@1.0.7",
         "minipass@7.1.3",
         "path-scurry@2.0.2",
-        "tar@7.5.24"
+        "tar@7.5.24",
+        "tar@8.1.8"
       ]
     },
     "1b5f37fd06c10b0fede3b1baba3592da2a28d50933034a88fb3b4d7b17a327a7": {
@@ -9871,13 +9548,15 @@
       "license": "ISC",
       "packages": [
         "proc-log@6.1.0",
+        "proc-log@7.0.0",
         "proggy@4.0.0"
       ]
     },
     "57acdb3abc5f339e1ada2dc2a1b0438aafada3abf9c311868f1532ed9ae7eb1b": {
       "license": "ISC",
       "packages": [
-        "abbrev@4.0.0"
+        "abbrev@4.0.0",
+        "abbrev@5.0.0"
       ]
     },
     "5838935095f7ac85fad1f5e81dc57ce8c87357bbf125b8d232ea6ff10d33cf47": {
@@ -10237,7 +9916,6 @@
     "7adebaeee45b60d995843745060fe5486b76eb6c9e8fc7bca6fbc67b8680d96d": {
       "license": "MIT",
       "packages": [
-        "ws@8.21.0",
         "ws@8.23.2"
       ]
     },
@@ -10480,8 +10158,8 @@
     "8f48c4095e8a983dce50c97ded97bd1ea589b6154ee5fe5c8e330046636272bb": {
       "license": "MIT",
       "packages": [
-        "@happy-dom/global-registrator@20.0.11",
-        "happy-dom@20.11.1"
+        "@happy-dom/global-registrator@21.0.4",
+        "happy-dom@21.0.4"
       ]
     },
     "907a9ccfb862e45ebf0a3d6802640e9ed4f31b979546a39f27e06a3c8f5880e0": {
@@ -10639,35 +10317,8 @@
     "9ff562631a04b8cb1030c53fdf461bd749c9af0655d86e4f17eb270e935a7fe2": {
       "license": "Apache-2.0",
       "packages": [
-        "@img/sharp-darwin-arm64@0.34.5",
-        "@img/sharp-darwin-arm64@0.35.4",
-        "@img/sharp-darwin-arm64@0.35.5",
-        "@img/sharp-darwin-x64@0.34.5",
-        "@img/sharp-darwin-x64@0.35.4",
-        "@img/sharp-darwin-x64@0.35.5",
-        "@img/sharp-linux-arm64@0.34.5",
-        "@img/sharp-linux-arm64@0.35.4",
-        "@img/sharp-linux-arm64@0.35.5",
-        "@img/sharp-linux-x64@0.34.5",
-        "@img/sharp-linux-x64@0.35.4",
-        "@img/sharp-linux-x64@0.35.5",
-        "@img/sharp-linuxmusl-arm64@0.34.5",
-        "@img/sharp-linuxmusl-arm64@0.35.4",
-        "@img/sharp-linuxmusl-arm64@0.35.5",
-        "@img/sharp-linuxmusl-x64@0.34.5",
-        "@img/sharp-linuxmusl-x64@0.35.4",
-        "@img/sharp-linuxmusl-x64@0.35.5",
-        "@img/sharp-wasm32@0.35.4",
-        "@img/sharp-wasm32@0.35.5",
-        "@img/sharp-win32-arm64@0.34.5",
-        "@img/sharp-win32-arm64@0.35.4",
-        "@img/sharp-win32-arm64@0.35.5",
-        "@img/sharp-win32-x64@0.34.5",
-        "@img/sharp-win32-x64@0.35.4",
-        "@img/sharp-win32-x64@0.35.5",
-        "sharp@0.34.5",
-        "sharp@0.35.4",
-        "sharp@0.35.5"
+        "@img/sharp-darwin-arm64@0.35.6",
+        "sharp@0.35.6"
       ]
     },
     "a1563f431b1fa6bd1430c424d3e79247887f16bb66855dbf8b99c01047ed9f28": {
@@ -11482,7 +11133,7 @@
     "dcd7ee0d2a9c0867fab27a44372fff1cf6b3be11bfe437536b56c385f8255c6e": {
       "license": "MIT",
       "packages": [
-        "node-gyp@12.4.0"
+        "node-gyp@13.2.0"
       ]
     },
     "dd58f6060d93276dff4ee03dfb9204e5bc859b58b530c401b7ade2282411969d": {
@@ -11832,7 +11483,6 @@
       "license": "MIT",
       "packages": [
         "zod@3.25.76",
-        "zod@4.4.3",
         "zod@4.6.7"
       ]
     },
@@ -11963,9 +11613,6 @@
       "license": "MIT",
       "packages": [
         "undici-types@7.16.0",
-        "undici@6.29.2",
-        "undici@7.28.0",
-        "undici@7.29.1",
         "undici@7.30.1",
         "undici@8.12.3"
       ]
