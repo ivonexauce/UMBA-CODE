@@ -1,5 +1,11 @@
 <p align="center">
-  <img src="branding/generated/og.png" alt="UMBA CODE — Your AI Engineering Workforce" width="640" />
+  <a href="https://umbaconsulting.com">
+    <picture>
+      <source srcset=".github/assets/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <source srcset=".github/assets/logo-light.svg" media="(prefers-color-scheme: light)">
+      <img src=".github/assets/logo-light.svg" alt="UMBA CODE logo" width="640" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
