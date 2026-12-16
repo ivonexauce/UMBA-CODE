@@ -1,8 +1,8 @@
 # GitHub Actions Cost Optimization
 
-**Audit date:** 16 December 2026  
-**Repository:** `ivonexauce/UMBA-CODE` (public)  
-**Branch / code baseline:** `umba-rebrand` @ `37e8cd126d7f525aa2e2276ef799540f1afdc453`  
+**Audit date:** 16 December 2026
+**Repository:** `ivonexauce/UMBA-CODE` (public)
+**Branch / code baseline:** `umba-rebrand` @ `37e8cd126d7f525aa2e2276ef799540f1afdc453`
 **Related documents:** [Billing diagnosis](GITHUB_ACTIONS_BILLING_DIAGNOSIS.md), [Public repository security audit](PUBLIC_REPOSITORY_SECURITY_AUDIT.md), [Public visibility decision report](PUBLIC_VISIBILITY_DECISION_REPORT.md)
 
 ---
@@ -80,7 +80,7 @@ Repository defaults: `allowed_actions: all`, `sha_pinning_required: false`, defa
 Active upstream automation observed:
 
 1. **`triage-close-prs`** — daily schedule `0 22 * * *`, `issues: write` / `pull-requests: write`, no repo gate. Run `49766221303` (16 Dec 2026, `umba-rebrand` @ `4aaa3a2480`) failed with `403 Forbidden` after its log showed `EXECUTE: PR cleanup for anomalyco/opencode` and attempted to comment/close 10 upstream PRs using this repository's token. No upstream write succeeded; it still consumes a scheduled standard runner job and creates failed-run noise.
-2. **`triage-compliance-close`** — every 30 minutes (`*/30 * * * *`), write permissions, no repo gate. Run `49661694817` failed; the script requests `.github/TEAM_MEMBERS?ref=dev`, but the remote repository has no `dev` branch. This creates up to 48 failing jobs/day (free on public standard runners, but noisy and potentially costly if repo billing changes).
+2. **`triage-compliance-close`** — every 30 minutes (`*/30 * * * *`), write permissions, no repo gate. Run `49661694817` failed on 15 Dec 2026; when open items have the `needs:compliance` label the script requests `.github/TEAM_MEMBERS?ref=dev`, but the remote repository has no `dev` branch. The latest scheduled run `49768972940` (16 Dec 2026 09:54Z) succeeded because it logged `No open issues/PRs with needs:compliance label` and returned first. Up to 48 scheduled jobs/day remain (free on public standard runners, but noisy and failing whenever matching items exist).
 3. **`check-test`** — PR #1 (`49612492789`, 15 Dec 2026) left `unit (linux)` queued because it requests Blacksmith labels not serviceable on this repository; build matrix jobs were skipped.
 4. **`triage-pr-standards` / `triage-contributor`** — active `pull_request_target` workflows with write permissions; `triage-pr-standards` failed on PR #1 (`49612492869`) for the same missing `dev` ref. They do not check out untrusted PR code and are pinned, but they are unrelated upstream automation.
 5. **Repo-gated schedules** (`release`, `nightly-beta`, `bot-catalog-refresh`) ran and skipped as expected; `triage-close-linked` / `triage-slop` are gated to upstream and skip.
@@ -103,7 +103,7 @@ Nineteen tracked workflow files are not listed by GitHub's workflows API despite
 
 | Priority | Action | Cost/risk benefit | Authorization needed |
 |---|---|---|---|
-| P1 | Disable unused inherited upstream workflows in GitHub Actions settings — especially `triage-close-prs`, `triage-compliance-close`, `triage-pr-standards`, `triage-contributor`, `check-test` — or add a repo guard to every inherited workflow | Stops daily/every-30-minute failing runs, queued Blacksmith jobs, and unintended upstream PR cleanup attempts | Owner repository settings action |
+| P1 | Disable unused inherited upstream workflows in GitHub Actions settings — especially `triage-close-prs`, `triage-compliance-close`, `triage-pr-standards`, `triage-contributor`, `check-test` — or add a repo guard to every inherited workflow | Stops the daily failing upstream cleanup, risk-prone 30-minute schedule, queued Blacksmith jobs, and unintended upstream PR cleanup attempts | Owner repository settings action |
 | P1 | Do not enable Blacksmith, self-hosted, or larger runners; keep UMBA verify on standard `ubuntu-24.04` | Prevents third-party/paid runner spend | Owner budget approval if ever proposed |
 | P2 | Remove or disable the weekly `umba-evals` schedule until `UMBA_EVAL_*` secrets are approved; keep manual dispatch and deterministic self-test in `umba-verify` | Eliminates duplicate weekly blocked runs without losing harness tests | Code/owner approval |
 | P2 | Keep `umba-verify` concurrency cancellation and read-only top-level permissions; avoid adding full-matrix jobs to push/PR path | Keeps each run ~12 free job-minutes and fast | Maintainer |

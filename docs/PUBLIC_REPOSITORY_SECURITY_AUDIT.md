@@ -1,8 +1,8 @@
 # Public Repository Security Audit
 
-**Audit date:** 16 December 2026  
-**Repository:** `ivonexauce/UMBA-CODE` — public, default branch `umba-rebrand`  
-**Code baseline audited:** `37e8cd126d7f525aa2e2276ef799540f1afdc453` (this audit documentation is committed after the baseline and does not change application code)  
+**Audit date:** 16 December 2026
+**Repository:** `ivonexauce/UMBA-CODE` — public, default branch `umba-rebrand`
+**Code baseline audited:** `37e8cd126d7f525aa2e2276ef799540f1afdc453` (this audit documentation is committed after the baseline and does not change application code)
 **Related documents:** [Billing diagnosis](GITHUB_ACTIONS_BILLING_DIAGNOSIS.md), [Cost optimization](GITHUB_ACTIONS_COST_OPTIMIZATION.md), [Public visibility decision report](PUBLIC_VISIBILITY_DECISION_REPORT.md)
 
 ---
@@ -96,13 +96,13 @@ Tracked files not returned by the workflows API (19): `_build-desktop.yml`, `_bu
 
 These are **upstream workflows carried in the fork**, not UMBA workflows:
 
-1. **`triage-close-prs` — unintended upstream PR cleanup attempt.**  
+1. **`triage-close-prs` — unintended upstream PR cleanup attempt.**
    Schedule `0 22 * * *`, permissions `contents: read`, `issues: write`, `pull-requests: write`, no upstream-repo gate. Run `49766221303` (16 Dec 2026 09:39:29Z on `4aaa3a2480`) printed `EXECUTE: PR cleanup for anomalyco/opencode`, fetched 1,423 upstream PRs, matched 10, and attempted to comment/close them using this repository's `GITHUB_TOKEN`. The first write failed: `GitHub request failed: 403 Forbidden — Resource not accessible by integration`. No upstream write succeeded because the token is scoped to `ivonexauce/UMBA-CODE`. The workflow still runs daily, consumes a runner job, and attempts unintended writes against another repository. **Disable/remove it or gate it before any token scope changes.**
-2. **`triage-compliance-close` — recurring failure every 30 minutes.**  
-   Schedule `*/30 * * * *`, top-level write permissions (`issues: write`, `pull-requests: write`), no repo gate. It queries `.github/TEAM_MEMBERS?ref=dev`; the remote has no `dev` branch, so runs fail (example run `49661694817`, 15 Dec 2026). Creates up to 48 failed runs/day.
-3. **`triage-pr-standards` and `triage-contributor` — active `pull_request_target` workflows with write permissions.**  
+2. **`triage-compliance-close` — every 30 minutes; fails when matching items exist.**
+   Schedule `*/30 * * * *`, top-level write permissions (`issues: write`, `pull-requests: write`), no repo gate. It queries `.github/TEAM_MEMBERS?ref=dev` when open items carry the `needs:compliance` label; the remote has no `dev` branch. Run `49661694817` (15 Dec 2026) failed on that missing ref; the latest scheduled run `49768972940` (16 Dec 2026 09:54Z) succeeded because it logged `No open issues/PRs with needs:compliance label` and returned before requesting the missing ref. It still schedules up to 48 runs/day and fails whenever matching items exist.
+3. **`triage-pr-standards` and `triage-contributor` — active `pull_request_target` workflows with write permissions.**
    Neither checks out untrusted PR code and both use SHA-pinned `actions/github-script`; `triage-pr-standards` failed on PR #1 (run `49612492869`) because `.github/TEAM_MEMBERS?ref=dev` does not exist in this repository. They operate on this fork rather than only upstream and add PR checks/comments; disable if not intentionally wanted.
-4. **`check-test` — queued Blacksmith job.**  
+4. **`check-test` — queued Blacksmith job.**
    PR #1 run `49612492789` (15 Dec 2026) has `unit (linux)` queued indefinitely because it targets `blacksmith-*` runner labels that are not provisioned for this repository. Build jobs were skipped.
 5. **Gated upstream workflows** (`triage-close-linked`, `triage-slop`, `bot-catalog-refresh`, `nightly-beta`, `release`) correctly skipped or gated to `anomalyco/opencode`.
 6. **Other inherited workflows** (17 upstream files not repo-gated) still define write-capable jobs and Blacksmith/macOS/Windows runners; see [Cost optimization](GITHUB_ACTIONS_COST_OPTIMIZATION.md) for the full label breakdown.
@@ -256,7 +256,7 @@ Environment note: an earlier run using a PATH that omitted `/opt/homebrew/bin` (
 1. Enable GitHub secret scanning, push protection, validity checks, non-provider patterns, Dependabot alerts, and Dependabot security updates.
 2. Apply branch protection or a repository ruleset on `umba-rebrand` with PR review, required `UMBA verify` checks, no force-push/deletion, and admin enforcement.
 3. Add required reviewers and deployment branch policies to all four environments; disable admin bypass.
-4. Disable or gate inherited upstream workflows; stop the active daily/every-30-minute triage failures, queued Blacksmith `check-test`, and unintended upstream PR cleanup attempt.
+4. Disable or gate inherited upstream workflows; stop the active daily triage failure and every-30-minute triage schedule (which fails when matching items exist), queued Blacksmith `check-test`, and unintended upstream PR cleanup attempt.
 5. Escalate the two historical credential-shaped values to upstream/providers for revocation; decide separately whether coordinated history cleanup is authorized.
 6. Remediate or obtain explicit owner risk acceptance (D3) for the 22 dependency HIGH and 39 engine / 33 gateway HIGH container findings; rescan until policy acceptable for production.
 7. Add `packages/core` tests to hosted CI and update stale private-repository references in `README.md`, `SECURITY.md`, `docs/GITHUB_GOVERNANCE.md`, and the vulnerability register.

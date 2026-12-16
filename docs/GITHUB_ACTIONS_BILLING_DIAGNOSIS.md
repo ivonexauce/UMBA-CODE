@@ -1,8 +1,8 @@
 # GitHub Actions Billing Diagnosis
 
-**Audit date:** 16 December 2026  
-**Repository:** `ivonexauce/UMBA-CODE` (public since `2026-12-16T09:20:51Z`)  
-**Branch / code baseline:** `umba-rebrand` @ `37e8cd126d7f525aa2e2276ef799540f1afdc453`  
+**Audit date:** 16 December 2026
+**Repository:** `ivonexauce/UMBA-CODE` (public since `2026-12-16T09:20:51Z`)
+**Branch / code baseline:** `umba-rebrand` @ `37e8cd126d7f525aa2e2276ef799540f1afdc453`
 **Related documents:** [Public repository security audit](PUBLIC_REPOSITORY_SECURITY_AUDIT.md), [GitHub Actions cost optimization](GITHUB_ACTIONS_COST_OPTIMIZATION.md), [Public visibility decision report](PUBLIC_VISIBILITY_DECISION_REPORT.md)
 
 ---
@@ -143,7 +143,7 @@ The fresh image scan numbers above are the current scan evidence for images buil
 2. **No billing block remains for standard public-repo runs.** Run `49763043272` and run `49767279858` both allocated runners and completed steps without any billing change. This is the operational proof that the original block applied to private-repository paid usage / account billing standing.
 3. **The block could return** if the repository is made private again, or if workflows are moved to paid larger/third-party runners while the account billing issue is unresolved. No such change is authorized or recommended in this audit.
 4. **The only spending-limit fix performed is visibility as set by the owner.** No payment method, spending limit, plan upgrade, or billing setting was touched.
-5. **Cost optimization and workflow hygiene** are documented in [GITHUB_ACTIONS_COST_OPTIMIZATION.md](GITHUB_ACTIONS_COST_OPTIMIZATION.md). Note that inherited upstream workflows include active scheduled triage failures and Blacksmith/macOS/Windows job definitions; they are separate from UMBA verify's free standard-runner path.
+5. **Cost optimization and workflow hygiene** are documented in [GITHUB_ACTIONS_COST_OPTIMIZATION.md](GITHUB_ACTIONS_COST_OPTIMIZATION.md). Note that inherited upstream workflows include active scheduled triage automation (one daily failure and a 30-minute schedule that fails when matching items exist) and Blacksmith/macOS/Windows job definitions; they are separate from UMBA verify's free standard-runner path.
 
 ---
 
