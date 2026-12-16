@@ -125,6 +125,7 @@ export async function bodyOf(response: Response): Promise<Record<string, any>> {
 export type EngineCall = {
   method: string
   path: string
+  host: string | null
   authorization: string | null
   cookie: string | null
   body: string
@@ -147,6 +148,7 @@ export function startFakeEngine(): FakeEngine {
       calls.push({
         method: req.method,
         path: url.pathname,
+        host: req.headers.get("host"),
         authorization: req.headers.get("authorization"),
         cookie: req.headers.get("cookie"),
         body,

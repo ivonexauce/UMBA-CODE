@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test"
+import { isIP } from "node:net"
+import { proxyEngine } from "../src/proxy"
 import { api, bodyOf, OWNER_EMAIL, OWNER_PASSWORD, startFakeEngine, startGateway, type LoginResult, type TestGateway } from "./helpers"
 
 async function createWorkspace(
@@ -182,6 +184,69 @@ describe("private-range and SSRF protection", () => {
     } finally {
       await env.close()
     }
+  })
+})
+
+describe("hostname destination pinning", () => {
+  test("connects to a hostname engine with a validated pinned address", async () => {
+    const engine = startFakeEngine()
+    const env = await startGateway()
+    try {
+      const owner = await env.login(OWNER_EMAIL, OWNER_PASSWORD)
+      const workspace = await createWorkspace(env, owner, engine.url.replace("127.0.0.1", "localhost"))
+      const info = await api(env.gateway, `/api/gateway/workspaces/${workspace.id}/engine/info`, { cookie: owner.cookie })
+      expect(info.status).toBe(200)
+      expect((await bodyOf(info)).version).toBe("2.5.1-test")
+      expect(engine.calls[0]?.host).toBe(`localhost:${new URL(engine.url).port}`)
+    } finally {
+      await env.close()
+      engine.close()
+    }
+  })
+
+  test("rewrites hostname targets to a validated IP and preserves Host and TLS server name", async () => {
+    let captured: { url: string; init: RequestInit & { tls?: { serverName: string } } } | undefined
+    const result = await proxyEngine({
+      engineUrl: "https://localhost:4096",
+      enginePassword: "engine-password-123",
+      method: "GET",
+      segments: ["info"],
+      query: "",
+      sse: false,
+      timeoutMs: 5_000,
+      allowLoopback: true,
+      allowPrivateRanges: true,
+      clientSignal: new AbortController().signal,
+      requestId: "pin-test",
+      fetchImpl: async (input, init) => {
+        captured = { url: String(input), init: init as RequestInit & { tls?: { serverName: string } } }
+        return Response.json({ ok: true })
+      },
+    })
+    expect(result.upstreamStatus).toBe(200)
+    if (!captured) throw new Error("The proxy did not call fetch.")
+    const pinned = new URL(captured.url)
+    expect(isIP(pinned.hostname.replace(/^\[|\]$/g, ""))).not.toBe(0)
+    expect(new Headers(captured.init.headers).get("host")).toBe("localhost:4096")
+    expect(captured.init.tls?.serverName).toBe("localhost")
+  })
+
+  test("validates IPv6 literal engines without bracketed DNS lookups", async () => {
+    const result = await proxyEngine({
+      engineUrl: "http://[::1]:4096",
+      enginePassword: "engine-password-123",
+      method: "GET",
+      segments: ["info"],
+      query: "",
+      sse: false,
+      timeoutMs: 5_000,
+      allowLoopback: true,
+      allowPrivateRanges: true,
+      clientSignal: new AbortController().signal,
+      requestId: "ipv6-test",
+      fetchImpl: async () => Response.json({ ok: true }),
+    })
+    expect(result.upstreamStatus).toBe(200)
   })
 })
 
