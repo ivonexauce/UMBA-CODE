@@ -10,7 +10,7 @@
 
 ---
 
-## Project status — 15 December 2026
+## Project status — 16 December 2026
 
 UMBA CODE is **pre-release** and not yet a distributable production product:
 
@@ -28,19 +28,22 @@ UMBA CODE is **pre-release** and not yet a distributable production product:
   dry-run deployment workflow exist in `deploy/web/`, but the public hostnames
   (`code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com`,
   `downloads.code.umbaconsulting.com`) do not resolve and no site has been deployed.
-- **Hosted CI:** `UMBA verify` passes all seven jobs, including licence freshness, release-tooling tests,
-  actionlint, the blocking CRITICAL dependency audit, required PostgreSQL integration, engine/gateway image
-  builds with Trivy scans and Compose smoke, kind deployment, Gitleaks and filesystem scanning. `UMBA web
-  deploy` (dry run) and `UMBA evals` (deterministic self-test; live model mode **BLOCKED** without provider
-  credentials) have also executed in hosted CI; the release dry-run builds the full candidate bundle
-  without publishing. Failed intermediate runs are retained.
+- **Hosted CI:** `UMBA verify` last passed all seven jobs on `212f38fb4b` (run `49615764844`). All hosted
+  runs on later commits are blocked by a GitHub account billing/spending-limit annotation
+  (“The job was not started because recent account payments have failed or your spending limit needs to be
+  increased”) — no runner is assigned and no step runs. `UMBA web deploy` (dry run) and `UMBA evals`
+  (deterministic self-test; live model mode **BLOCKED** without provider credentials) have also executed in
+  hosted CI; the release dry-run builds the full candidate bundle without publishing. Failed intermediate
+  runs are retained. Local verification (`bun run check`, gateway tests, release tooling, licences,
+  Gitleaks, Trivy FS) remains green.
 - **Production:** no release, tag, container registry image, signed installer or hosted service exists.
   Publishing is blocked on GHCR ownership (`umba-consulting-engineers` org is not accessible from the
   current repository owner), protected GitHub Environments, signing credentials and explicit owner
   authorisation.
 
-Read the full [Production Readiness Assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md) for evidence,
-risks and the NO-GO / conditional-pilot decision.
+Read the full [Production Readiness Assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md) and
+[docs/PHASE18_PILOT_GATE_REPORT.md](docs/PHASE18_PILOT_GATE_REPORT.md) for evidence, risks and the
+NO-GO / conditional-pilot decision.
 
 ## Installation
 
@@ -92,10 +95,10 @@ release dry-run matrix for all five CLI targets. No archive from a dry run is a 
 | Browser automation | `extensions/chrome` (MV3), `packages/browser-bridge`, `packages/browser-mcp` | Tested locally and in hosted CI; extension preview only |
 | DevOps control plane | `packages/devops` — request/approval/apply separation, TTY phrase gate, audit log, MCP | 24 tests pass locally and in hosted CI |
 | Agent policy evaluations | `evals/` — deterministic boundary probes for all six agents plus live-provider mode | Self-tests pass locally and in hosted CI; live model evaluation BLOCKED (no provider credentials) |
-| Multi-user gateway | `services/gateway` — RBAC, workspace isolation, curated proxy, encrypted engine credentials, SQLite/PostgreSQL | 26 pass / 1 conditional skip; hosted tests, PostgreSQL integration, image scans, Compose and kind pass; not deployed; image unpublished |
+| Multi-user gateway | `services/gateway` — RBAC, workspace isolation, curated proxy, encrypted engine credentials, SQLite/PostgreSQL | 53 pass / 1 skip / 0 fail (206 expects) after Phase 13 hardening; hosted tests, PostgreSQL integration, image scans, Compose and kind pass on last verified commit; not deployed; image unpublished |
 | Clients | `apps/website`, `apps/docs`, `apps/web-console`, `apps/mobile`, `packages/desktop` | Website, docs and console build and test in hosted CI; hosted domains not deployed; desktop macOS debug build only |
 | Deployment & release | `deploy/{docker,compose,kubernetes,helm}`, `script/release/`, `deploy/web/` | Hosted kind/Compose verification passes; dry-run release builds images and five CLI archives; publishing and deployment are blocked, not executed |
-| Licensing | `script/licenses.ts`, `THIRD_PARTY_NOTICES.md`, `licenses/inventory.json`, `licenses/sbom.cdx.json` | 1,181-package inventory and CycloneDX 1.5 SBOM checked locally and in hosted CI; 211 packages lack a bundled licence file and need legal review |
+| Licensing | `script/licenses.ts`, `THIRD_PARTY_NOTICES.md`, `licenses/inventory.json`, `licenses/sbom.cdx.json` | 1,138-package inventory and CycloneDX 1.5 SBOM checked locally and in hosted CI; 194 packages lack a bundled licence file and need legal review |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust boundaries.
 
@@ -116,6 +119,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component map and trust
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Licensing and notices](docs/LICENSING.md)
 - [Rebranding audit](docs/REBRANDING_AUDIT.md)
+- [Phase 18 owner authorization](docs/PHASE18_OWNER_AUTHORIZATION_REPORT.md)
+- [Phase 18 pilot gate report](docs/PHASE18_PILOT_GATE_REPORT.md)
 
 ## Licensing and attribution
 
