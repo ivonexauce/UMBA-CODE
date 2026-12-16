@@ -1,8 +1,9 @@
 # UMBA CODE — Controlled Private Pilot Plan
 
-**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`).  
-**Parent code baseline:** Commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
-**Phase 7 commit CI status:** Run `49623614704` on `efdb9bf318` failed — GitHub Actions runner provisioning/infrastructure failure (all 7 jobs failed within ~3 seconds, no step-level failures; docs-only commit, zero code changes). Parent commit `212f38fb4b` passed 7/7. Re-trigger verify once Actions infrastructure is healthy.  
+**Plan baseline (Phase 7):** Branch `umba-rebrand`, commit `efdb9bf318` (documentation on top of `212f38fb4b`).  
+**Last hosted-verified code baseline:** Commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**CI status:** Runs `49623614704` (`efdb9bf318`), `49626384350` (`40513835e0`), `49629587132` and `49709789918` (`4e9fbc92bf`) were all rejected by the GitHub account billing/spending-limit block (no runner assigned, no steps executed) — not runner infrastructure and not code failures. Parent commit `212f38fb4b` passed 7/7.  
+**Current branch state:** `56ca3cd928` adds dependency remediation and gateway DNS pinning; it is locally verified but **not** hosted-verified. Owner must choose whether the pilot uses the docs-only baseline `4e9fbc92bf` (code identical to `212f38fb4b`) or the new code commit after a successful hosted verify.  
 **Status:** Plan prepared. No pilot environment activated. No owner authorization requested yet.  
 **Classification:** Internal planning document. Pilot access is private; no public production deployment, no customer data, no signed release publication, no public container publishing, no production DNS changes.
 

@@ -1,6 +1,6 @@
 # UMBA CODE — Controlled Private Pilot Operations Log
 
-**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`). Parent code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Plan baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`). Last hosted-verified code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success). Owner must select the pilot commit before P0; no implicit selection is made here.  
 **Status:** Template prepared. **No pilot activated; no log entries.**  
 **Classification:** Internal. Records timestamps, commands, evidence hashes and decisions. Never paste secrets, customer data or live credentials into this log.
 

@@ -1,6 +1,6 @@
 # UMBA CODE — Controlled Private Pilot Acceptance Criteria
 
-**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation on top of `212f38fb4b`). Parent code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Plan baseline (Phase 7):** Branch `umba-rebrand`, commit `efdb9bf318` (documentation on top of `212f38fb4b`). Last hosted-verified code baseline: commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success). Owner must select the pilot commit (docs-only `4e9fbc92bf` or locally verified code HEAD `56ca3cd928` after hosted verify).  
 **Status:** Criteria prepared. No pilot executed; no acceptance decision made.  
 **Evidence classes:** Automated test evidence / actual deployment evidence / manual operator verification / independent security review / owner authorization.
 
@@ -17,10 +17,10 @@ These criteria define what must be true before the repository owner may declare 
 | # | Criterion | Evidence class | Required evidence | Status |
 |---|---|---|---|---|
 | G1 | Repository at pinned commit `efdb9bf318` | Owner authorization | `git rev-parse HEAD` = `efdb9bf318cc7239defe731b1932bd6e1407f75f` on `umba-rebrand` | Not yet |
-| G2 | Hosted CI green on pilot commit | Automated test | `UMBA verify` run `49615764844` on parent commit `212f38fb4b` — 7/7 success. Run `49623614704` on `efdb9bf318` failed due to GitHub Actions runner provisioning/infrastructure failure (docs-only commit, no code change); re-trigger once Actions infrastructure is healthy. | Met (parent code commit) |
-| G3 | Gateway tests green locally | Automated test | `cd services/gateway && bun test` → 50 pass / 1 skip / 0 fail | Met |
+| G2 | Hosted CI green on pilot commit | Automated test | `UMBA verify` run `49615764844` on parent commit `212f38fb4b` — 7/7 success. Later runs were rejected by the GitHub account billing/spending-limit block (no runner, no steps) — not a code failure. Owner must clear Billing & plans and re-run on the selected pilot commit. | Met only for `212f38fb4b` |
+| G3 | Gateway tests green locally | Automated test | `cd services/gateway && bun test` → 53 pass / 1 skip / 0 fail (206 expects) after Phase 13 hardening | Met |
 | G4 | Release tooling tests green | Automated test | `cd script/release && bun test` → 16 pass / 0 fail / 59 expects | Met |
-| G5 | License check passes | Automated test | `bun run licenses:check` → 1,181 packages verified, 211 without bundled licence text | Met |
+| G5 | License check passes | Automated test | `bun run licenses:check` → 1,138 packages verified, 194 without bundled licence text after Phase 13 | Met |
 | G6 | Owner written authorization for pilot | Owner authorization | Authorization record on file | Not yet |
 | G7 | Named pilot evaluator(s) identified | Owner authorization | Evaluator names and access scope recorded | Not yet |
 | G8 | Pilot exit date set | Owner authorization | Date recorded in pilot plan | Not yet |

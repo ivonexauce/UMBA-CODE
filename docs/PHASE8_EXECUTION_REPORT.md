@@ -18,8 +18,8 @@
 | Infrastructure costs incurred | None |
 | Pilot activated | **No** — owner authorization pending |
 | Hosted CI green on baseline commit | **Yes** — run `49615764844` (7/7 success) on `212f38fb4b` |
-| Hosted CI on Phase 7 commit `efdb9bf318` | **Failed** — run `49623614704` (runner provisioning/infrastructure failure, all 7 jobs within 3 seconds, no step failures; docs-only commit) |
-| Local verification | **Pass** — `bun run check` (40/40), gateway tests (50 pass/1 skip/0 fail), `licenses:check` (1,181 packages), release tests (16 pass/0 fail) |
+| Hosted CI on Phase 7 commit `efdb9bf318` | **Failed — GitHub billing/spending-limit block**, not infrastructure. Run `49623614704`; all 7 jobs carry the annotation “The job was not started because recent account payments have failed or your spending limit needs to be increased.” No step executed. Docs-only commit. |
+| Local verification | **Pass** — `bun run check` (40/40), gateway tests (50 pass/1 skip/0 fail at report time; 53 pass/1 skip after Phase 13 hardening), `licenses:check` (1,181 packages at report time; 1,138 after Phase 13), release tests (16 pass/0 fail) |
 | Pilot authorized | **No** — owner authorization pending (G6–G8, D1–D5) |
 
 ---
@@ -36,23 +36,26 @@
 | Step-level failures | None — every job failed at job level with no step failures |
 | Commit content | Docs-only (4 new markdown files; zero code changes) |
 | Parent commit `212f38fb4b` | Run `49615764844` — 7/7 success |
-| Rerun attempted | `gh run rerun 49623614704` — no new run produced (infrastructure issue persists) |
+| Rerun attempted | `gh run rerun 49623614704` — returns success but produces no new run; a fresh `workflow_dispatch` produces another billing-blocked run |
+| Exact job annotation | “The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.” |
 
-### Root cause determination
+### Root cause determination (corrected 16 December 2026)
 
-All 7 jobs failing simultaneously within ~3 seconds with no step-level failures is characteristic of **GitHub Actions runner provisioning or service disruption**, not a code regression. The commit `efdb9bf318` contains only documentation files; no application code, workflow, Dockerfile, or test was modified.
+The earlier “runner provisioning/infrastructure failure” diagnosis in this report was **wrong** and is superseded. The failed job annotations record a GitHub account **billing/spending-limit block**: jobs are rejected before any runner is assigned (`runner_name` is empty, zero steps execute, each job ends in ~3 seconds). This is not a GitHub platform outage and not a code regression. The commit `efdb9bf318` contains only documentation files; no application code, workflow, Dockerfile, or test was modified.
 
 ### Resolution path
 
-- **No code change required.** The parent commit `212f38fb4b` (which contains all Phase 6 security changes) passed 7/7 at run `49615764844`.
-- **Re-trigger verify** on `efdb9bf318` (or a descendant) once GitHub Actions infrastructure is healthy.
-- **Owner authorization:** Not required for CI re-run (no infrastructure spend, no code change).
+- **No code change required or permitted.** The parent commit `212f38fb4b` (which contains all Phase 6 security changes) passed 7/7 at run `49615764844`.
+- **Owner action required:** resolve the failed payment or spending limit under GitHub **Settings → Billing & plans** for the account that owns `ivonexauce/UMBA-CODE`. Only then can `UMBA verify` run.
+- Do **not** retry in a loop and do **not** change code to compensate for an account-level billing block.
+- **Owner authorization:** Not required for a CI re-run (no infrastructure spend, no code change), but the billing state itself is an owner-controlled account setting.
 
 ### Evidence
 - Hosted run `49615764844` (commit `212f38fb4b`): 7/7 success
-- Hosted run `49623614704` (commit `efdb9bf318`): failure (infrastructure)
+- Hosted run `49623614704` (commit `efdb9bf318`): all jobs rejected by GitHub billing/spending-limit block
+- Scheduled run `49661694817` (`triage-compliance-close`): same annotation
 - Local `bun run check`: 40/40 tasks pass
-- Local gateway tests: 50 pass / 1 skip / 0 fail
+- Local gateway tests: 50 pass / 1 skip / 0 fail at report time
 
 ---
 
@@ -134,11 +137,11 @@ All 7 jobs failing simultaneously within ~3 seconds with no step-level failures 
 
 | # | Criterion | Status | Required before |
 |---|---|---|---|
-| G1 | Repository at pinned commit `212f38fb4b` | Not yet | Owner authorization |
-| G2 | Hosted CI green on pilot commit | Met (parent `212f38fb4b`, run `49615764844`) | — |
-| G3 | Gateway tests green locally | Met (50 pass/1 skip/0 fail) | — |
+| G1 | Repository at pinned commit | Pending owner selection: docs-only baseline `4e9fbc92bf` (code identical to verified `212f38fb4b`) or code HEAD `56ca3cd928` (dependency + gateway fixes, not hosted-verified) | Owner authorization |
+| G2 | Hosted CI green on pilot commit | Met only on `212f38fb4b` (run `49615764844`, 7/7). No later commit can be verified until the GitHub billing block is cleared. | — |
+| G3 | Gateway tests green locally | Met (53 pass/1 skip/0 fail after Phase 13 hardening) | — |
 | G4 | Release tooling tests green | Met (16 pass/0 fail/59 expects) | — |
-| G5 | License check passes | Met (1,181 packages verified) | — |
+| G5 | License check passes | Met (1,138 packages verified after Phase 13) | — |
 | G6 | Owner written authorization | Not yet | Pilot activation |
 | G7 | Named pilot evaluator(s) | Not yet | Pilot activation |
 | G8 | Pilot exit date set | Not yet | Pilot activation |
@@ -149,7 +152,7 @@ All 7 jobs failing simultaneously within ~3 seconds with no step-level failures 
 |---|---|---|---|
 | D1 | Authorize pilot activation | Not yet | Pilot activation |
 | D2 | Confirm evaluator(s) and access scope | Not yet | Pilot activation |
-| D3 | Accept 35 dependency HIGH + 118 container HIGH findings open | Not yet | Pilot activation |
+| D3 | Accept 22 dependency HIGH (21 `tar`, 1 `zod`) + 118 container HIGH findings open after Phase 13 remediation | Not yet | Pilot activation |
 | D4 | Confirm `UMBA_GATEWAY_ALLOW_PRIVATE_RANGES=false` in pilot | Not yet | Pilot activation |
 | D5 | Accept no independent security review performed | Not yet | Pilot activation |
 
@@ -176,11 +179,11 @@ All 7 jobs failing simultaneously within ~3 seconds with no step-level failures 
 | Criterion | Status | Evidence |
 |---|---|---|
 | Preparation completed | Yes | All Phase 8 deliverables created; Phase 7 docs updated |
-| Tests executed and passed | Yes (local) | `bun run check` 40/40; gateway 50/1/0; licenses 1,181 pkgs; release 16/0/59 |
+| Tests executed and passed | Yes (local) | `bun run check` 40/40; gateway 53/1/0 after Phase 13; licenses 1,138 pkgs; release 16/0/59 |
 | Tests executed and passed | Yes (hosted, parent commit) | Run `49615764844` 7/7 on `212f38fb4b` |
-| Tests blocked/not executed | Yes (hosted, Phase 7 commit) | Run `49623614704` failed — infrastructure, not code |
+| Tests blocked/not executed | Yes (hosted, later commits) | Runs `49623614704`, `49626384350`, `49629587132`, `49709789918` rejected by the GitHub billing/spending-limit block — not a code failure |
 | Owner decisions pending | Yes | G6–G8, D1–D5 all pending |
-| Security findings unresolved | Yes | 35 dep HIGH + 118 container HIGH open; none suppressed |
+| Security findings unresolved | Yes | 22 dep HIGH + 118 container HIGH open after Phase 13; none suppressed |
 | Pilot activation authorized | No | Owner authorization required |
 
 ---

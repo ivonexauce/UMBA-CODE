@@ -1,7 +1,7 @@
 # UMBA CODE — Pilot Evidence Register
 
-**Baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation).  
-**Parent code baseline:** Commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success).  
+**Plan baseline:** Branch `umba-rebrand`, commit `efdb9bf318` (Phase 7 documentation).  
+**Last hosted-verified code baseline:** Commit `212f38fb4b`, hosted verify run `49615764844` (7/7 success). Current branch HEAD `56ca3cd928` is locally verified only; later hosted runs were blocked by GitHub billing.  
 **Date:** 16 December 2026  
 **Status:** Evidence register prepared. Pilot **not activated**; no operational evidence entries exist.  
 **Evidence classes:** Automated test / actual deployment / manual operator verification / independent security review / owner authorization.
@@ -28,7 +28,7 @@ Each evidence item records:
 |---|---|---|---|---|---|
 | EV-G1 | Repository at pinned commit `efdb9bf318` on `umba-rebrand` | Owner authorization | Prepared | `git rev-parse HEAD` = `efdb9bf318cc7239defe731b1932bd6e1407f75f` | Yes (G6) |
 | EV-G2 | Hosted CI green on pilot commit | Automated test | Executed — Pass | Run `49615764844` on `212f38fb4b` — 7/7 success | No |
-| EV-G3 | Gateway tests green locally | Automated test | Executed — Pass | `cd services/gateway && bun test` — 50 pass / 1 skip / 0 fail | No |
+| EV-G3 | Gateway tests green locally | Automated test | Executed — Pass | `cd services/gateway && bun test` — 53 pass / 1 skip / 0 fail (206 expects) after Phase 13 | No |
 | EV-G4 | Release tooling tests green | Automated test | Executed — Pass | `cd script/release && bun test` — 16 pass / 0 fail / 59 expects | No |
 | EV-G5 | License check passes | Automated test | Executed — Pass | `bun run licenses:check` — 1,181 packages verified; 211 without bundled licence text | No |
 | EV-G6 | Owner written authorization for pilot | Owner authorization | Not executed | Authorization record on file | Yes |

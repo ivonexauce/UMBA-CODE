@@ -2,10 +2,13 @@
 
 **Report date:** 16 December 2026  
 **Branch:** `umba-rebrand`  
-**HEAD:** `40513835e0dd53cbbd8f5c70c219500da1e40522`  
+**HEAD at Phase 9:** `40513835e0dd53cbbd8f5c70c219500da1e40522`  
+**Branch HEAD after Phase 13:** `56ca3cd928` (code-changing; not hosted-verified)  
 **Last verified code baseline:** `212f38fb4bec4eefc0ff83badd7add3951e12799`  
 **Last successful hosted CI:** Run `49615764844` on `212f38fb4b` — 7/7 success  
 **Classification:** Internal engineering qualification report. Pilot **not activated**. No owner authorization obtained.
+
+> **Correction (16 December 2026, Phase 13):** every hosted failure previously attributed here to “GitHub Actions runner provisioning/infrastructure” was in fact a **GitHub account billing/spending-limit block**. The job annotation is: “The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.” No runner was assigned and no step executed. This report retains its historical numbered findings; statements about the cause are superseded by this note and by `docs/PHASE13_SECURITY_VALIDATION_REPORT.md`.
 
 ---
 
@@ -22,7 +25,9 @@
 | MIT licensing | Preserved | `LICENSE` file intact; upstream attribution retained |
 | Unrelated changes | None | Working tree clean; all changes are documentation |
 
-Both `efdb9bf318` and `40513835e0` (HEAD) are **documentation-only commits** containing zero application-code changes relative to `212f38fb4b`. The tree diff `212f38fb4b` → `40513835e0` contains only 7 documentation files (1,120 insertions). The last commit containing application-code changes is `a7c98611ce` ("fix(gateway): harden SSRF protection and update vulnerable dependencies (#1)").
+Both `efdb9bf318` and `40513835e0` (Phase 9 HEAD) are **documentation-only commits** containing zero application-code changes relative to `212f38fb4b`. The tree diff `212f38fb4b` → `40513835e0` contains only 7 documentation files (1,120 insertions). `4e9fbc92bf` is a further documentation-only descendant (Phase 9 qualification report).
+
+**After Phase 9 the branch advanced with two code-changing commits:** `cc93e52dc9` (dependency remediation, 9 files) and `56ca3cd928` (gateway DNS pinning, 3 files). Neither has hosted CI verification; they are not members of the docs-only pilot baseline and must not be represented as verified. The last application-code commit verified by hosted CI remains `a7c98611ce` via `212f38fb4b`.
 
 ---
 
@@ -34,19 +39,24 @@ Both `efdb9bf318` and `40513835e0` (HEAD) are **documentation-only commits** con
 |---|---|---|---|---|---|
 | `a7c98611ce` | `a7c98611ce164b42d101c7c4b6b9f8c2f4cc53cf` | `075b32d51b` | Security fix (code) | Yes — gateway SSRF + dependency updates | Not directly (run on parent) |
 | `212f38fb4b` | `212f38fb4bec4eefc0ff83badd7add3951e12799` | `a7c98611ce` | Docs (Phase 6 evidence) | No | **7/7 success** (run `49615764844`) |
-| `efdb9bf318` | `efdb9bf318cc7239defe731b1932bd6e1407f75f` | `212f38fb4b` | Docs (Phase 7 plan) | No | Failed (run `49623614704` — infrastructure) |
-| `40513835e0` | `40513835e0dd53cbbd8f5c70c219500da1e40522` | `efdb9bf318` | Docs (Phase 8 report) | No | Failed (run `49626384350` — infrastructure) |
+| `efdb9bf318` | `efdb9bf318cc7239defe731b1932bd6e1407f75f` | `212f38fb4b` | Docs (Phase 7 plan) | No | Failed (run `49623614704` — billing block) |
+| `40513835e0` | `40513835e0dd53cbbd8f5c70c219500da1e40522` | `efdb9bf318` | Docs (Phase 8 report) | No | Failed (run `49626384350` — billing block) |
+| `4e9fbc92bf` | `4e9fbc92bfdbfcb8ab2be72b6dd9c0f57603a6e8` | `40513835e0` | Docs (Phase 9 report) | No | Failed (run `49629587132`; dispatch `49709789918` — billing block) |
+| `cc93e52dc9` | `cc93e52dc9ed496578c75f8a924a46a1a9c1d7ae` | `4e9fbc92bf` | Dependency remediation (code) | **Yes** | Not verified; billing block |
+| `56ca3cd928` | `56ca3cd928646f86b8808180fefcca42ceb83bda` | `cc93e52dc9` | Gateway DNS pinning (code) | **Yes** | Not verified; local checks only |
 
-### Recommendation
+### Recommendation (Phase 9 recommendation, superseded for selection)
 
-**Recommended pilot commit: `40513835e0dd53cbbd8f5c70c219500da1e40522` (HEAD)**
+**Phase 9 recommended pilot commit: `40513835e0dd53cbbd8f5c70c219500da1e40522`**, with `4e9fbc92bfdbfcb8ab2be72b6dd9c0f57603a6e8` as an equivalent documentation-only descendant.
 
-**Rationale:**
-- HEAD is the current state of the branch and contains all documentation (Phase 7 pilot plan, Phase 8 execution report, evidence register, security review, Docker/Kubernetes validation).
-- It contains **zero application-code changes** from `212f38fb4b` — the code is byte-identical to the last verified code baseline.
-- It is the most complete state for a pilot to reference, including all procedures, acceptance criteria, and evidence registers.
+**Rationale at Phase 9:**
+- The commit contains the complete Phase 7/8 pilot documentation.
+- It contains **zero application-code changes** from `212f38fb4b` — the code is byte-identical to the last hosted-verified code baseline.
+- A docs-only descendant may be proposed as the approved pilot baseline without changing executable behaviour.
 
-**Important caveat:** The last hosted CI success was on `212f38fb4b` (run `49615764844`, 7/7). The HEAD commit `40513835e0` has not passed hosted CI — both runs on it failed due to GitHub Actions runner provisioning infrastructure (see §3). Since `40513835e0` is docs-only on top of `212f38fb4b`, the code state is identical. The pilot commit SHA recorded should be `40513835e0`, but hosted CI verification must be re-triggered on this commit (or a descendant) before pilot activation.
+**Important caveat:** The last hosted CI success was on `212f38fb4b` (run `49615764844`, 7/7). No later commit has hosted verification because all subsequent runs were rejected by the GitHub billing/spending-limit block (see §3). Hosted verification is **not** claimed for any later commit.
+
+**Owner decision now required (Phase 13 update):** the branch advanced to `56ca3cd928`, which changes dependency resolutions and the gateway proxy. The owner must choose either (a) the docs-only pilot baseline `4e9fbc92bf` with code identical to `212f38fb4b`, or (b) the code HEAD `56ca3cd928`, which must first pass a successful hosted `UMBA verify` run. This choice is recorded in `docs/FINAL_PRODUCTION_READINESS_ASSESSMENT.md`; no default is asserted by engineering.
 
 ---
 
@@ -57,22 +67,25 @@ Both `efdb9bf318` and `40513835e0` (HEAD) are **documentation-only commits** con
 | Run ID | Commit | Event | Conclusion | Duration | Jobs | Notes |
 |---|---|---|---|---|---|---|
 | `49615764844` | `212f38fb4b` | push | **success** | ~5.5 min | 7/7 success | Last verified code baseline |
-| `49623614704` | `efdb9bf318` | push | **failure** | ~3 s | 7/7 failure | Infrastructure failure (docs-only commit) |
-| `49626384350` | `40513835e0` | push | **failure** | ~3 s | 7/7 failure | Infrastructure failure (docs-only commit) |
+| `49623614704` | `efdb9bf318` | push | **failure** | ~3 s | 7/7 failure | Billing/spending-limit block (docs-only commit) |
+| `49626384350` | `40513835e0` | push | **failure** | ~3 s | 7/7 failure | Billing/spending-limit block (docs-only commit) |
+| `49629587132` | `4e9fbc92bf` | push | **failure** | ~3 s | 7/7 failure | Billing/spending-limit block |
+| `49709789918` | `4e9fbc92bf` | workflow_dispatch | **failure** | ~3 s | 7/7 failure | Billing/spending-limit block |
+| `49661694817` | scheduled triage | schedule | **failure** | ~3 s | 7/7 failure | Same billing annotation |
 
-### Failure analysis
+### Failure analysis (corrected)
 
-Both failed runs exhibit the identical signature:
-- All 7 jobs start and fail within ~3 seconds (19:18:20 → 19:18:23 and 19:23:12 → 19:23:15)
-- **No individual step failures** — every job fails at job level immediately
-- Both commits are **documentation-only** with zero application code changes
+Every failed run exhibits the identical signature:
+- All 7 jobs are rejected within ~3 seconds with `runner_name` empty and **zero steps**
+- The exact job annotation is: “The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.”
+- The commits include documentation-only changes; no application step ever ran
 - The parent commit `212f38fb4b` passed 7/7 on run `49615764844`
 
-**Conclusion:** This is a GitHub Actions runner provisioning / service disruption, **not** a code regression. No code change is required or warranted.
+**Conclusion:** This is a GitHub **account billing/spending-limit block**, not a runner outage and not a code regression. No code change is required or warranted; retrying in a loop does not help.
 
 ### Required action
 
-**Owner/engineering to re-trigger `UMBA verify` on `40513835e0` once GitHub Actions infrastructure is healthy.** Hosted verification is **not** reported as passed until a successful run is observed on the pilot commit or an approved descendant.
+**Owner must resolve the failed payment or increase the spending limit under GitHub Settings → Billing & plans for the account owning `ivonexauce/UMBA-CODE`.** After that, re-trigger `UMBA verify` on the owner-selected pilot commit (or approved descendant). Hosted verification is **not** reported as passed until a successful run is observed.
 
 ---
 
@@ -256,7 +269,7 @@ All container HIGH findings are in **base image OS packages**, not application c
 | Test | Result | Evidence |
 |---|---|---|
 | `bun run check` | **Pass** | 40/40 tasks, exit 0 |
-| `services/gateway` tests | **Pass** | 50 pass / 1 skip / 0 fail, 197 expects |
+| `services/gateway` tests | **Pass** | 50 pass / 1 skip / 0 fail at Phase 9; 53 pass / 1 skip / 0 fail (206 expects) after Phase 13 |
 | `bun run licenses:check` | **Pass** | 1,181 packages verified, 211 without bundled licence text |
 | `script/release` tests | **Pass** | 16 pass / 0 fail, 59 expects |
 | Hosted `UMBA verify` | **Pass (parent commit)** | Run `49615764844` on `212f38fb4b`, 7/7 |
@@ -340,7 +353,7 @@ Source: `docs/OWNER_DECISION_REGISTER.md`, `docs/PILOT_ACCEPTANCE_CRITERIA.md` �
 
 ## 8. Changes Made and Commits Created
 
-No new commits were created during Phase 9. All work was assessment and documentation review. The existing commit `40513835e0` (HEAD) already contains all Phase 7/8 documentation. No application code changes were made or are needed.
+No new commits were created during Phase 9. All work was assessment and documentation review. The existing commit `40513835e0` (Phase 9 HEAD) already contains all Phase 7/8 documentation. No application code changes were made during Phase 9. Phase 13 later added code-changing commits `cc93e52dc9` and `56ca3cd928`.
 
 ### Files reviewed (no changes)
 - `services/gateway/src/workspace-url.ts`
@@ -365,14 +378,14 @@ No new commits were created during Phase 9. All work was assessment and document
 | Test | Result | Date | Evidence |
 |---|---|---|---|
 | `bun run check` | 40/40 pass | 16 Dec 2026 | Local execution |
-| `services/gateway/bun test` | 50 pass / 1 skip / 0 fail | 16 Dec 2026 | Local execution, 197 expects |
+| `services/gateway/bun test` | 50 pass / 1 skip / 0 fail at Phase 9; 53 pass / 1 skip / 0 fail after Phase 13 | 16 Dec 2026 | Local execution; 197 then 206 expects |
 | `bun run licenses:check` | Pass (1,181 packages) | 16 Dec 2026 | Local execution |
 | `script/release/bun test` | 16 pass / 0 fail | 16 Dec 2026 | Local execution, 59 expects |
 | `kubectl kustomize` (4 overlays) | Clean render | 16 Dec 2026 | Static validation |
 | `helm template` (chart + gateway) | Clean render | 16 Dec 2026 | Static validation |
 | `UMBA verify` run `49615764844` | 7/7 success | 15 Dec 2026 | Hosted CI, commit `212f38fb4b` |
-| `UMBA verify` run `49623614704` | Failed (infrastructure) | 15 Dec 2026 | Hosted CI, commit `efdb9bf318` — docs-only |
-| `UMBA verify` run `49626384350` | Failed (infrastructure) | 15 Dec 2026 | Hosted CI, commit `40513835e0` — docs-only |
+| `UMBA verify` run `49623614704` | Failed (GitHub billing/spending-limit block) | 15 Dec 2026 | Hosted CI, commit `efdb9bf318` — docs-only |
+| `UMBA verify` run `49626384350` | Failed (GitHub billing/spending-limit block) | 15 Dec 2026 | Hosted CI, commit `40513835e0` — docs-only |
 
 **Not executed:** All P0-P10 pilot operational procedures, Docker Compose live deployment, Kubernetes cluster deployment, backup/restore live test, upgrade/rollback live test.
 
@@ -388,7 +401,7 @@ UMBA CODE is **technically qualified and governance-ready** for a controlled, so
 
 | # | Condition | Status | Evidence |
 |---|---|---|---|
-| C1 | Code is stable and verified | ✅ | Last verified code baseline `212f38fb4b` passed 7/7 hosted CI; HEAD `40513835e0` is docs-only on top |
+| C1 | Code is stable and verified | ✅ for docs-only baseline | Last verified code baseline `212f38fb4b` passed 7/7 hosted CI; `4e9fbc92bf` is docs-only on top. Post-Phase-13 code commits are local-verified only. |
 | C2 | Security controls implemented and tested | ✅ | 50 gateway tests pass; SSRF, private-range, redirect, traversal protections in code |
 | C3 | No CRITICAL vulnerabilities | ✅ | 0 CRITICAL in all scans |
 | C4 | HIGH findings documented, not suppressed | ✅ | `SECURITY_VULNERABILITY_REGISTER.md` — 35 dep + 118 container HIGH open |
@@ -405,7 +418,7 @@ UMBA CODE is **technically qualified and governance-ready** for a controlled, so
 | C10 | Risk acceptance for open HIGH findings (D3) | Not yet |
 | C11 | Gateway private-range blocking confirmation (D4) | Not yet |
 | C12 | Acceptance of no independent security review (D5) | Not yet |
-| C13 | Hosted CI re-verification on pilot commit | Blocked — GitHub Actions infrastructure failure |
+| C13 | Hosted CI re-verification on pilot commit | Blocked — GitHub account billing/spending-limit block; owner must fix Billing & plans |
 
 ### Explicit GO / CONDITIONAL GO / NO-GO
 
@@ -418,7 +431,7 @@ The codebase is technically ready: security controls are implemented and tested,
 4. Owner risk acceptance for open HIGH findings (D3)
 5. Owner confirmation of `UMBA_GATEWAY_ALLOW_PRIVATE_RANGES=false` (D4)
 6. Owner acceptance of no independent security review (D5)
-7. Re-triggered hosted CI on the pilot commit once GitHub Actions infrastructure is healthy
+7. Owner resolves GitHub Billing & plans, then re-trigger hosted CI on the selected pilot commit
 
 **No pilot environment will be activated and no evaluator will be granted access until all owner decisions above are recorded.**
 

@@ -31,7 +31,7 @@ Document the security controls relevant to a source-based private pilot, classif
 | Loopback rejection (configurable) | `workspace-url.ts` `isLoopbackAddress` | 127.0.0.0/8, ::1, ::ffff:127.0.0.1; gated by `allowLoopback` | `workspace-url.test.ts` |
 | **RFC1918 private IPv4 rejection** | `workspace-url.ts` `isPrivateAddress` (NEW Phase 6) | 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16; gated by `allowPrivateRanges` | `workspace-url.test.ts` + `proxy.test.ts` |
 | **IPv6 ULA rejection** | `workspace-url.ts` `isPrivateAddress` (NEW Phase 6) | fc00::/7, fd00::/8 | `workspace-url.test.ts` |
-| **DNS rebinding mitigation** | `proxy.ts` + `workspace-url.ts` (NEW Phase 6) | `assertEngineDestination` returns resolved address set; `proxyEngine` re-resolves immediately before fetch; rejects if answers differ | Code review; proxy-level test pattern established |
+| **DNS rebinding + TOCTOU mitigation** | `proxy.ts` + `workspace-url.ts` (Phase 6, closed Phase 13) | `assertEngineDestination` returns the resolved address set; `proxyEngine` re-resolves immediately before fetch, rejects changed answers, then rewrites hostname destinations to a validated IP literal so no third lookup can occur. The original `Host` header is preserved; HTTPS passes the hostname as `tls.serverName` so SNI/certificate validation remains tied to the configured hostname. | `proxy.test.ts` — hostname pinning, Host/SNI preservation, IPv6 literal test; 53 pass / 1 skip total |
 | Redirect refusal | `proxy.ts` | `redirect: "manual"`; 3xx → 502 `workspace_error` | `proxy.test.ts` — redirect → 502 |
 | Request/response size caps | `proxy.ts` `readLimited` | 8 MB JSON, 32 KB error | Code review |
 | Upstream error mapping | `proxy.ts` | 502/503/504 without leaking upstream bodies | `proxy.test.ts` — no "stack trace secret" in response |
@@ -47,28 +47,27 @@ Document the security controls relevant to a source-based private pilot, classif
 | `UMBA_GATEWAY_ALLOW_INSECURE_ENGINES` | `false` | Keep `false` (remote engines require HTTPS) |
 | `UMBA_GATEWAY_TRUST_PROXY` | `false` | Keep `false` (no reverse proxy in pilot) |
 
-### 2.3 Residual SSRF/DNS-rebinding risk (not eliminated)
+### 2.3 Residual SSRF/DNS-rebinding risk
 
-- DNS rebinding window is mitigated but not eliminated: re-resolution happens immediately before fetch, but a very fast DNS change between validation and fetch could still slip through. For pilot, loopback-only engine (`127.0.0.1`) eliminates external DNS risk.
-- Private-range blocking depends on `UMBA_GATEWAY_ALLOW_PRIVATE_RANGES=false` being set by the operator. Default is `true` to avoid breaking existing local setups.
-- No egress network proxy/firewall in pilot; network-level private-range blocking is a production concern (documented gap S5).
+- **Hostname TOCTOU is closed in code (Phase 13):** the outbound URL is rewritten to a DNS-validated IP literal before fetch, so Bun cannot re-resolve the hostname at connection time. Certificate validation still uses the configured hostname via `tls.serverName`, and the original `Host` header is preserved. This relies on Bun's `tls.serverName` support, which is verified locally; Node-compatible clients should be re-validated before adoption.
+- **Pilot topology:** loopback engine `http://127.0.0.1:4096` and gateway on `127.0.0.1:8090`, with `UMBA_GATEWAY_ALLOW_PRIVATE_RANGES=false`, eliminates external DNS and private-network destinations.
+- **Do not confuse this with the Compose gateway stack:** `deploy/compose/compose.gateway.yaml` uses `http://umba-code:4096` on a private Compose network and intentionally leaves private ranges enabled. That stack is not the pilot topology.
+- No egress firewall in pilot; network-level private-range enforcement remains a production hardening item (gap S5).
 
 ---
 
 ## 3. Remaining vulnerability findings (not suppressed)
 
-Source: `docs/SECURITY_VULNERABILITY_REGISTER.md` (updated Phase 6).
+Source: `docs/SECURITY_VULNERABILITY_REGISTER.md` (updated Phase 13).
 
-### Dependency HIGH (35) — open, not suppressed
+### Dependency HIGH (22) — open, not suppressed
 
 | Package | HIGH count | Reachability in pilot | Pilot risk |
 |---|---|---|---|
-| `tar` (node-tar) | 21 | Build-time/release tooling only; not at runtime | Low — pilot does not extract untrusted archives |
-| `undici` (multiple subtrees) | 7 | Outbound HTTP to model providers/engines (not used in pilot without provider keys) | Low — no outbound model fetching in pilot |
-| `sharp` | 3 | Build/test toolchain only | Low — not in server/gateway runtime |
-| `happy-dom` | 2 | Test toolchain only | Low — not in server/gateway runtime |
-| `ws` | 1 | Dev server WebSocket (loopback only in pilot) | Low — loopback only |
-| `zod` | 1 | Schema validation of user input | Low — local pilot, trusted input |
+| `tar` 7.5.24 (via `pacote`) | 21 | Plugin/package installation path only; pilot does not install untrusted plugins or extract untrusted archives | Low — owner risk acceptance D3 pending |
+| `zod` 3.25.76 (via `gitlab-ai-provider`) | 1 | Advisory range `<4.6.6` includes v3, but the vulnerable `$ZodArray`/`handleArrayResult` path is v4-only and the provider imports only the v3 API | Low — range-over-inclusive, unreachable path; D3 pending |
+
+Phase 13 remediated all other workspace HIGH dependencies: `fast-uri`, `undici`, `sharp`, `happy-dom`, `ws`, `node-gyp` subtree `tar`, `@cloudflare/config` `zod`, plus the `.github/release/cf` and `.github/release/wrangler` helper lockfiles. Nothing was suppressed.
 
 ### Container HIGH (118) — open, not suppressed
 
@@ -116,7 +115,7 @@ Source: `docs/SECURITY_VULNERABILITY_REGISTER.md` (updated Phase 6).
 |---|---|
 | D1 | Authorize pilot activation (review `PRIVATE_PILOT_PLAN.md`) |
 | D2 | Confirm evaluator(s) and access scope |
-| D3 | Accept that 35 dependency HIGH + 118 container HIGH findings remain open and unremediated for pilot |
+| D3 | Accept that 22 dependency HIGH (21 `tar`, 1 `zod`) + 118 container HIGH findings remain open after Phase 13 remediation |
 | D4 | Confirm `UMBA_GATEWAY_ALLOW_PRIVATE_RANGES=false` will be set in pilot environment |
 | D5 | Accept that no independent security review has been performed |
 
@@ -127,9 +126,9 @@ Source: `docs/SECURITY_VULNERABILITY_REGISTER.md` (updated Phase 6).
 | Evidence type | Source | Result |
 |---|---|---|
 | Code-level security review | This document | Controls present; gaps documented |
-| Automated gateway tests | `services/gateway/bun test` | 50 pass / 1 skip / 0 fail |
-| Hosted CI `UMBA verify` | Run `49615764844` | 7/7 success |
-| Vulnerability register | `SECURITY_VULNERABILITY_REGISTER.md` | 35 dep HIGH / 118 container HIGH; 0 CRITICAL |
+| Automated gateway tests | `services/gateway/bun test` | 53 pass / 1 skip / 0 fail (206 expects) after Phase 13 |
+| Hosted CI `UMBA verify` | Run `49615764844` | 7/7 success on `212f38fb4b`; later runs blocked by GitHub billing, no code failure |
+| Vulnerability register | `SECURITY_VULNERABILITY_REGISTER.md` | 22 dep HIGH / 118 container HIGH; 0 CRITICAL |
 | Independent security review | — | Not performed (blocked) |
 
 ---
