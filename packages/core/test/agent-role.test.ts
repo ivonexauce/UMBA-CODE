@@ -1,4 +1,5 @@
 import { Effect } from "effect"
+import { describe, expect } from "bun:test"
 import { testEffect } from "./lib/effect"
 import { AgentRole } from "../src/agent-role"
 import { Bus } from "../src/bus"
@@ -14,10 +15,12 @@ describe("AgentRole", () => {
       const roleService = yield* AgentRole.Service
       const binding = yield* roleService.getBinding("engineer")
       expect(binding).toBeDefined()
-      expect(binding.role).toBe("engineer")
-      expect(binding.capabilities).toContain("filesystem")
-      expect(binding.capabilities).toContain("subprocess")
-      expect(binding.capabilities).not.toContain("deploy")
+      if (binding) {
+        expect(binding.role).toBe("engineer")
+        expect(binding.capabilities).toContain("filesystem")
+        expect(binding.capabilities).toContain("subprocess")
+        expect(binding.capabilities).not.toContain("deploy")
+      }
     }))
 
   it.effect("getBinding returns undefined for unknown role", () =>
