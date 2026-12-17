@@ -65,7 +65,7 @@ execute normally.
 | Application functionality | Source-based CLI/engine/gateway, extension, web console, docs and download centre present. Hosted application and core suites pass; live model-backed evaluation remains blocked without provider keys. | **Prepared, not operationally proven** |
 | Architecture | Modular monorepo with clear layering; gateway SSRF/RBAC/proxy controls retained; Phase 22 changed no application runtime code. | **Sound with documented limits** |
 | Code quality | `bun run check` passes (40/40 tasks); hosted application and core suites pass (core: 9,051 tests, 0 fail); Vite upgrade is patch-level with the existing backport patch applied. | **Good** |
-| Security | 0 CRITICAL dependency findings after Vite remediation; 22 dependency HIGH (21 tar, 1 zod) and 118 container HIGH open with dispositions; two historical credential-shaped values unrevoked; secret scanning/push protection disabled; no independent review. | **Not production-ready** |
+| Security | 0 CRITICAL dependency findings after Vite remediation; 22 dependency HIGH (21 tar, 1 zod) and 72 container HIGH (39 engine, 33 gateway) open with dispositions; two historical credential-shaped values unrevoked; secret scanning/push protection disabled; no independent review. | **Not production-ready** |
 | Authentication / authorization | Unchanged: scrypt + constant-time verify, hashed session tokens, CSRF/SameSite/origin checks, RBAC protections, AES-256-GCM secret storage. Gaps: no MFA/SSO/password reset, no session rotation/idle timeout, per-pod rate limiter, mutable audit log. | **Adequate for pilot only** |
 | Data protection | Unchanged: encrypted engine credentials, env `_FILE`/K8s secret volumes, no repository secrets; no DPIA or production data-flow review. | **Pilot-adequate** |
 | Docker / Kubernetes | Non-root runtime image, read-only rootfs, probes, resources, network policies, PDBs, overlays and Helm chart. Hosted image build, Compose fail-closed checks, and kind deployment pass on the Phase 22 commit; no production cluster or backup/restore test. | **Prepared; pilot-level evidence only** |
@@ -92,7 +92,7 @@ execute normally.
 | G8 — pilot exit date/criteria | **Pending** | Not recorded |
 | D1 — activate pilot | **Pending** | No P0–P10 procedure executed |
 | D2 — evaluator identity/scope | **Pending** | No access granted |
-| D3 — accept dependency/container HIGH | **Pending** | 22 dependency HIGH (21 `tar`, 1 `zod`) + 118 container HIGH; no owner risk acceptance |
+| D3 — accept dependency/container HIGH | **Pending** | 22 dependency HIGH (21 `tar`, 1 `zod`) + 72 container HIGH (39 engine, 33 gateway); no owner risk acceptance |
 | D4 — `ALLOW_PRIVATE_RANGES=false` loopback-only pilot | **Pending** | Pilot topology must be agreed |
 | D5 — no independent pentest | **Pending** | Scope prepared; no tester engaged |
 | C7–C12 — residual qualification conditions | **Open** | See [`PHASE9_FINAL_QUALIFICATION_REPORT.md`](PHASE9_FINAL_QUALIFICATION_REPORT.md) |
@@ -174,8 +174,8 @@ the GitHub Actions run history.
    `web-production`; remove admin bypass. Protect release tags.
 4. Decide the open risk items: 21 `tar` HIGH (needs upstream `pacote` support or
    a reviewed extraction patch), 1 `zod` HIGH under `gitlab-ai-provider`,
-   18 moderate / 2 low, and 118 container HIGH (base-image refresh/rescan or
-   written risk acceptance with expiry).
+   18 moderate / 2 low, and 72 container HIGH (39 engine, 33 gateway;
+   base-image refresh/rescan or written risk acceptance with expiry).
 5. Revoke/rotate either historical credential if the provider confirms it is
    real; treat both as exposed.
 6. Complete Sections 2–3 of the owner approval record (G6–G8, D1–D5).
