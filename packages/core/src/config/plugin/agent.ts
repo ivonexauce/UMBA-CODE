@@ -3,9 +3,9 @@ export * as ConfigAgentPlugin from "./agent.js"
 import { define } from "@opencode/plugin/effect/plugin"
 import { Document, Info, type Entry } from "@opencode/schema/config"
 import { ConfigAgent } from "@opencode/schema/config/agent"
+import { Agent } from "@opencode/schema/agent"
 import path from "path"
-import { Effect, Result, SchemaIssue, SchemaParser } from "effect"
-import { Agent } from "../../agent.js"
+import { Effect, Option, Result, Schema, SchemaIssue, SchemaParser } from "effect"
 import { Config } from "../../config.js"
 import { ConfigMarkdown } from "../markdown.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
@@ -31,7 +31,7 @@ const formatIssue = SchemaIssue.makeFormatterDefault()
 type PathAction = FileAccess.ExternalDirectoryAuthorization["action"] | typeof ReadTool.name | typeof EditTool.name
 const agentKeys = new Set(["name", "variant", ...Object.keys(ConfigAgent.Info.fields)])
 // Fields only V2 understands. A file that uses any of them is read as V2, whatever else it contains.
-const nativeKeys = ["permissions", "request", "system", "disabled"]
+const nativeKeys = ["permissions", "request", "system", "disabled", "role"]
 
 export const Plugin = define({
   id: "opencode.config.agent",
@@ -98,6 +98,7 @@ export const Plugin = define({
             if (item.hidden !== undefined) agent.hidden = item.hidden
             if (item.color !== undefined) agent.color = item.color
             if (item.steps !== undefined) agent.steps = item.steps
+            if (item.role !== undefined) agent.role = item.role
             if (item.permissions !== undefined) {
               agent.permissions.push(...expandPermissions(item.permissions, global.home))
             }
@@ -162,18 +163,22 @@ const decode = Effect.fnUntraced(function* (
           .replace(/^(agent|agents|mode|modes)\//, "")
           .replace(/\.md$/, "")
   const body = markdown.content.trim()
-  const keys = Object.keys(markdown.data)
+  // `role` is native, but workforce agents still use legacy `permission`/`temperature` frontmatter. Keep role out of
+  // the legacy decoder's rest bucket so it is not forwarded as a model request field.
+  const { role: roleValue, ...frontmatter } = markdown.data
+  const keys = Object.keys(frontmatter)
   const unsupported = keys.filter((key) => !agentKeys.has(key))
   const legacy = unsupported.length > 0 && !keys.some((key) => nativeKeys.includes(key))
   if (!legacy && unsupported.length > 0)
     yield* Effect.logWarning("ignored unsupported agent fields", { path: file.filepath, fields: unsupported })
+  const role = Option.getOrUndefined(Schema.decodeUnknownOption(Agent.Role)(roleValue))
   // Native files join a legacy model + variant without sending request/permissions through migration.
   const decoded = legacy
     ? Result.map(
-        decodeLegacyAgent({ name, ...markdown.data, prompt: body }, { errors: "all" }),
+        decodeLegacyAgent({ name, ...frontmatter, prompt: body }, { errors: "all" }),
         ConfigMigrateV1.migrateAgent,
       )
-    : decodeAgent({ ...ConfigMarkdown.joinLegacyVariant(markdown.data), system: body }, { errors: "all" })
+    : decodeAgent({ ...ConfigMarkdown.joinLegacyVariant(frontmatter), system: body }, { errors: "all" })
   if (Result.isFailure(decoded)) {
     yield* Effect.logWarning("agent file skipped", {
       filepath: file.filepath,
@@ -187,7 +192,11 @@ const decode = Effect.fnUntraced(function* (
     ...rule,
     action: ConfigMigrateV1.renamedTool(rule.action),
   }))
-  const agent = permissions ? ConfigAgent.Info.make({ ...decoded.success, permissions }) : decoded.success
+  const agent = ConfigAgent.Info.make({
+    ...decoded.success,
+    ...(permissions ? { permissions } : {}),
+    ...(role === undefined ? {} : { role }),
+  })
   const info = Info.make({
     agents: { [name]: file.primary ? ConfigAgent.Info.make({ ...agent, mode: "primary" }) : agent },
   })

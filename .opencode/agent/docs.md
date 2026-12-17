@@ -1,6 +1,7 @@
 ---
 description: Writes and reviews UMBA CODE documentation while preserving technical identifiers
 mode: all
+role: docs
 temperature: 0.2
 permission:
   edit:

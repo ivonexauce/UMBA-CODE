@@ -56,6 +56,20 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
         );
       `)
       yield* tx.run(`
+        CREATE TABLE \`audit\` (
+          \`id\` text PRIMARY KEY,
+          \`actor_id\` text NOT NULL,
+          \`actor_role\` text,
+          \`action\` text NOT NULL,
+          \`target\` text NOT NULL,
+          \`effect\` text NOT NULL,
+          \`reason\` text,
+          \`metadata\` text,
+          \`time_created\` integer NOT NULL,
+          \`time_updated\` integer NOT NULL
+        );
+      `)
+      yield* tx.run(`
         CREATE TABLE \`automation\` (
           \`id\` text PRIMARY KEY,
           \`project_id\` text NOT NULL,
@@ -133,6 +147,24 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
           \`connector_id\` text,
           \`method_id\` text,
           \`active\` integer,
+          \`time_created\` integer NOT NULL,
+          \`time_updated\` integer NOT NULL
+        );
+      `)
+      yield* tx.run(`
+        CREATE TABLE \`delegation\` (
+          \`id\` text PRIMARY KEY,
+          \`title\` text NOT NULL,
+          \`description\` text NOT NULL,
+          \`delegator_id\` text NOT NULL,
+          \`delegatee_id\` text NOT NULL,
+          \`role\` text NOT NULL,
+          \`state\` text NOT NULL,
+          \`result\` text,
+          \`error\` text,
+          \`created_at\` integer NOT NULL,
+          \`updated_at\` integer NOT NULL,
+          \`completed_at\` integer,
           \`time_created\` integer NOT NULL,
           \`time_updated\` integer NOT NULL
         );
@@ -237,6 +269,21 @@ const schema: Omit<DatabaseMigration.Imperative, "id"> = {
           \`time_archived\` integer,
           \`sandboxes\` text NOT NULL,
           \`commands\` text
+        );
+      `)
+      yield* tx.run(`
+        CREATE TABLE \`qc_verification\` (
+          \`id\` text PRIMARY KEY,
+          \`task_id\` text NOT NULL UNIQUE,
+          \`submitter_id\` text NOT NULL,
+          \`evidence_refs\` text DEFAULT '[]' NOT NULL,
+          \`status\` text DEFAULT 'pending' NOT NULL,
+          \`reviewer_id\` text,
+          \`decision\` text,
+          \`reason\` text,
+          \`reviewed_at\` integer,
+          \`time_created\` integer NOT NULL,
+          \`time_updated\` integer NOT NULL
         );
       `)
       yield* tx.run(`

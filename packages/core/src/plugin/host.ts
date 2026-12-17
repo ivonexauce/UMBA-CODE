@@ -8,7 +8,9 @@ import { ServerConfig } from "@opencode/schema/mcp"
 import { App } from "../app.js"
 import { Clock, Effect, Schema, Stream } from "effect"
 import { Agent } from "../agent.js"
+import { AgentRole } from "../agent-role.js"
 import { Artifact } from "../artifact.js"
+import { QC } from "../qc.js"
 import { AISDK } from "../aisdk.js"
 import { Automation } from "../automation.js"
 import { Command } from "../command.js"
@@ -733,6 +735,7 @@ export const make = Effect.fn("PluginHost.make")(function* (plugin: Pick<Interfa
 export const requirements = LayerNode.group([
   App.node,
   Agent.node,
+  AgentRole.node,
   Artifact.node,
   AISDK.node,
   Automation.node,
@@ -756,6 +759,7 @@ export const requirements = LayerNode.group([
   WorktreeStrategies.node,
   Generate.node,
   Permission.node,
+  QC.node,
   PluginHooks.node,
   Session.node,
   InstructionEntry.node,

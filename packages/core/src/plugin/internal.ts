@@ -7,7 +7,9 @@ import { httpClient, httpFetch } from "@opencode/util/effect/app-node-platform"
 import { AppProcess } from "@opencode/util/process"
 import { Context, Effect, Scope } from "effect"
 import { Agent } from "../agent.js"
+import { AgentRole } from "../agent-role.js"
 import { App } from "../app.js"
+import { QC } from "../qc.js"
 import { Artifact } from "../artifact.js"
 import { BlobStore } from "../blob-store.js"
 import { Model } from "../model.js"
@@ -139,6 +141,7 @@ import { WellKnownPlugin } from "../wellknown/plugin.js"
 
 const nodes = [
   Agent.node,
+  AgentRole.node,
   // Activation clears the ambient context, so built-ins see the configured build channel only through this.
   App.node,
   Artifact.node,
@@ -180,6 +183,7 @@ const nodes = [
   Mcp.node,
   Npm.node,
   Permission.node,
+  QC.node,
   Form.node,
   ProviderRefresh.node,
   Reference.node,

@@ -19,6 +19,12 @@ export type Name = typeof Name.Type
 export const Color = Schema.String.annotate({ identifier: "Agent.Color" })
 export type Color = typeof Color.Type
 
+/** UMBA engineering role. Absent means a legacy agent with no workforce capability enforcement. */
+export const Role = Schema.Literals(["architect", "engineer", "reviewer", "operator", "security", "docs"]).annotate({
+  identifier: "Agent.Role",
+})
+export type Role = typeof Role.Type
+
 export interface Info extends Schema.Schema.Type<typeof Info> {}
 export const Info = Schema.Struct({
   id: ID,
@@ -41,6 +47,7 @@ export const Info = Schema.Struct({
   color: Color.pipe(optional),
   steps: PositiveInt.pipe(optional),
   permissions: Permission.Ruleset,
+  role: Role.pipe(optional),
 })
   .annotate({ identifier: "Agent.Info" })
   .pipe(

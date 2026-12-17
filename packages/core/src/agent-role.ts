@@ -5,39 +5,31 @@ import { Context, Effect, Layer, Schema } from "effect"
 import { State } from "./state.js"
 
 /**
- * UMBA engineering roles. Each role maps to a bounded set of tool capabilities
- * that agents with that role may use. Agents cannot escalate beyond their
- * declared capabilities.
+ * UMBA engineering roles. Every workforce agent declares exactly one role; the
+ * role binding is the sole source of its capabilities. Roles cannot escalate
+ * themselves: only the immutable bindings below (replaced at boot, never by an
+ * agent) decide what a role may do.
  */
-export const Role = Schema.Literals([
-  "architect",
-  "engineer",
-  "reviewer",
-  "operator",
-  "security",
-  "docs",
-])
+export const Role = Schema.Literals(["architect", "engineer", "reviewer", "operator", "security", "docs"])
 export type Role = typeof Role.Type
 
 /**
- * Declared capabilities. A plugin or tool must declare the capabilities it
- * requires before it can be granted to an agent. Agents cannot use undeclared
- * capabilities.
+ * The six runtime-enforced capabilities. Read and write are deliberately
+ * separate so a read-only reviewer cannot acquire write access by accident.
+ * `deployment:request` authorizes preparation of a deployment request, never
+ * execution of a deployment.
  */
 export const Capability = Schema.Literals([
-  "network",
-  "filesystem",
-  "subprocess",
-  "deploy",
-  "admin",
+  "filesystem:read",
+  "filesystem:write",
+  "terminal:execute",
+  "network:access",
+  "project:manage",
+  "deployment:request",
 ])
 export type Capability = typeof Capability.Type
 
-/**
- * Role-to-tool binding. Each role declares the capabilities it is authorized
- * to use. The mapping is immutable after registration to prevent privilege
- * escalation.
- */
+/** Immutable role-to-capability binding. */
 export const RoleBinding = Schema.Struct({
   role: Role,
   capabilities: Schema.Array(Capability),
@@ -89,44 +81,129 @@ export const ReviewEvent = Schema.Struct({
 export type ReviewEvent = typeof ReviewEvent.Type
 
 /**
- * Default role-to-tool bindings. Each role is bounded to the capabilities it
- * legitimately needs. No role includes "deploy" or "admin" by default — those
- * require explicit owner authorization.
+ * Default bindings. No role includes `deployment:request` except the operator,
+ * and even that only prepares a request. Reviewer, architect and security are
+ * read-only by construction: none of them has `filesystem:write` or
+ * `terminal:execute`.
  */
 export const DEFAULT_ROLE_BINDINGS: readonly RoleBinding[] = [
   {
     role: "architect",
-    capabilities: ["network", "filesystem"],
-    description: "Plans and decomposes engineering work. Reads files and fetches references; cannot write, deploy, or administer.",
+    capabilities: ["filesystem:read", "network:access"],
+    description: "Plans and decomposes work. Reads code and fetches references; cannot write or execute.",
   },
   {
     role: "engineer",
-    capabilities: ["filesystem", "subprocess"],
-    description: "Implements agreed work and runs the local test loop. Can write files and run commands; cannot deploy or administer.",
+    capabilities: ["filesystem:read", "filesystem:write", "terminal:execute"],
+    description: "Implements work and runs the local test loop; cannot deploy or administer.",
   },
   {
     role: "reviewer",
-    capabilities: ["filesystem", "network"],
-    description: "Reviews diffs for correctness, tests, security and licence risk. Can read files and fetch references; cannot write, deploy, or administer.",
+    capabilities: ["filesystem:read", "network:access"],
+    description: "Independently reviews implementation, tests and evidence; cannot write or execute.",
   },
   {
     role: "operator",
-    capabilities: ["network"],
-    description: "Prepares deployment requests and reads runtime state. Can read runtime state; cannot deploy, write, or administer.",
+    capabilities: ["filesystem:read", "network:access", "project:manage", "deployment:request"],
+    description: "Prepares deployment requests and reads runtime state; cannot write files or execute commands.",
   },
   {
     role: "security",
-    capabilities: ["filesystem", "network"],
-    description: "Audits code and configuration for security risk. Can read files and fetch references; cannot write, deploy, or administer.",
+    capabilities: ["filesystem:read", "network:access"],
+    description: "Independently audits security evidence; cannot write or execute.",
   },
   {
     role: "docs",
-    capabilities: ["filesystem", "network"],
-    description: "Writes and reviews documentation. Can read and write documentation files; cannot deploy or administer.",
+    capabilities: ["filesystem:read", "filesystem:write"],
+    description: "Writes and reviews documentation; cannot execute commands or request deployment.",
   },
 ] as const
 
-/** Agent role registry state. */
+/**
+ * Every registered tool maps to exactly one capability. A tool absent from this
+ * map is denied when a role is enforced (deny by default). Keys are effective
+ * tool names (`namespace_name`, with dots normalized to underscores), which is
+ * the same identity the registry uses.
+ */
+export const TOOL_CAPABILITIES: Readonly<Record<string, Capability>> = {
+  read: "filesystem:read",
+  glob: "filesystem:read",
+  grep: "filesystem:read",
+  cd: "filesystem:read",
+  classify: "filesystem:read",
+  opencode_artifact_read: "filesystem:read",
+  opencode_list_mcp_resources: "filesystem:read",
+  opencode_read_mcp_resource: "filesystem:read",
+  opencode_list_mcp_events: "filesystem:read",
+  opencode_session_read: "filesystem:read",
+  opencode_session_search: "filesystem:read",
+  opencode_session_models: "filesystem:read",
+  machine_list: "filesystem:read",
+
+  write: "filesystem:write",
+  edit: "filesystem:write",
+  patch: "filesystem:write",
+  opencode_artifact_create: "filesystem:write",
+  opencode_artifact_update: "filesystem:write",
+  opencode_artifact_delete: "filesystem:write",
+
+  shell: "terminal:execute",
+  execute: "terminal:execute",
+
+  webfetch: "network:access",
+  websearch: "network:access",
+  generate_image: "network:access",
+  generate_video: "network:access",
+
+  subagent: "project:manage",
+  automation_create: "project:manage",
+  automation_update: "project:manage",
+  automation_list: "project:manage",
+  automation_pause: "project:manage",
+  automation_resume: "project:manage",
+  automation_delete: "project:manage",
+  opencode_session_create: "project:manage",
+  opencode_session_prompt: "project:manage",
+  opencode_session_rename: "project:manage",
+  opencode_session_move: "project:manage",
+  opencode_session_interrupt: "project:manage",
+  opencode_session_worktree_create: "project:manage",
+  opencode_session_worktree_list: "project:manage",
+  opencode_session_worktree_remove: "project:manage",
+  machine_copy: "project:manage",
+  machine_move: "project:manage",
+  machine_forward: "project:manage",
+  machine_unforward: "project:manage",
+  todowrite: "project:manage",
+  question: "project:manage",
+  skill: "project:manage",
+  cancel: "project:manage",
+  wait: "project:manage",
+  request_secret: "project:manage",
+} as const
+
+/** Resolve the capability a tool requires. Unknown tools return undefined and are denied. */
+export const capabilityForTool = (name: string): Capability | undefined => TOOL_CAPABILITIES[name]
+
+/** Reason an authorization check failed. */
+export const AuthorizationReason = Schema.Literals([
+  "capability_not_granted",
+  "tool_not_mapped",
+])
+export type AuthorizationReason = typeof AuthorizationReason.Type
+
+/** Structured, machine-readable failure returned at the tool execution boundary. */
+export class UnauthorizedCapabilityError extends Schema.TaggedError<UnauthorizedCapabilityError>()(
+  "AgentRole.UnauthorizedCapabilityError",
+  {
+    agent: Schema.String,
+    role: Role,
+    tool: Schema.String,
+    capability: Schema.Union([Capability, Schema.Null]),
+    reason: AuthorizationReason,
+  },
+) {}
+
 type RoleState = {
   readonly bindings: Map<Role, RoleBinding>
 }
@@ -135,8 +212,17 @@ export interface Interface {
   readonly getBinding: (role: Role) => Effect.Effect<RoleBinding | undefined>
   readonly canUse: (role: Role, capability: Capability) => Effect.Effect<boolean>
   readonly canUseAll: (role: Role, capabilities: readonly Capability[]) => Effect.Effect<boolean>
-  readonly assertCanUse: (role: Role, capability: Capability) => Effect.Effect<void, Error>
-  readonly assertCanUseAll: (role: Role, capabilities: readonly Capability[]) => Effect.Effect<void, Error>
+  readonly assertCanUse: (role: Role, capability: Capability) => Effect.Effect<void, UnauthorizedCapabilityError>
+  readonly assertCanUseAll: (
+    role: Role,
+    capabilities: readonly Capability[],
+  ) => Effect.Effect<void, UnauthorizedCapabilityError>
+  /** Deny-by-default tool check used by the real execution boundary. */
+  readonly assertCanUseTool: (input: {
+    readonly agent: string
+    readonly role: Role
+    readonly tool: string
+  }) => Effect.Effect<Capability, UnauthorizedCapabilityError>
 }
 
 /** Agent role service. Provides role-to-tool binding lookup and capability enforcement. */
@@ -146,9 +232,7 @@ const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const bindings = new Map<Role, RoleBinding>()
-    for (const binding of DEFAULT_ROLE_BINDINGS) {
-      bindings.set(binding.role, binding)
-    }
+    for (const binding of DEFAULT_ROLE_BINDINGS) bindings.set(binding.role, binding)
 
     const state = State.create<RoleState, {
       readonly bind: (binding: RoleBinding) => void
@@ -166,63 +250,77 @@ const layer = Layer.effect(
       }),
     })
 
-    /** Look up the binding for a role. Returns undefined if the role is unknown. */
     const getBinding = (role: Role): Effect.Effect<RoleBinding | undefined> =>
       Effect.succeed(state.get().bindings.get(role))
 
-    /** Check whether a role is authorized to use a capability. */
+    const authorized = (role: Role, capability: Capability) =>
+      (state.get().bindings.get(role)?.capabilities ?? []).includes(capability)
+
     const canUse = (role: Role, capability: Capability): Effect.Effect<boolean> =>
-      Effect.gen(function* () {
-        const binding = state.get().bindings.get(role)
-        if (!binding) return false
-        return binding.capabilities.includes(capability)
-      })
+      Effect.succeed(authorized(role, capability))
 
-    /** Check whether a role is authorized to use all of a set of capabilities. */
-    const canUseAll = (
-      role: Role,
-      capabilities: readonly Capability[],
-    ): Effect.Effect<boolean> =>
-      Effect.gen(function* () {
-        for (const capability of capabilities) {
-          const allowed = yield* canUse(role, capability)
-          if (!allowed) return false
-        }
-        return true
-      })
+    const canUseAll = (role: Role, capabilities: readonly Capability[]): Effect.Effect<boolean> =>
+      Effect.succeed(capabilities.every((capability) => authorized(role, capability)))
 
-    /** Assert that a role is authorized to use a capability. Throws if not. */
-    const assertCanUse = (role: Role, capability: Capability): Effect.Effect<void, Error> =>
-      Effect.gen(function* () {
-        const allowed = yield* canUse(role, capability)
-        if (!allowed) {
-          return yield* Effect.fail(
-            new Error(`Role "${role}" is not authorized to use capability "${capability}"`),
+    const assertCanUse = (role: Role, capability: Capability): Effect.Effect<void, UnauthorizedCapabilityError> =>
+      authorized(role, capability)
+        ? Effect.void
+        : Effect.fail(
+            new UnauthorizedCapabilityError({
+              agent: role,
+              role,
+              tool: "*",
+              capability,
+              reason: "capability_not_granted",
+            }),
           )
-        }
-      })
 
-    /** Assert that a role is authorized to use all of a set of capabilities. */
     const assertCanUseAll = (
       role: Role,
       capabilities: readonly Capability[],
-    ): Effect.Effect<void, Error> =>
-      Effect.gen(function* () {
-        const allowed = yield* canUseAll(role, capabilities)
-        if (!allowed) {
-          return yield* Effect.fail(
-            new Error(`Role "${role}" is not authorized to use capabilities: ${capabilities.join(", ")}`),
+    ): Effect.Effect<void, UnauthorizedCapabilityError> =>
+      capabilities.every((capability) => authorized(role, capability))
+        ? Effect.void
+        : Effect.fail(
+            new UnauthorizedCapabilityError({
+              agent: role,
+              role,
+              tool: "*",
+              capability: capabilities.find((item) => !authorized(role, item)) ?? null,
+              reason: "capability_not_granted",
+            }),
           )
-        }
-      })
 
-    return Service.of({
-      getBinding,
-      canUse,
-      canUseAll,
-      assertCanUse,
-      assertCanUseAll,
-    })
+    const assertCanUseTool = (input: {
+      readonly agent: string
+      readonly role: Role
+      readonly tool: string
+    }): Effect.Effect<Capability, UnauthorizedCapabilityError> => {
+      const capability = capabilityForTool(input.tool)
+      if (capability === undefined)
+        return Effect.fail(
+          new UnauthorizedCapabilityError({
+            agent: input.agent,
+            role: input.role,
+            tool: input.tool,
+            capability: null,
+            reason: "tool_not_mapped",
+          }),
+        )
+      return authorized(input.role, capability)
+        ? Effect.succeed(capability)
+        : Effect.fail(
+            new UnauthorizedCapabilityError({
+              agent: input.agent,
+              role: input.role,
+              tool: input.tool,
+              capability,
+              reason: "capability_not_granted",
+            }),
+          )
+    }
+
+    return Service.of({ getBinding, canUse, canUseAll, assertCanUse, assertCanUseAll, assertCanUseTool })
   }),
 )
 

@@ -1,6 +1,7 @@
 ---
 description: Implements changes and runs the local test loop without publishing anything
 mode: all
+role: engineer
 temperature: 0.1
 permission:
   edit: allow

@@ -32,7 +32,9 @@ import { Identifier } from "@opencode/schema/identifier"
 import { isRecord } from "@opencode/util/record"
 import { Context, Effect, Exit, Layer, Option, Ref, Result, Schema, SchemaIssue, Stream, Types } from "effect"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
-import type { Agent } from "./agent.js"
+import { Agent } from "./agent.js"
+import { AgentRole } from "./agent-role.js"
+import { Audit } from "./audit.js"
 import { App } from "./app.js"
 import { Bus } from "./bus.js"
 import type { CodeModeAgents } from "./codemode/agents.js"
@@ -312,6 +314,68 @@ const layer = Layer.effect(
         "gen_ai.agent.name": context.agent,
       })
 
+    // Server-side capability enforcement at the real execution boundary. Deny by default: an unmapped tool, or a
+    // tool whose capability the agent's role does not grant, is rejected before it runs. Agents without a declared
+    // role (legacy agents) are not enforced, so existing behaviour is unchanged when no role service is present.
+    const authorize = Effect.fnUntraced(function* (
+      tool: Tool.Info,
+      name: string,
+      context: Call,
+    ) {
+      const agentRole = Option.getOrUndefined(yield* Effect.serviceOption(AgentRole.Service))
+      if (agentRole === undefined) return
+      const capability = AgentRole.capabilityForTool(name)
+      const agentService = Option.getOrUndefined(yield* Effect.serviceOption(Agent.Service))
+      let role: AgentRole.Role | undefined
+      if (agentService !== undefined) {
+        const info = yield* agentService.get(context.agent)
+        role = info?.role
+      }
+      if (role === undefined) return
+      const audit = Option.getOrUndefined(yield* Effect.serviceOption(Audit.Service))
+      const auditRecord = (effect: "allow" | "deny", reason: string, capability: AgentRole.Capability | null) =>
+        audit === undefined
+          ? Effect.void
+          : audit.add({
+              actorID: context.agent,
+              actorRole: role,
+              action: "tool.execute",
+              target: name,
+              effect,
+              reason,
+              metadata: { tool: name, capability },
+            })
+      const deny = (message: string, reason: AgentRole.AuthorizationReason) =>
+        Effect.gen(function* () {
+          yield* auditRecord(
+            "deny",
+            reason,
+            capability === undefined ? null : capability,
+          )
+          const afterEvent: PluginHooks.Domains["tool"]["execute.after"] = {
+            ...hookEvent(name, tool, undefined, context),
+            status: "error",
+            error: new Tool.Error({ message }),
+          }
+          yield* hooks.trigger("tool", "execute.after", afterEvent)
+          return yield* Effect.fail(new Tool.Error({ message }))
+        })
+      if (capability === undefined) {
+        return yield* deny(
+          `Tool "${name}" is not authorized for role "${role}": no capability mapping`,
+          "tool_not_mapped",
+        )
+      }
+      const granted = yield* agentRole.canUse(role, capability)
+      if (!granted) {
+        return yield* deny(
+          `Tool "${name}" is not authorized for role "${role}": capability "${capability}" not granted`,
+          "capability_not_granted",
+        )
+      }
+      yield* auditRecord("allow", `granted capability ${capability}`, capability)
+    })
+
     const executeTool = Effect.fn("Tool.execute")(function* (
       tool: Tool.Info,
       name: string,
@@ -320,6 +384,7 @@ const layer = Layer.effect(
       reachable: ReadonlyMap<string, Tool.Info>,
     ) {
       yield* annotateCall(name, context.id, context)
+      yield* authorize(tool, name, context)
       const phases = Tool.durablePhases(tool.execute)
       // Only execute saves its run ID on the running part for a restarted server to wait on; any other durable call
       // runs the durable execute itself, which always cancels on failure.

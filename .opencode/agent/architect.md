@@ -1,6 +1,7 @@
 ---
 description: Plans and decomposes engineering work into verifiable steps before code changes
 mode: all
+role: architect
 temperature: 0.1
 permission:
   edit: deny

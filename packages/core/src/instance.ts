@@ -1,5 +1,6 @@
 import { Context, Effect, Layer } from "effect"
 import { Agent } from "./agent.js"
+import { AgentRole } from "./agent-role.js"
 import { BlobStore } from "./blob-store.js"
 import { App } from "./app.js"
 import { Artifact } from "./artifact.js"
@@ -35,6 +36,7 @@ import { ModelResolver } from "./model-resolver.js"
 import { Mcp } from "./mcp/index.js"
 import { Permission } from "./permission.js"
 import { Plugin } from "./plugin.js"
+import { QC } from "./qc.js"
 import { PluginHooks } from "./plugin/hooks.js"
 import { ProviderRefresh } from "./plugin/provider/refresh.js"
 import { InstancePlugins } from "./plugin/instance.js"
@@ -77,6 +79,7 @@ const nodes = [
   Config.node,
   Flag.node,
   Agent.node,
+  AgentRole.node,
   Artifact.node,
   Command.node,
   Reference.node,
@@ -107,6 +110,7 @@ const nodes = [
   Formatter.node,
   Mcp.node,
   Permission.node,
+  QC.node,
   Tool.node,
   CodeModeSnapshotSweep.node,
   CodeModeWarmup.node,

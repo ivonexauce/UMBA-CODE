@@ -1,6 +1,7 @@
 ---
 description: Audits code and configuration for security risk and produces fix guidance
 mode: all
+role: security
 temperature: 0.1
 permission:
   edit: deny

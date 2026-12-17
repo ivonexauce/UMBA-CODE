@@ -1,6 +1,7 @@
 ---
 description: Reviews diffs for correctness, tests, security and licence risk without editing
 mode: all
+role: reviewer
 temperature: 0.1
 permission:
   edit: deny

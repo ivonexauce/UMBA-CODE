@@ -1,6 +1,7 @@
 ---
 description: Prepares deployment requests and reads runtime state; never approves or applies them
 mode: all
+role: operator
 temperature: 0.1
 permission:
   edit: deny
