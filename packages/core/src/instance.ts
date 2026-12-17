@@ -35,6 +35,7 @@ import { FileAccess } from "./file-access.js"
 import { ModelResolver } from "./model-resolver.js"
 import { Mcp } from "./mcp/index.js"
 import { Permission } from "./permission.js"
+import { Delegation } from "./delegation.js"
 import { Plugin } from "./plugin.js"
 import { QC } from "./qc.js"
 import { PluginHooks } from "./plugin/hooks.js"
@@ -111,6 +112,7 @@ const nodes = [
   Mcp.node,
   Permission.node,
   QC.node,
+  Delegation.node,
   Tool.node,
   CodeModeSnapshotSweep.node,
   CodeModeWarmup.node,

@@ -3,12 +3,13 @@ export * as Delegation from "./delegation.js"
 import { randomUUID } from "node:crypto"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, Effect, Layer, Option, Schema, Stream } from "effect"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { ephemeral } from "@opencode/schema/event"
 import { optional } from "@opencode/schema/schema"
 import { AgentRole } from "./agent-role.js"
 import { Agent } from "./agent.js"
 import { Audit } from "./audit.js"
+import { AuditTable } from "./audit/sql.js"
 import { Bus } from "./bus.js"
 import { Database } from "./database/database.js"
 import { DelegationTable } from "./delegation/sql.js"
@@ -76,6 +77,11 @@ const validTransitions: ReadonlyMap<AgentRole.DelegationState, readonly AgentRol
 const terminalStates: ReadonlySet<AgentRole.DelegationState> = new Set(["rejected", "deployed", "failed", "cancelled"])
 
 const isTerminal = (state: AgentRole.DelegationState) => terminalStates.has(state)
+
+/** Raised inside a transition transaction when the compare-and-set update matches no row (concurrent change). */
+class TransitionConflict extends Error {
+  readonly _tag = "TransitionConflict"
+}
 
 export interface Interface {
   readonly createTask: (input: {
@@ -162,7 +168,46 @@ const layer = Layer.effect(
     const isDelegator = (task: TaskRow, actorId: string) => task.delegator_id === actorId
     const isDelegatee = (task: TaskRow, actorId: string) => task.delegatee_id === actorId
 
-    /** Persist a state transition and emit durable audit + ephemeral bus events. `extra` overwrites result/error/completed_at. */
+    const auditDeny = (
+      action: string,
+      taskId: string,
+      actorId: string,
+      actorRoleValue: AgentRole.Role | undefined,
+      reason: string,
+      metadata?: Record<string, unknown>,
+    ) =>
+      audit === undefined
+        ? Effect.void
+        : audit
+            .add({
+              actorID: actorId,
+              actorRole: actorRoleValue ?? null,
+              action,
+              target: taskId,
+              effect: "deny",
+              reason,
+              metadata,
+            })
+            .pipe(Effect.asVoid)
+
+    const deny = (
+      message: string,
+      action: string,
+      taskId: string,
+      actorId: string,
+      actorRoleValue: AgentRole.Role | undefined,
+      metadata?: Record<string, unknown>,
+    ): Effect.Effect<never, Error> =>
+      Effect.gen(function* () {
+        yield* auditDeny(action, taskId, actorId, actorRoleValue, message, metadata)
+        return yield* Effect.fail(new Error(message))
+      })
+
+    /**
+     * Persist a state transition atomically. The conditional update only matches the row in the state we validated,
+     * so two concurrent transitions from the same state cannot both succeed (duplicate operation protection). The
+     * durable audit row is written in the same transaction as the state change, so state and audit cannot diverge.
+     */
     const persistTransition = (
       task: TaskRow,
       toState: AgentRole.DelegationState,
@@ -170,7 +215,7 @@ const layer = Layer.effect(
       actorId: string,
       actorRoleValue: AgentRole.Role | undefined,
       extra: Partial<Pick<TaskRow, "result" | "error" | "completed_at">>,
-    ) =>
+    ): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const now = Date.now()
         const updates: {
@@ -182,12 +227,64 @@ const layer = Layer.effect(
         } = { state: toState, updated_at: now, ...extra }
         // A non-null reason on a non-implementation transition is recorded as the task error/reason.
         if (reason !== null && toState !== "implemented") updates.error = reason
+
         yield* db
-          .update(DelegationTable)
-          .set(updates)
-          .where(eq(DelegationTable.id, task.id))
-          .run()
-          .pipe(Effect.orDie)
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const updated = yield* tx
+                .update(DelegationTable)
+                .set(updates)
+                .where(and(eq(DelegationTable.id, task.id), eq(DelegationTable.state, task.state)))
+                .returning({ id: DelegationTable.id })
+                .get()
+                .pipe(Effect.orDie)
+              if (!updated)
+                return yield* Effect.fail(
+                  new TransitionConflict(
+                    `Task ${task.id} transition aborted: state changed concurrently from "${task.state}"`,
+                  ),
+                )
+              if (audit !== undefined)
+                yield* tx
+                  .insert(AuditTable)
+                  .values({
+                    id: Audit.ID.create(),
+                    actor_id: actorId,
+                    actor_role: actorRoleValue ?? null,
+                    action: "delegation.transition",
+                    target: task.id,
+                    effect: "allow",
+                    reason,
+                    metadata: {
+                      taskId: task.id,
+                      fromState: task.state,
+                      toState,
+                      delegatorId: task.delegator_id,
+                      delegateeId: task.delegatee_id,
+                    },
+                  })
+                  .run()
+                  .pipe(Effect.orDie)
+            }),
+          )
+          .pipe(
+            Effect.catch((error) =>
+              error instanceof TransitionConflict
+                ? auditDeny(
+                    "delegation.transition",
+                    task.id,
+                    actorId,
+                    actorRoleValue,
+                    error.message,
+                    { taskId: task.id, fromState: task.state, toState, concurrentConflict: true },
+                  ).pipe(Effect.andThen(Effect.fail(new Error(error.message))))
+                : Effect.fail(
+                    error instanceof Error
+                      ? error
+                      : new Error(`Delegation transition failed: ${String(error)}`),
+                  ),
+            ),
+          )
 
         const event: AgentRole.DelegationEvent = {
           id: randomUUID(),
@@ -199,27 +296,6 @@ const layer = Layer.effect(
           reason,
           timestamp: now,
         }
-
-        const auditInput =
-          audit === undefined
-            ? Effect.void
-            : audit.add({
-                actorID: actorId,
-                actorRole: actorRoleValue ?? null,
-                action: "delegation.transition",
-                target: task.id,
-                effect: "allow",
-                reason,
-                metadata: {
-                  taskId: task.id,
-                  fromState: task.state,
-                  toState,
-                  delegatorId: task.delegator_id,
-                  delegateeId: task.delegatee_id,
-                },
-              })
-        yield* auditInput
-
         yield* bus.publish(DelegationTransitioned, event)
       })
 
@@ -235,38 +311,74 @@ const layer = Layer.effect(
         return row
       })
 
-    const requireNonTerminal = (task: TaskRow): Effect.Effect<TaskRow, Error> =>
+    const requireNonTerminal = (
+      task: TaskRow,
+      actorId: string,
+      role: AgentRole.Role | undefined,
+    ): Effect.Effect<TaskRow, Error> =>
       Effect.gen(function* () {
         if (isTerminal(task.state))
-          return yield* Effect.fail(new Error(`Task ${task.id} is in terminal state "${task.state}"`))
+          return yield* deny(
+            `Task ${task.id} is in terminal state "${task.state}"`,
+            "delegation.transition",
+            task.id,
+            actorId,
+            role,
+            { taskId: task.id, fromState: task.state },
+          )
         return task
       })
 
     const requireTransition = (
       task: TaskRow,
       toState: AgentRole.DelegationState,
+      actorId: string,
+      role: AgentRole.Role | undefined,
     ): Effect.Effect<TaskRow, Error> =>
       Effect.gen(function* () {
-        const allowed = validTransitions.get(task.state) ?? []
-        if (!allowed.includes(toState)) {
-          return yield* Effect.fail(
-            new Error(`Invalid transition from "${task.state}" to "${toState}" for task ${task.id}`),
+        if (task.state === toState)
+          return yield* deny(
+            `Task ${task.id} is already in state "${toState}" (duplicate transition)`,
+            "delegation.transition",
+            task.id,
+            actorId,
+            role,
+            { taskId: task.id, fromState: task.state, toState },
           )
-        }
+        const allowed = validTransitions.get(task.state) ?? []
+        if (!allowed.includes(toState))
+          return yield* deny(
+            `Invalid transition from "${task.state}" to "${toState}" for task ${task.id}`,
+            "delegation.transition",
+            task.id,
+            actorId,
+            role,
+            { taskId: task.id, fromState: task.state, toState },
+          )
         return task
       })
 
     const requireActor = (
       task: TaskRow,
       actorId: string,
+      role: AgentRole.Role | undefined,
       predicate: (task: TaskRow, actorId: string, actorRoleValue: AgentRole.Role | undefined) => boolean,
-    ): Effect.Effect<AgentRole.Role | undefined, Error> =>
+    ): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
-        const role = yield* actorRole(actorId)
-        if (!predicate(task, actorId, role)) {
-          return yield* Effect.fail(new Error(`Actor ${actorId} is not authorized for task ${task.id}`))
-        }
-        return role
+        if (predicate(task, actorId, role)) return
+        yield* deny(
+          `Actor ${actorId}${role === undefined ? "" : ` (role ${role})`} is not authorized for task ${task.id}`,
+          "delegation.authorize",
+          task.id,
+          actorId,
+          role,
+          {
+            taskId: task.id,
+            state: task.state,
+            delegatorId: task.delegator_id,
+            delegateeId: task.delegatee_id,
+          },
+        )
       })
 
     const createTask = (input: {
@@ -279,6 +391,7 @@ const layer = Layer.effect(
       Effect.gen(function* () {
         const id = randomUUID()
         const now = Date.now()
+        const delegatorRole = yield* actorRole(input.delegatorId)
         const row: TaskRow = {
           id,
           title: input.title,
@@ -293,7 +406,35 @@ const layer = Layer.effect(
           updated_at: now,
           completed_at: null,
         }
-        yield* db.insert(DelegationTable).values(row).run().pipe(Effect.orDie)
+        yield* db
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              yield* tx.insert(DelegationTable).values(row).run().pipe(Effect.orDie)
+              if (audit !== undefined)
+                yield* tx
+                  .insert(AuditTable)
+                  .values({
+                    id: Audit.ID.create(),
+                    actor_id: input.delegatorId,
+                    actor_role: delegatorRole ?? null,
+                    action: "delegation.start",
+                    target: id,
+                    effect: "allow",
+                    reason: null,
+                    metadata: {
+                      taskId: id,
+                      fromState: null,
+                      toState: "planned",
+                      delegatorId: input.delegatorId,
+                      delegateeId: input.delegateeId,
+                      role: input.role,
+                    },
+                  })
+                  .run()
+                  .pipe(Effect.orDie)
+            }),
+          )
+          .pipe(Effect.orDie)
 
         const event: AgentRole.DelegationEvent = {
           id: randomUUID(),
@@ -305,28 +446,6 @@ const layer = Layer.effect(
           reason: null,
           timestamp: now,
         }
-
-        const auditInput =
-          audit === undefined
-            ? Effect.void
-            : audit.add({
-                actorID: input.delegatorId,
-                actorRole: null,
-                action: "delegation.start",
-                target: id,
-                effect: "allow",
-                reason: null,
-                metadata: {
-                  taskId: id,
-                  fromState: null,
-                  toState: "planned",
-                  delegatorId: input.delegatorId,
-                  delegateeId: input.delegateeId,
-                  role: input.role,
-                },
-              })
-        yield* auditInput
-
         yield* bus.publish(DelegationStarted, event)
         return id
       })
@@ -338,11 +457,12 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "implemented")
-        yield* requireActor(task, input.actorId, (t, a) => isDelegatee(t, a))
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "implemented", input.actorId, role)
+        yield* requireActor(task, input.actorId, role, (t, a) => isDelegatee(t, a))
         const now = Date.now()
-        yield* persistTransition(task, "implemented", null, input.actorId, undefined, {
+        yield* persistTransition(task, "implemented", null, input.actorId, role, {
           result: input.result,
           completed_at: now,
         })
@@ -351,10 +471,11 @@ const layer = Layer.effect(
     const submitReview = (input: { readonly taskId: string; readonly actorId: string }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "reviewed")
-        yield* requireActor(task, input.actorId, (t, a) => isDelegatee(t, a))
-        yield* persistTransition(task, "reviewed", null, input.actorId, undefined, {})
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "reviewed", input.actorId, role)
+        yield* requireActor(task, input.actorId, role, (t, a) => isDelegatee(t, a))
+        yield* persistTransition(task, "reviewed", null, input.actorId, role, {})
       })
 
     const approve = (input: {
@@ -365,21 +486,34 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "approved")
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "approved", input.actorId, role)
         // QC acceptance is mandatory: acceptance is rejected when evidence/authorization is missing.
         const verification = yield* qc.getVerification(task.id)
         if (!verification || verification.status !== "passed")
-          return yield* Effect.fail(
-            new Error(`Task ${task.id} cannot be approved without a passed QC review`),
+          return yield* deny(
+            `Task ${task.id} cannot be approved without a passed QC review`,
+            "delegation.approve",
+            task.id,
+            input.actorId,
+            role,
+            { taskId: task.id, qcStatus: verification?.status ?? null },
           )
-        if (input.evidence.length === 0)
-          return yield* Effect.fail(new Error(`Task ${task.id} approval requires non-empty evidence`))
-        const role = yield* requireActor(
+        if (input.evidence.length === 0 || input.evidence.some((entry) => entry.trim().length === 0))
+          return yield* deny(
+            `Task ${task.id} approval requires non-empty evidence`,
+            "delegation.approve",
+            task.id,
+            input.actorId,
+            role,
+            { taskId: task.id },
+          )
+        yield* requireActor(
           task,
           input.actorId,
-          (t, a, r) =>
-            APPROVER_ROLES.includes(r as AgentRole.Role) && !isDelegatee(t, a),
+          role,
+          (t, a, r) => r !== undefined && APPROVER_ROLES.includes(r) && !isDelegatee(t, a),
         )
         yield* persistTransition(task, "approved", input.reason ?? null, input.actorId, role, {})
       })
@@ -391,11 +525,13 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "revision_required")
-        const role = yield* requireActor(
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "revision_required", input.actorId, role)
+        yield* requireActor(
           task,
           input.actorId,
+          role,
           (t, a, r) => r === "reviewer" && !isDelegatee(t, a),
         )
         yield* persistTransition(task, "revision_required", input.reason, input.actorId, role, {})
@@ -408,11 +544,12 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "implemented")
-        yield* requireActor(task, input.actorId, (t, a) => isDelegatee(t, a))
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "implemented", input.actorId, role)
+        yield* requireActor(task, input.actorId, role, (t, a) => isDelegatee(t, a))
         const now = Date.now()
-        yield* persistTransition(task, "implemented", null, input.actorId, undefined, {
+        yield* persistTransition(task, "implemented", null, input.actorId, role, {
           result: input.result,
           completed_at: now,
         })
@@ -421,9 +558,10 @@ const layer = Layer.effect(
     const deploy = (input: { readonly taskId: string; readonly actorId: string }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        yield* requireTransition(task, "deployed")
-        const role = yield* requireActor(task, input.actorId, (t, a, r) => r === "operator" && !isDelegatee(t, a))
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        yield* requireTransition(task, "deployed", input.actorId, role)
+        yield* requireActor(task, input.actorId, role, (t, a, r) => r === "operator" && !isDelegatee(t, a))
         yield* persistTransition(task, "deployed", null, input.actorId, role, {})
       })
 
@@ -434,15 +572,20 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        const toState = "rejected"
-        yield* requireTransition(task, toState)
         const role = yield* actorRole(input.actorId)
-        const allowed =
-          isDelegator(task, input.actorId) ||
-          (role !== undefined && REJECTOR_ROLES.includes(role as AgentRole.Role))
+        yield* requireNonTerminal(task, input.actorId, role)
+        const toState = "rejected"
+        yield* requireTransition(task, toState, input.actorId, role)
+        const allowed = isDelegator(task, input.actorId) || (role !== undefined && REJECTOR_ROLES.includes(role))
         if (!allowed)
-          return yield* Effect.fail(new Error(`Actor ${input.actorId} is not authorized to reject task ${task.id}`))
+          return yield* deny(
+            `Actor ${input.actorId} is not authorized to reject task ${task.id}`,
+            "delegation.authorize",
+            task.id,
+            input.actorId,
+            role,
+            { taskId: task.id, state: task.state },
+          )
         yield* persistTransition(task, toState, input.reason, input.actorId, role, {})
       })
 
@@ -453,23 +596,31 @@ const layer = Layer.effect(
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
-        const toState = "cancelled"
-        yield* requireTransition(task, toState)
-        if (!isDelegator(task, input.actorId))
-          return yield* Effect.fail(new Error(`Only the delegator may cancel task ${task.id}`))
         const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
+        const toState = "cancelled"
+        yield* requireTransition(task, toState, input.actorId, role)
+        if (!isDelegator(task, input.actorId))
+          return yield* deny(
+            `Only the delegator may cancel task ${task.id}`,
+            "delegation.authorize",
+            task.id,
+            input.actorId,
+            role,
+            { taskId: task.id, state: task.state },
+          )
         yield* persistTransition(task, toState, input.reason, input.actorId, role, {})
       })
 
     const fail = (input: { readonly taskId: string; readonly actorId: string; readonly error: string }) =>
       Effect.gen(function* () {
         const task = yield* requireTask(input.taskId)
-        yield* requireNonTerminal(task)
+        const role = yield* actorRole(input.actorId)
+        yield* requireNonTerminal(task, input.actorId, role)
         const toState = "failed"
-        yield* requireTransition(task, toState)
-        yield* requireActor(task, input.actorId, (t, a) => isDelegatee(t, a))
-        yield* persistTransition(task, toState, input.error, input.actorId, undefined, { error: input.error })
+        yield* requireTransition(task, toState, input.actorId, role)
+        yield* requireActor(task, input.actorId, role, (t, a) => isDelegatee(t, a))
+        yield* persistTransition(task, toState, input.error, input.actorId, role, { error: input.error })
       })
 
     const getTask = (taskId: string): Effect.Effect<Task | undefined> =>

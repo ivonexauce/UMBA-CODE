@@ -9,6 +9,7 @@ import { App } from "../app.js"
 import { Clock, Effect, Schema, Stream } from "effect"
 import { Agent } from "../agent.js"
 import { AgentRole } from "../agent-role.js"
+import { Delegation } from "../delegation.js"
 import { Artifact } from "../artifact.js"
 import { QC } from "../qc.js"
 import { AISDK } from "../aisdk.js"
@@ -760,6 +761,7 @@ export const requirements = LayerNode.group([
   Generate.node,
   Permission.node,
   QC.node,
+  Delegation.node,
   PluginHooks.node,
   Session.node,
   InstructionEntry.node,

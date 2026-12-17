@@ -3,10 +3,13 @@ export * as QC from "./qc.js"
 import { randomUUID } from "node:crypto"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, Effect, Layer, Option, Schema, Stream } from "effect"
-import { eq } from "drizzle-orm"
+import { and, eq, ne } from "drizzle-orm"
 import { ephemeral } from "@opencode/schema/event"
 import { optional } from "@opencode/schema/schema"
+import { AgentRole } from "./agent-role.js"
+import { Agent } from "./agent.js"
 import { Audit } from "./audit.js"
+import { AuditTable } from "./audit/sql.js"
 import { Bus } from "./bus.js"
 import { Database } from "./database/database.js"
 import { QcVerificationTable, type QcStatus, type QcDecision } from "./qc/sql.js"
@@ -39,13 +42,25 @@ type QcRow = {
   readonly time_updated: number
 }
 
+/** Roles permitted to independently review evidence or accept finished work. */
+const REVIEWER_ROLES: readonly AgentRole.Role[] = ["reviewer", "architect", "security"]
+
+/** Raised inside a verification transaction when the compare-and-set update matches no row (concurrent change). */
+class QcConflict extends Error {
+  readonly _tag = "QcConflict"
+}
+
+const VerificationSubmitted = ephemeral({
+  type: "qc.verification.submitted",
+  schema: Verification.fields,
+})
 const VerificationReviewed = ephemeral({
   type: "qc.verification.reviewed",
-  schema: {},
+  schema: Verification.fields,
 })
 const VerificationAccepted = ephemeral({
   type: "qc.verification.accepted",
-  schema: {},
+  schema: Verification.fields,
 })
 
 export interface Interface {
@@ -93,8 +108,54 @@ const layer = Layer.effect(
     const db = (yield* Database.Service).db
     const bus = yield* Bus.Service
     const audit = Option.getOrUndefined(yield* Effect.serviceOption(Audit.Service))
+    const agents = Option.getOrUndefined(yield* Effect.serviceOption(Agent.Service))
 
-    const requireVerification = (taskId: string): Effect.Effect<QcRow, Error> =>
+    const actorRole = (actorId: string): Effect.Effect<AgentRole.Role | undefined> =>
+      agents === undefined
+        ? Effect.succeed(undefined)
+        : agents.get(actorId as Agent.ID).pipe(Effect.map((info) => info?.role))
+
+    const auditDeny = (
+      action: string,
+      taskId: string,
+      actorId: string,
+      role: AgentRole.Role | undefined,
+      reason: string,
+      metadata?: Record<string, unknown>,
+    ) =>
+      audit === undefined
+        ? Effect.void
+        : audit
+            .add({
+              actorID: actorId,
+              actorRole: role ?? null,
+              action,
+              target: taskId,
+              effect: "deny",
+              reason,
+              metadata,
+            })
+            .pipe(Effect.asVoid)
+
+    const deny = (
+      message: string,
+      action: string,
+      taskId: string,
+      actorId: string,
+      role: AgentRole.Role | undefined,
+      metadata?: Record<string, unknown>,
+    ): Effect.Effect<never, Error> =>
+      Effect.gen(function* () {
+        yield* auditDeny(action, taskId, actorId, role, message, metadata)
+        return yield* Effect.fail(new Error(message))
+      })
+
+    const requireVerification = (
+      taskId: string,
+      action: string,
+      actorId: string,
+      role: AgentRole.Role | undefined,
+    ): Effect.Effect<QcRow, Error> =>
       Effect.gen(function* () {
         const row = yield* db
           .select()
@@ -102,7 +163,15 @@ const layer = Layer.effect(
           .where(eq(QcVerificationTable.task_id, taskId))
           .get()
           .pipe(Effect.orDie)
-        if (!row) return yield* Effect.fail(new Error(`No verification for task ${taskId}`))
+        if (!row)
+          return yield* deny(
+            `No verification for task ${taskId}`,
+            action,
+            taskId,
+            actorId,
+            role,
+            { taskId },
+          )
         return row
       })
 
@@ -112,6 +181,16 @@ const layer = Layer.effect(
       readonly evidenceRefs: readonly string[]
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
+        const role = yield* actorRole(input.actorId)
+        if (input.evidenceRefs.length === 0 || input.evidenceRefs.some((ref) => ref.trim().length === 0))
+          return yield* deny(
+            `Task ${input.taskId} evidence submission requires at least one non-empty evidence reference`,
+            "qc.submit_evidence",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId },
+          )
         const now = Date.now()
         const existing = yield* db
           .select()
@@ -119,6 +198,17 @@ const layer = Layer.effect(
           .where(eq(QcVerificationTable.task_id, input.taskId))
           .get()
           .pipe(Effect.orDie)
+        if (existing?.status === "accepted")
+          return yield* deny(
+            `Task ${input.taskId} verification is already accepted`,
+            "qc.submit_evidence",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, status: existing.status },
+          )
+        const id = existing?.id ?? randomUUID()
+        const createdAt = existing?.time_created ?? now
         const values = {
           task_id: input.taskId,
           submitter_id: input.actorId,
@@ -130,33 +220,81 @@ const layer = Layer.effect(
           reviewed_at: null as number | null,
           time_updated: now,
         }
-        if (existing) {
-          yield* db
-            .update(QcVerificationTable)
-            .set({ ...values, time_created: existing.time_created })
-            .where(eq(QcVerificationTable.task_id, input.taskId))
-            .run()
-            .pipe(Effect.orDie)
-        } else {
-          yield* db
-            .insert(QcVerificationTable)
-            .values({ id: randomUUID(), ...values, time_created: now })
-            .pipe(Effect.orDie)
+        const verification: Verification = {
+          id,
+          taskId: input.taskId,
+          submitterId: input.actorId,
+          evidenceRefs: [...input.evidenceRefs],
+          status: "pending",
+          reviewerId: null,
+          decision: null,
+          reason: null,
+          createdAt,
         }
+        yield* db
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              if (existing) {
+                const updated = yield* tx
+                  .update(QcVerificationTable)
+                  .set({ ...values, time_created: createdAt })
+                  .where(
+                    and(
+                      eq(QcVerificationTable.task_id, input.taskId),
+                      ne(QcVerificationTable.status, "accepted"),
+                    ),
+                  )
+                  .returning({ id: QcVerificationTable.id })
+                  .get()
+                  .pipe(Effect.orDie)
+                if (!updated)
+                  return yield* Effect.fail(
+                    new QcConflict(`Task ${input.taskId} verification changed concurrently during evidence submission`),
+                  )
+              } else {
+                yield* tx
+                  .insert(QcVerificationTable)
+                  .values({ id, ...values, time_created: now })
+                  .run()
+                  .pipe(Effect.orDie)
+              }
+              if (audit !== undefined)
+                yield* tx
+                  .insert(AuditTable)
+                  .values({
+                    id: Audit.ID.create(),
+                    actor_id: input.actorId,
+                    actor_role: role ?? null,
+                    action: "qc.submit_evidence",
+                    target: input.taskId,
+                    effect: "allow",
+                    reason: null,
+                    metadata: { taskId: input.taskId, evidenceRefs: [...input.evidenceRefs] },
+                  })
+                  .run()
+                  .pipe(Effect.orDie)
+            }),
+          )
+          .pipe(
+            Effect.catch((error) =>
+              error instanceof QcConflict
+                ? auditDeny(
+                    "qc.submit_evidence",
+                    input.taskId,
+                    input.actorId,
+                    role,
+                    error.message,
+                    { taskId: input.taskId, concurrentConflict: true },
+                  ).pipe(Effect.andThen(Effect.fail(new Error(error.message))))
+                : Effect.fail(
+                    error instanceof Error
+                      ? error
+                      : new Error(`Evidence submission failed: ${String(error)}`),
+                  ),
+            ),
+          )
 
-        const auditInput =
-          audit === undefined
-            ? Effect.void
-            : audit.add({
-                actorID: input.actorId,
-                actorRole: null,
-                action: "qc.submit_evidence",
-                target: input.taskId,
-                effect: "allow",
-                reason: null,
-                metadata: { taskId: input.taskId, evidenceRefs: input.evidenceRefs },
-              })
-        yield* auditInput
+        yield* bus.publish(VerificationSubmitted, verification)
       })
 
     const review = (input: {
@@ -166,74 +304,213 @@ const layer = Layer.effect(
       readonly reason?: string | null
     }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
-        const row = yield* requireVerification(input.taskId)
+        const role = yield* actorRole(input.actorId)
+        const row = yield* requireVerification(input.taskId, "qc.review", input.actorId, role)
+        if (row.status === "accepted")
+          return yield* deny(
+            `Task ${input.taskId} verification is already accepted and cannot be re-reviewed`,
+            "qc.review",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, status: row.status },
+          )
+        if (row.status !== "pending")
+          return yield* deny(
+            `Task ${input.taskId} verification is ${row.status}; review requires pending evidence`,
+            "qc.review",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, status: row.status },
+          )
         if (row.submitter_id === input.actorId)
-          return yield* Effect.fail(new Error(`Reviewer ${input.actorId} is the submitter; no self-review`))
+          return yield* deny(
+            `Reviewer ${input.actorId} is the submitter; no self-review`,
+            "qc.review",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, submitterId: row.submitter_id },
+          )
+        if (role !== undefined && !REVIEWER_ROLES.includes(role))
+          return yield* deny(
+            `Actor ${input.actorId} (role ${role}) cannot review task ${input.taskId}`,
+            "qc.review",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId },
+          )
         const now = Date.now()
+        const verification: Verification = {
+          ...toVerification(row),
+          status: input.decision,
+          reviewerId: input.actorId,
+          decision: input.decision,
+          reason: input.reason ?? null,
+          reviewedAt: now,
+        }
         yield* db
-          .update(QcVerificationTable)
-          .set({
-            reviewer_id: input.actorId,
-            decision: input.decision,
-            reason: input.reason ?? null,
-            status: input.decision,
-            reviewed_at: now,
-            time_updated: now,
-          })
-          .where(eq(QcVerificationTable.task_id, input.taskId))
-          .run()
-          .pipe(Effect.orDie)
-
-        const auditInput =
-          audit === undefined
-            ? Effect.void
-            : audit.add({
-                actorID: input.actorId,
-                actorRole: null,
-                action: "qc.review",
-                target: input.taskId,
-                effect: "allow",
-                reason: input.reason ?? null,
-                metadata: {
-                  taskId: input.taskId,
-                  reviewerId: input.actorId,
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const updated = yield* tx
+                .update(QcVerificationTable)
+                .set({
+                  reviewer_id: input.actorId,
                   decision: input.decision,
-                  submitterId: row.submitter_id,
-                },
-              })
-        yield* auditInput
+                  reason: input.reason ?? null,
+                  status: input.decision,
+                  reviewed_at: now,
+                  time_updated: now,
+                })
+                .where(
+                  and(
+                    eq(QcVerificationTable.task_id, input.taskId),
+                    eq(QcVerificationTable.status, row.status),
+                    ne(QcVerificationTable.status, "accepted"),
+                  ),
+                )
+                .returning({ id: QcVerificationTable.id })
+                .get()
+                .pipe(Effect.orDie)
+              if (!updated)
+                return yield* Effect.fail(
+                  new QcConflict(`Task ${input.taskId} verification changed concurrently during review`),
+                )
+              if (audit !== undefined)
+                yield* tx
+                  .insert(AuditTable)
+                  .values({
+                    id: Audit.ID.create(),
+                    actor_id: input.actorId,
+                    actor_role: role ?? null,
+                    action: "qc.review",
+                    target: input.taskId,
+                    effect: "allow",
+                    reason: input.reason ?? null,
+                    metadata: {
+                      taskId: input.taskId,
+                      reviewerId: input.actorId,
+                      decision: input.decision,
+                      submitterId: row.submitter_id,
+                    },
+                  })
+                  .run()
+                  .pipe(Effect.orDie)
+            }),
+          )
+          .pipe(
+            Effect.catch((error) =>
+              error instanceof QcConflict
+                ? auditDeny("qc.review", input.taskId, input.actorId, role, error.message, {
+                    taskId: input.taskId,
+                    concurrentConflict: true,
+                  }).pipe(Effect.andThen(Effect.fail(new Error(error.message))))
+                : Effect.fail(
+                    error instanceof Error ? error : new Error(`QC review failed: ${String(error)}`),
+                  ),
+            ),
+          )
 
-        yield* bus.publish(VerificationReviewed, {})
+        yield* bus.publish(VerificationReviewed, verification)
       })
 
     const accept = (input: { readonly taskId: string; readonly actorId: string }): Effect.Effect<void, Error> =>
       Effect.gen(function* () {
-        const row = yield* requireVerification(input.taskId)
+        const role = yield* actorRole(input.actorId)
+        const row = yield* requireVerification(input.taskId, "qc.accept", input.actorId, role)
+        if (row.status === "accepted")
+          return yield* deny(
+            `Task ${input.taskId} verification is already accepted`,
+            "qc.accept",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, status: row.status },
+          )
         if (row.status !== "passed")
-          return yield* Effect.fail(new Error(`Task ${input.taskId} has no passed review to accept`))
+          return yield* deny(
+            `Task ${input.taskId} has no passed review to accept`,
+            "qc.accept",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, status: row.status },
+          )
+        if (row.submitter_id === input.actorId)
+          return yield* deny(
+            `Actor ${input.actorId} is the submitter; cannot accept own work`,
+            "qc.accept",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId, submitterId: row.submitter_id },
+          )
+        if (role !== undefined && !REVIEWER_ROLES.includes(role))
+          return yield* deny(
+            `Actor ${input.actorId} (role ${role}) cannot accept task ${input.taskId}`,
+            "qc.accept",
+            input.taskId,
+            input.actorId,
+            role,
+            { taskId: input.taskId },
+          )
         const now = Date.now()
+        const verification: Verification = {
+          ...toVerification(row),
+          status: "accepted",
+        }
         yield* db
-          .update(QcVerificationTable)
-          .set({ status: "accepted", time_updated: now })
-          .where(eq(QcVerificationTable.task_id, input.taskId))
-          .run()
-          .pipe(Effect.orDie)
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const updated = yield* tx
+                .update(QcVerificationTable)
+                .set({ status: "accepted", time_updated: now })
+                .where(
+                  and(
+                    eq(QcVerificationTable.task_id, input.taskId),
+                    eq(QcVerificationTable.status, "passed"),
+                  ),
+                )
+                .returning({ id: QcVerificationTable.id })
+                .get()
+                .pipe(Effect.orDie)
+              if (!updated)
+                return yield* Effect.fail(
+                  new QcConflict(`Task ${input.taskId} verification changed concurrently during acceptance`),
+                )
+              if (audit !== undefined)
+                yield* tx
+                  .insert(AuditTable)
+                  .values({
+                    id: Audit.ID.create(),
+                    actor_id: input.actorId,
+                    actor_role: role ?? null,
+                    action: "qc.accept",
+                    target: input.taskId,
+                    effect: "allow",
+                    reason: null,
+                    metadata: { taskId: input.taskId, reviewerId: row.reviewer_id },
+                  })
+                  .run()
+                  .pipe(Effect.orDie)
+            }),
+          )
+          .pipe(
+            Effect.catch((error) =>
+              error instanceof QcConflict
+                ? auditDeny("qc.accept", input.taskId, input.actorId, role, error.message, {
+                    taskId: input.taskId,
+                    concurrentConflict: true,
+                  }).pipe(Effect.andThen(Effect.fail(new Error(error.message))))
+                : Effect.fail(
+                    error instanceof Error ? error : new Error(`QC acceptance failed: ${String(error)}`),
+                  ),
+            ),
+          )
 
-        const auditInput =
-          audit === undefined
-            ? Effect.void
-            : audit.add({
-                actorID: input.actorId,
-                actorRole: null,
-                action: "qc.accept",
-                target: input.taskId,
-                effect: "allow",
-                reason: null,
-                metadata: { taskId: input.taskId, reviewerId: row.reviewer_id },
-              })
-        yield* auditInput
-
-        yield* bus.publish(VerificationAccepted, {})
+        yield* bus.publish(VerificationAccepted, verification)
       })
 
     const getVerification = (taskId: string): Effect.Effect<Verification | undefined> =>
@@ -255,10 +532,12 @@ const layer = Layer.effect(
       })
 
     const subscribe = (): Effect.Effect<Stream.Stream<Verification>> =>
-      Effect.gen(function* () {
-        // No durable change feed on QC yet; expose an empty stream. Subscribers poll getVerification.
-        return Stream.empty as Stream.Stream<Verification>
-      })
+      Effect.succeed(
+        // One subscription across all three types preserves publish order; merging per-type streams does not.
+        bus
+          .subscribe([VerificationSubmitted, VerificationReviewed, VerificationAccepted])
+          .pipe(Stream.map((event) => event.data)),
+      )
 
     return Service.of({
       submitEvidence,
