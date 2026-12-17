@@ -27,6 +27,7 @@ import {
   gatewayListIDESessions,
   gatewayGetUsage,
   gatewayGetBilling,
+  gatewayCreateCheckout,
   gatewayListAudit,
   gatewayListSessions,
   gatewayRevokeSession,
@@ -944,16 +945,7 @@ if (billingCheckoutForm instanceof HTMLFormElement) {
     if (!auth || !gatewayBase || !billingSelectedTenantId) return;
     show(billingCheckoutError, "");
     try {
-      await fetch(`${gatewayBase}/api/gateway/tenants/${billingSelectedTenantId}/billing/checkout`, {
-        method: "POST",
-        headers: {
-          cookie: auth.cookie,
-          "x-umba-csrf": auth.csrf,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ plan: billingPlan?.value ?? "sandbox" }),
-        credentials: "include",
-      });
+      await gatewayCreateCheckout(fetch, gatewayBase, auth, billingSelectedTenantId, billingPlan?.value ?? "sandbox");
       await loadBilling();
     } catch (error) {
       show(billingCheckoutError, error instanceof ApiError ? error.message : "Checkout failed.");

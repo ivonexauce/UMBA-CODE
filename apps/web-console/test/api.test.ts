@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test"
 import {
   ApiError,
   authorization,
+  gatewayLogin,
+  gatewayMe,
   listMessages,
   listSessions,
   messageText,
@@ -45,6 +47,27 @@ describe("authorization", () => {
 
   test("refuses an empty password", () => {
     expect(() => authorization("")).toThrow(ApiError)
+  })
+})
+
+describe("gateway authentication", () => {
+  test("uses an in-memory bearer token for gateway requests", async () => {
+    const requests: Request[] = []
+    const fake = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init)
+      requests.push(request)
+      if (request.url.endsWith("/auth/login")) {
+        return json({ user: { id: "usr_1", email: "owner@example.com" }, token: "session-token", expiresAt: 1 })
+      }
+      return json({ user: { id: "usr_1", email: "owner@example.com" }, workspaces: [], expiresAt: 1 })
+    }) as unknown as typeof fetch
+
+    const auth = await gatewayLogin(fake, "http://127.0.0.1:8090", "owner@example.com", "password")
+    await gatewayMe(fake, "http://127.0.0.1:8090", auth)
+
+    expect(await requests[0]!.json()).toEqual({ email: "owner@example.com", password: "password", mode: "bearer" })
+    expect(requests[1]!.headers.get("authorization")).toBe("Bearer session-token")
+    expect(requests[1]!.headers.has("cookie")).toBe(false)
   })
 })
 

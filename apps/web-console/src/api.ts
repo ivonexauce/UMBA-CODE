@@ -8,7 +8,7 @@
  * - Engine API (serverInfo, listSessions, listMessages, ...) — talks directly
  *   to an opencode engine using Basic auth.
  * - Gateway API (gatewayLogin, gatewayMe, gatewayTenants, ...) — talks to the
- *   UMBA gateway using cookie sessions + CSRF tokens.
+ *   UMBA gateway using an in-memory bearer session.
  */
 
 export type ServerInfo = {
@@ -307,6 +307,24 @@ export type GatewayAuditEvent = {
   ip: string | null
 }
 
+function numberValue(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0
+}
+
+function recordValue(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+}
+
+function tenantQuotas(value: unknown): GatewayTenant["quotas"] {
+  const quotas = recordValue(value)
+  return {
+    users: numberValue(quotas.users),
+    workspaces: numberValue(quotas.workspaces),
+    monthlyEngineRequests: numberValue(quotas.monthlyEngineRequests),
+    monthlyModelTokens: numberValue(quotas.monthlyModelTokens),
+  }
+}
+
 /** Gateway API response envelope. */
 type GatewayResponse<T = unknown> = { [key: string]: T } & Record<string, unknown>
 
@@ -327,13 +345,11 @@ async function gatewayRequest(
   base: string,
   path: string,
   init: RequestInit = {},
-  cookie?: string,
-  csrf?: string,
+  auth?: GatewayAuth,
 ): Promise<unknown> {
   const headers = new Headers(init.headers)
   headers.set("accept", "application/json")
-  if (cookie) headers.set("cookie", cookie)
-  if (csrf) headers.set("x-umba-csrf", csrf)
+  if (auth) headers.set("authorization", `Bearer ${auth.token}`)
   if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json")
 
   let response: Response
@@ -341,7 +357,7 @@ async function gatewayRequest(
     response = await fetchImpl(`${base}${path}`, {
       ...init,
       headers,
-      credentials: "include",
+      credentials: "omit",
       cache: "no-store",
     })
   } catch (cause) {
@@ -364,32 +380,13 @@ async function gatewayRequest(
   return response.json()
 }
 
-function extractCsrfCookie(setCookie: string[] | null): string | undefined {
-  if (!setCookie) return undefined
-  for (const entry of setCookie) {
-    const match = entry.match(/^umba_gateway_csrf=([^;]+)/)
-    if (match) return decodeURIComponent(match[1])
-  }
-  return undefined
-}
-
-function extractSessionCookie(setCookie: string[] | null): string | undefined {
-  if (!setCookie) return undefined
-  for (const entry of setCookie) {
-    const match = entry.match(/^umba_gateway_session=([^;]+)/)
-    if (match) return decodeURIComponent(match[1])
-  }
-  return undefined
-}
-
 export type GatewayAuth = {
-  cookie: string
-  csrf: string
+  token: string
   user: GatewayUser
   expiresAt: number
 }
 
-/** Sign in to the UMBA gateway and return session cookie + CSRF token. */
+/** Sign in to the UMBA gateway and keep the bearer token in memory only. */
 export async function gatewayLogin(
   fetchImpl: typeof fetch,
   base: string,
@@ -401,8 +398,8 @@ export async function gatewayLogin(
     response = await fetchImpl(`${base}/api/gateway/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ email, password, mode: "cookie" }),
-      credentials: "include",
+      body: JSON.stringify({ email, password, mode: "bearer" }),
+      credentials: "omit",
       cache: "no-store",
     })
   } catch {
@@ -419,15 +416,10 @@ export async function gatewayLogin(
     throw new ApiError(parseGatewayError(body, response.status), response.status)
   }
 
-  const setCookie = response.headers.getSetCookie()
-  const cookie = extractSessionCookie(setCookie)
-  const csrf = extractCsrfCookie(setCookie)
-  if (!cookie || !csrf) throw new ApiError("The gateway did not return session cookies.", 500)
-
   const json = (await response.json()) as Record<string, unknown>
+  if (typeof json.token !== "string" || !json.token) throw new ApiError("The gateway did not return a session token.", 500)
   return {
-    cookie,
-    csrf,
+    token: json.token,
     user: json.user as GatewayUser,
     expiresAt: typeof json.expiresAt === "number" ? json.expiresAt : 0,
   }
@@ -441,7 +433,7 @@ export async function gatewayMe(
 ): Promise<{ user: GatewayUser; workspaces: GatewayWorkspace[]; expiresAt: number }> {
   const data = (await gatewayRequest(fetchImpl, base, "/api/gateway/me", {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const user = data.user as GatewayUser
   const workspaces = Array.isArray(data.workspaces)
     ? data.workspaces.map((w: Record<string, unknown>) => ({
@@ -469,7 +461,7 @@ export async function gatewayListTenants(
 ): Promise<GatewayTenant[]> {
   const data = (await gatewayRequest(fetchImpl, base, "/api/gateway/tenants", {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.tenants)
     ? data.tenants.map((t: Record<string, unknown>) => ({
         id: t.id as string,
@@ -477,7 +469,7 @@ export async function gatewayListTenants(
         name: t.name as string,
         plan: t.plan as string,
         status: t.status as string,
-        quotas: t.quotas as Record<string, number>,
+        quotas: tenantQuotas(t.quotas),
         role: t.role as string,
         createdAt: typeof t.createdAt === "number" ? t.createdAt : 0,
         updatedAt: typeof t.updatedAt === "number" ? t.updatedAt : 0,
@@ -495,7 +487,7 @@ export async function gatewayCreateTenant(
   const data = (await gatewayRequest(fetchImpl, base, "/api/gateway/tenants", {
     method: "POST",
     body: JSON.stringify({ slug: input.slug, name: input.name, plan: input.plan ?? "sandbox" }),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const t = data.tenant as Record<string, unknown>
   return {
     id: t.id as string,
@@ -503,7 +495,7 @@ export async function gatewayCreateTenant(
     name: t.name as string,
     plan: t.plan as string,
     status: t.status as string,
-    quotas: t.quotas as Record<string, number>,
+    quotas: tenantQuotas(t.quotas),
     role: t.role as string,
     createdAt: typeof t.createdAt === "number" ? t.createdAt : 0,
     updatedAt: typeof t.updatedAt === "number" ? t.updatedAt : 0,
@@ -519,7 +511,7 @@ export async function gatewayGetTenant(
 ): Promise<GatewayTenant> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const t = data.tenant as Record<string, unknown>
   return {
     id: t.id as string,
@@ -527,7 +519,7 @@ export async function gatewayGetTenant(
     name: t.name as string,
     plan: t.plan as string,
     status: t.status as string,
-    quotas: t.quotas as Record<string, number>,
+    quotas: tenantQuotas(t.quotas),
     role: t.role as string,
     createdAt: typeof t.createdAt === "number" ? t.createdAt : 0,
     updatedAt: typeof t.updatedAt === "number" ? t.updatedAt : 0,
@@ -545,7 +537,7 @@ export async function gatewayUpdateTenant(
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const t = data.tenant as Record<string, unknown>
   return {
     id: t.id as string,
@@ -553,7 +545,7 @@ export async function gatewayUpdateTenant(
     name: t.name as string,
     plan: t.plan as string,
     status: t.status as string,
-    quotas: t.quotas as Record<string, number>,
+    quotas: tenantQuotas(t.quotas),
     role: t.role as string,
     createdAt: typeof t.createdAt === "number" ? t.createdAt : 0,
     updatedAt: typeof t.updatedAt === "number" ? t.updatedAt : 0,
@@ -569,7 +561,7 @@ export async function gatewayListTenantMembers(
 ): Promise<GatewayTenantMember[]> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}/members`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.members)
     ? data.members.map((m: Record<string, unknown>) => ({
         email: m.email as string,
@@ -592,7 +584,7 @@ export async function gatewayAddTenantMember(
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}/members`, {
     method: "POST",
     body: JSON.stringify({ email: input.email, role: input.role }),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const m = data.member as Record<string, unknown>
   return {
     email: m.email as string,
@@ -611,7 +603,7 @@ export async function gatewayListWorkspaces(
 ): Promise<GatewayWorkspace[]> {
   const data = (await gatewayRequest(fetchImpl, base, "/api/gateway/workspaces", {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.workspaces)
     ? data.workspaces.map((w: Record<string, unknown>) => ({
         id: w.id as string,
@@ -639,7 +631,7 @@ export async function gatewayCreateWorkspace(
       engineUrl: input.engineUrl,
       enginePassword: input.enginePassword,
     }),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const w = data.workspace as Record<string, unknown>
   return {
     id: w.id as string,
@@ -661,7 +653,7 @@ export async function gatewayGetIDE(
 ): Promise<GatewayIDEConfig | null> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   if (!data.ide) return null
   const ide = data.ide as Record<string, unknown>
   return {
@@ -683,7 +675,7 @@ export async function gatewayConfigureIDE(
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide`, {
     method: "PUT",
     body: JSON.stringify({ kind: input.kind, upstreamUrl: input.upstreamUrl, enabled: input.enabled ?? true }),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const ide = data.ide as Record<string, unknown>
   return {
     workspaceId: ide.workspaceId as string,
@@ -704,7 +696,7 @@ export async function gatewayCreateIDETicket(
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide/tickets`, {
     method: "POST",
     body: JSON.stringify({ ttlMs }),
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const ticket = data.ticket as Record<string, unknown>
   return {
     token: ticket.token as string,
@@ -721,7 +713,7 @@ export async function gatewayListIDETickets(
 ): Promise<Array<{ createdAt: number; expiresAt: number; usedAt: number | null }>> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide/tickets`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.tickets)
     ? data.tickets.map((t: Record<string, unknown>) => ({
         createdAt: typeof t.createdAt === "number" ? t.createdAt : 0,
@@ -741,7 +733,7 @@ export async function gatewayRevokeIDETicket(
 ): Promise<void> {
   await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide/tickets/${tokenHash}`, {
     method: "DELETE",
-  }, auth.cookie, auth.csrf)
+  }, auth)
 }
 
 /** List IDE sessions for a workspace. */
@@ -753,7 +745,7 @@ export async function gatewayListIDESessions(
 ): Promise<GatewayIDESession[]> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/workspaces/${workspaceId}/ide/sessions`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.sessions)
     ? data.sessions.map((s: Record<string, unknown>) => ({
         tokenHash: s.tokenHash as string,
@@ -777,14 +769,23 @@ export async function gatewayGetUsage(
   const path = month ? `/api/gateway/tenants/${tenantId}/usage?month=${encodeURIComponent(month)}` : `/api/gateway/tenants/${tenantId}/usage`
   const data = (await gatewayRequest(fetchImpl, base, path, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   const usage = data.usage as Record<string, unknown>
   return {
     tenantId: usage.tenantId as string,
     month: usage.month as string,
-    usage: usage.usage as Record<string, number>,
-    quotas: usage.quotas as Record<string, number>,
-    remaining: usage.remaining as Record<string, number>,
+    usage: {
+      engine_request: numberValue(recordValue(usage.usage).engine_request),
+      model_tokens: numberValue(recordValue(usage.usage).model_tokens),
+    },
+    quotas: {
+      monthlyEngineRequests: numberValue(recordValue(usage.quotas).monthlyEngineRequests),
+      monthlyModelTokens: numberValue(recordValue(usage.quotas).monthlyModelTokens),
+    },
+    remaining: {
+      engine_request: numberValue(recordValue(usage.remaining).engine_request),
+      model_tokens: numberValue(recordValue(usage.remaining).model_tokens),
+    },
   }
 }
 
@@ -797,8 +798,22 @@ export async function gatewayGetBilling(
 ): Promise<GatewayBilling> {
   const data = (await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}/billing`, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return data.billing as GatewayBilling
+}
+
+/** Create a sandbox checkout for a tenant. */
+export async function gatewayCreateCheckout(
+  fetchImpl: typeof fetch,
+  base: string,
+  auth: GatewayAuth,
+  tenantId: string,
+  plan: string,
+): Promise<void> {
+  await gatewayRequest(fetchImpl, base, `/api/gateway/tenants/${tenantId}/billing/checkout`, {
+    method: "POST",
+    body: JSON.stringify({ plan }),
+  }, auth)
 }
 
 /** List audit events. */
@@ -811,7 +826,7 @@ export async function gatewayListAudit(
   const path = workspaceId ? `/api/gateway/audit?workspaceId=${encodeURIComponent(workspaceId)}` : "/api/gateway/audit"
   const data = (await gatewayRequest(fetchImpl, base, path, {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.events)
     ? data.events.map((e: Record<string, unknown>) => ({
         id: e.id as string,
@@ -835,7 +850,7 @@ export async function gatewayListSessions(
 ): Promise<GatewaySession[]> {
   const data = (await gatewayRequest(fetchImpl, base, "/api/gateway/sessions", {
     method: "GET",
-  }, auth.cookie, auth.csrf)) as Record<string, unknown>
+  }, auth)) as Record<string, unknown>
   return Array.isArray(data.sessions)
     ? data.sessions.map((s: Record<string, unknown>) => ({
         tokenHash: s.tokenHash as string,
@@ -858,7 +873,7 @@ export async function gatewayRevokeSession(
 ): Promise<void> {
   await gatewayRequest(fetchImpl, base, `/api/gateway/sessions/${token}`, {
     method: "DELETE",
-  }, auth.cookie, auth.csrf)
+  }, auth)
 }
 
 /** Log out of the gateway. */
@@ -869,5 +884,5 @@ export async function gatewayLogout(
 ): Promise<void> {
   await gatewayRequest(fetchImpl, base, "/api/gateway/auth/logout", {
     method: "POST",
-  }, auth.cookie, auth.csrf)
+  }, auth)
 }
