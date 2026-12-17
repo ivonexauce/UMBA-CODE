@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:1e69adbb-8518-5bd4-8893-baed393e73ec",
+  "serialNumber": "urn:uuid:2abe339a-4a43-5ee4-8de1-4493231e3d06",
   "version": 1,
   "metadata": {
     "tools": [
@@ -6634,10 +6634,50 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.19",
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.19",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
       "name": "@rolldown/binding-linux-arm64-gnu",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.19",
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.19",
       "externalReferences": [
         {
           "type": "website",
@@ -6674,10 +6714,50 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.19",
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.19",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
       "name": "@rolldown/binding-linux-x64-gnu",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.19",
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.19",
       "externalReferences": [
         {
           "type": "website",
@@ -6714,6 +6794,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.19",
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.19",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.14",
       "name": "@rolldown/binding-win32-arm64-msvc",
       "version": "1.2.14",
@@ -6734,10 +6834,50 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.19",
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.19",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
       "name": "@rolldown/binding-win32-x64-msvc",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rolldown/rolldown"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.19",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.19",
       "externalReferences": [
         {
           "type": "website",

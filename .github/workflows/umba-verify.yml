@@ -236,6 +236,21 @@ jobs:
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
 
+      # Core tests resolve `rg` from PATH; when it is absent the binary layer
+      # tries to download ripgrep, which the test network guard refuses. Install
+      # the same pinned 16.0.0 Linux x64 asset and verify its SHA-256.
+      - name: Install pinned ripgrep
+        run: |
+          version=16.0.0
+          asset="ripgrep-${version}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$asset" \
+            "https://github.com/BurntSushi/ripgrep/releases/download/${version}/${asset}"
+          echo "54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0  $RUNNER_TEMP/$asset" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/ripgrep"
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP/ripgrep"
+          sudo install -m 0755 "$RUNNER_TEMP/ripgrep/ripgrep-${version}-x86_64-unknown-linux-musl/rg" /usr/local/bin/rg
+          rg --version
+
       # Full packages/core suite. Node must be on PATH for MCP/PTY tests; the 30s
       # timeout covers slower hosted-runner filesystem and process tests. Cap
       # concurrency at 8 so process/git-heavy tests are not starved on a 4-vCPU

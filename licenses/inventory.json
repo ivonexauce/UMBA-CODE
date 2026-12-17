@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedBy": "script/licenses.ts",
   "source": "bun.lock and installed package metadata",
-  "packageCount": 1142,
+  "packageCount": 1149,
   "packages": [
     {
       "name": "@agentclientprotocol/sdk",
@@ -2570,8 +2570,22 @@
       "noticeTextHashes": []
     },
     {
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.2.19",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
       "name": "@rolldown/binding-linux-arm64-gnu",
       "version": "1.2.14",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.2.19",
       "license": "MIT",
       "repository": "https://github.com/rolldown/rolldown",
       "noticeTextHashes": []
@@ -2584,8 +2598,22 @@
       "noticeTextHashes": []
     },
     {
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.2.19",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
       "name": "@rolldown/binding-linux-x64-gnu",
       "version": "1.2.14",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.2.19",
       "license": "MIT",
       "repository": "https://github.com/rolldown/rolldown",
       "noticeTextHashes": []
@@ -2598,6 +2626,13 @@
       "noticeTextHashes": []
     },
     {
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.2.19",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
       "name": "@rolldown/binding-win32-arm64-msvc",
       "version": "1.2.14",
       "license": "MIT",
@@ -2605,8 +2640,22 @@
       "noticeTextHashes": []
     },
     {
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.2.19",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
       "name": "@rolldown/binding-win32-x64-msvc",
       "version": "1.2.14",
+      "license": "MIT",
+      "repository": "https://github.com/rolldown/rolldown",
+      "noticeTextHashes": []
+    },
+    {
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.19",
       "license": "MIT",
       "repository": "https://github.com/rolldown/rolldown",
       "noticeTextHashes": []
