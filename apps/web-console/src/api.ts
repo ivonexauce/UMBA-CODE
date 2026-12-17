@@ -396,18 +396,6 @@ export async function gatewayLogin(
   email: string,
   password: string,
 ): Promise<GatewayAuth> {
-  let data: unknown
-  try {
-    data = await gatewayRequest(fetchImpl, base, "/api/gateway/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password, mode: "cookie" }),
-    })
-  } catch (cause) {
-    throw new ApiError("Cannot reach the gateway. Check that the gateway URL is correct.", 0)
-  }
-
-  // We need the Set-Cookie headers, which gatewayRequest discards. Re-fetch
-  // to capture them (the login endpoint is idempotent enough for this).
   let response: Response
   try {
     response = await fetchImpl(`${base}/api/gateway/auth/login`, {
