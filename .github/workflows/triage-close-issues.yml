@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   close:
+    # Upstream issue-triage policy only.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ubuntu-latest
     permissions:
       contents: read

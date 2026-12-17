@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:18f0b488-6af8-5edd-a697-deeae186a886",
+  "serialNumber": "urn:uuid:1e69adbb-8518-5bd4-8893-baed393e73ec",
   "version": 1,
   "metadata": {
     "tools": [
@@ -5792,10 +5792,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40oxc-project/types@0.146.0",
+      "bom-ref": "pkg:npm/%40oxc-project/types@0.154.0",
       "name": "@oxc-project/types",
-      "version": "0.146.0",
-      "purl": "pkg:npm/%40oxc-project/types@0.146.0",
+      "version": "0.154.0",
+      "purl": "pkg:npm/%40oxc-project/types@0.154.0",
       "externalReferences": [
         {
           "type": "website",
@@ -5812,10 +5812,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40oxc-project/types@0.154.0",
+      "bom-ref": "pkg:npm/%40oxc-project/types@0.156.0",
       "name": "@oxc-project/types",
-      "version": "0.154.0",
-      "purl": "pkg:npm/%40oxc-project/types@0.154.0",
+      "version": "0.156.0",
+      "purl": "pkg:npm/%40oxc-project/types@0.156.0",
       "externalReferences": [
         {
           "type": "website",
@@ -6594,10 +6594,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.5",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.19",
       "name": "@rolldown/binding-darwin-arm64",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.5",
+      "version": "1.2.19",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.19",
       "externalReferences": [
         {
           "type": "website",
@@ -6634,50 +6634,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.5",
-      "name": "@rolldown/binding-darwin-x64",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
       "name": "@rolldown/binding-linux-arm64-gnu",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.14",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.5",
-      "name": "@rolldown/binding-linux-arm64-gnu",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.5",
       "externalReferences": [
         {
           "type": "website",
@@ -6714,50 +6674,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.5",
-      "name": "@rolldown/binding-linux-arm64-musl",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
       "name": "@rolldown/binding-linux-x64-gnu",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.14",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.5",
-      "name": "@rolldown/binding-linux-x64-gnu",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.5",
       "externalReferences": [
         {
           "type": "website",
@@ -6794,26 +6714,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.5",
-      "name": "@rolldown/binding-linux-x64-musl",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.14",
       "name": "@rolldown/binding-win32-arm64-msvc",
       "version": "1.2.14",
@@ -6834,50 +6734,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.5",
-      "name": "@rolldown/binding-win32-arm64-msvc",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.5",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
       "name": "@rolldown/binding-win32-x64-msvc",
       "version": "1.2.14",
       "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.14",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/rolldown/rolldown"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.5",
-      "name": "@rolldown/binding-win32-x64-msvc",
-      "version": "1.2.5",
-      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.5",
       "externalReferences": [
         {
           "type": "website",
@@ -16598,20 +16458,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/nanoid@3.3.18",
-      "name": "nanoid",
-      "version": "3.3.18",
-      "purl": "pkg:npm/nanoid@3.3.18",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/nanoid@3.3.20",
       "name": "nanoid",
       "version": "3.3.20",
@@ -17632,20 +17478,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/postcss@8.5.26",
-      "name": "postcss",
-      "version": "8.5.26",
-      "purl": "pkg:npm/postcss@8.5.26",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/postcss@8.5.31",
       "name": "postcss",
       "version": "8.5.31",
@@ -18550,10 +18382,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/rolldown@1.2.5",
+      "bom-ref": "pkg:npm/rolldown@1.2.19",
       "name": "rolldown",
-      "version": "1.2.5",
-      "purl": "pkg:npm/rolldown@1.2.5",
+      "version": "1.2.19",
+      "purl": "pkg:npm/rolldown@1.2.19",
       "externalReferences": [
         {
           "type": "website",
@@ -20678,10 +20510,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/vite@6.4.5",
+      "bom-ref": "pkg:npm/vite@6.4.6",
       "name": "vite",
-      "version": "6.4.5",
-      "purl": "pkg:npm/vite@6.4.5",
+      "version": "6.4.6",
+      "purl": "pkg:npm/vite@6.4.6",
       "externalReferences": [
         {
           "type": "website",
@@ -20698,10 +20530,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/vite@7.3.7",
+      "bom-ref": "pkg:npm/vite@7.3.8",
       "name": "vite",
-      "version": "7.3.7",
-      "purl": "pkg:npm/vite@7.3.7",
+      "version": "7.3.8",
+      "purl": "pkg:npm/vite@7.3.8",
       "externalReferences": [
         {
           "type": "website",
@@ -20718,10 +20550,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/vite@8.2.4",
+      "bom-ref": "pkg:npm/vite@8.2.6",
       "name": "vite",
-      "version": "8.2.4",
-      "purl": "pkg:npm/vite@8.2.4",
+      "version": "8.2.6",
+      "purl": "pkg:npm/vite@8.2.6",
       "externalReferences": [
         {
           "type": "website",

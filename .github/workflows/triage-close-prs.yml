@@ -17,6 +17,9 @@ on:
 
 jobs:
   close:
+    # Inherited upstream automation. Keep it available upstream, but never let
+    # this fork comment on or close pull requests in another repository.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     permissions:

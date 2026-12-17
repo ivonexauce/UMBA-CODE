@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Security report (private route)
+    url: https://github.com/ivonexauce/UMBA-CODE/blob/umba-rebrand/SECURITY.md
+    about: Do not file vulnerabilities as public issues; follow this policy.
+  - name: Support and usage questions
+    url: https://github.com/ivonexauce/UMBA-CODE/blob/umba-rebrand/SUPPORT.md
+    about: Supported versions, where to ask, and what is out of scope.
   - name: UMBA Consulting Engineers
     url: https://umbaconsulting.com
     about: Commercial pilots, enterprise deployment and security contact.

@@ -14,8 +14,9 @@
 
 UMBA CODE is **pre-release** and not yet a distributable production product:
 
-- **Source available:** implementation lives on the `umba-rebrand` branch of the private repository
-  `ivonexauce/UMBA-CODE`. Authorised access is required.
+- **Source available:** the implementation is public on the `umba-rebrand` branch of
+  [`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE) under the MIT License. Public source
+  availability is not production authorization and does not imply a support contract.
 - **CLI:** available today by building from source with Bun 1.4.5. The release workflow builds native
   archives for linux-x64, linux-arm64, darwin-arm64, darwin-x64 and windows-x64 in a non-publishing dry
   run; no signed binary, package-manager release or update feed is published. Auto-update is disabled in
@@ -28,22 +29,24 @@ UMBA CODE is **pre-release** and not yet a distributable production product:
   dry-run deployment workflow exist in `deploy/web/`, but the public hostnames
   (`code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com`,
   `downloads.code.umbaconsulting.com`) do not resolve and no site has been deployed.
-- **Hosted CI:** `UMBA verify` last passed all seven jobs on `212f38fb4b` (run `49615764844`). All hosted
-  runs on later commits are blocked by a GitHub account billing/spending-limit annotation
-  (“The job was not started because recent account payments have failed or your spending limit needs to be
-  increased”) — no runner is assigned and no step runs. `UMBA web deploy` (dry run) and `UMBA evals`
-  (deterministic self-test; live model mode **BLOCKED** without provider credentials) have also executed in
-  hosted CI; the release dry-run builds the full candidate bundle without publishing. Failed intermediate
-  runs are retained. Local verification (`bun run check`, gateway tests, release tooling, licences,
-  Gitleaks, Trivy FS) remains green.
+- **Hosted CI:** `UMBA verify` passed 7/7 jobs on `3c202dad27` (run `49770573441`) on standard public
+  `ubuntu-24.04` runners. Phase 22 adds an eighth **Core package tests** job, which runs the full
+  `packages/core` suite with Node on `PATH` and a 30-second timeout. The public-repository billing block is
+  resolved for standard runners; no billing, payment, or spending-limit setting was changed. `UMBA web
+  deploy` (dry run) and `UMBA evals` (deterministic self-test; live model mode **BLOCKED** without provider
+  credentials) have also run in hosted CI; the release dry-run builds the full candidate bundle without
+  publishing. Local verification (`bun run check`, core/gateway tests, release tooling, licences, Gitleaks,
+  Trivy FS) remains green.
 - **Production:** no release, tag, container registry image, signed installer or hosted service exists.
   Publishing is blocked on GHCR ownership (`umba-consulting-engineers` org is not accessible from the
   current repository owner), protected GitHub Environments, signing credentials and explicit owner
   authorisation.
 
-Read the full [Production Readiness Assessment](docs/PRODUCTION_READINESS_ASSESSMENT.md) and
-[docs/PHASE18_PILOT_GATE_REPORT.md](docs/PHASE18_PILOT_GATE_REPORT.md) for evidence, risks and the
-NO-GO / conditional-pilot decision.
+Read the full [Production Readiness Assessment](docs/FINAL_PRODUCTION_READINESS_ASSESSMENT.md), the
+[Phase 22 public security closure report](docs/PHASE22_PUBLIC_SECURITY_CLOSURE_REPORT.md), and the
+[Phase 22 hosted CI integrity report](docs/PHASE22_HOSTED_CI_INTEGRITY_REPORT.md) for evidence, risks and
+the NO-GO / conditional-pilot decision. Security reports follow [SECURITY.md](SECURITY.md); contribution
+rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Installation
 
@@ -140,8 +143,10 @@ maintained by `branding/scripts/sync.mjs`; see [README.md](README.md) for UMBA p
 
 ## Security and support
 
-The source repository is private at the time of writing. Authorised collaborators can use
-[GitHub issues](https://github.com/ivonexauce/UMBA-CODE/issues) and private security advisories. For
-commercial pilots, enterprise deployment or security contact, reach UMBA Consulting Engineers through
+The source repository is public at
+[`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE). Use
+[GitHub issues](https://github.com/ivonexauce/UMBA-CODE/issues) for bugs and usage questions. Do **not**
+file security vulnerabilities publicly: follow [SECURITY.md](SECURITY.md) for the private reporting route.
+For commercial pilots, enterprise deployment or security contact, reach UMBA Consulting Engineers through
 [umbaconsulting.com](https://umbaconsulting.com). Do not include provider keys, gateway secrets or customer
 data in reports. There is no published SLA or hosted support service yet.

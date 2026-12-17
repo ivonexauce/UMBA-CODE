@@ -1,59 +1,103 @@
-# Security
+# Security Policy — UMBA CODE
 
-> **UMBA CODE note:** This file is retained from the upstream OpenCode
-> repository. UMBA CODE is a fork maintained by UMBA Consulting Engineers,
-> not the upstream project. The upstream advisory tab and `security@anoma.ly`
-> below are for upstream OpenCode only; do not use them as the UMBA CODE
-> disclosure route. For UMBA CODE, authorised collaborators should use the
-> private security advisories on `ivonexauce/UMBA-CODE` (the repository is
-> private at the time of writing); for enterprise or commercial contact, use
-> [umbaconsulting.com](https://umbaconsulting.com). UMBA CODE server
-> deployments use `OPENCODE_PASSWORD` as described in
-> [docs/INSTALLATION.md](docs/INSTALLATION.md) and
-> [docs/PRODUCTION_READINESS_ASSESSMENT.md](docs/PRODUCTION_READINESS_ASSESSMENT.md).
+UMBA CODE is a fork of the MIT-licensed OpenCode project, maintained by UMBA
+Consulting Engineers. This policy covers the UMBA CODE repository at
+[`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE). It does not
+speak for the upstream OpenCode project.
 
-## IMPORTANT
+## Reporting a vulnerability
 
-We do not accept AI generated security reports. We receive a large number of
-these and we absolutely do not have the resources to review them all. If you
-submit one that will be an automatic ban from the project.
+**Do not open a public issue containing vulnerability details, exploit steps,
+credentials, customer data, or private infrastructure information.**
 
-## Threat Model
+UMBA CODE is a public source repository. Private vulnerability reporting is
+**not yet enabled** on the repository (it is tracked as a Phase 22 owner
+action). Until it is enabled:
 
-### Overview
+1. Use the contact form at [umbaconsulting.com](https://umbaconsulting.com) and
+   ask for a private security channel. State only that you have a security
+   report and the affected area; do not include the details in the first
+   message.
+2. A maintainer will arrange a private channel and acknowledgement.
+3. If GitHub private vulnerability reporting has been enabled by the time you
+   read this, use the repository's **Security → Report a vulnerability** tab
+   instead.
 
-OpenCode is an AI-powered coding assistant that runs locally on your machine. It provides an agent system with access to powerful tools including shell execution, file operations, and web access.
+Please include:
 
-### No Sandbox
+- the affected commit, version, package, or deployment mode;
+- a concise impact statement and the prerequisites;
+- reproduction steps or a proof of concept that uses **test data only**;
+- whether the issue is already public or known upstream.
 
-OpenCode does **not** sandbox the agent. The permission system exists as a UX feature to help users stay aware of what actions the agent is taking - it prompts for confirmation before executing commands, writing files, etc. However, it is not designed to provide security isolation.
+Do not test against production infrastructure, do not access data that is not
+yours, and do not include live credentials in a report. If a real credential is
+exposed, revoke it with the provider first and tell us the provider and
+revocation status without sending the value.
 
-If you need true isolation, run OpenCode inside a Docker container or VM.
+We aim to acknowledge reports within three business days and to provide an
+initial triage decision within ten business days. This is a best-effort
+pre-release project, not a commercial SLA.
 
-### Server Mode
+## Supported versions
 
-Server mode is opt-in only. When enabled, set `OPENCODE_SERVER_PASSWORD` to require HTTP Basic Auth. Without this, the server runs unauthenticated (with a warning). It is the end user's responsibility to secure the server - any functionality it provides is not a vulnerability.
+UMBA CODE is **pre-release**. Only the current `umba-rebrand` branch is
+supported for security fixes. There are no published releases, signed
+binaries, container images, or hosted production services. Older commits and
+third-party forks are not supported.
 
-### Out of Scope
+## Threat model
 
-| Category                        | Rationale                                                               |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| **Server access when opted-in** | If you enable server mode, API access is expected behavior              |
-| **Sandbox escapes**             | The permission system is not a sandbox (see above)                      |
-| **LLM provider data handling**  | Data sent to your configured LLM provider is governed by their policies |
-| **MCP server behavior**         | External MCP servers you configure are outside our trust boundary       |
-| **Malicious config files**      | Users control their own config; modifying it is not an attack vector    |
+The engine is inherited from OpenCode and retains its design assumptions:
 
----
+- **No sandbox.** The permission system is a user-awareness and approval
+  feature, not a security boundary. Run untrusted workloads in a container or
+  VM.
+- **Server mode is opt-in.** Set `OPENCODE_PASSWORD` / `OPENCODE_SERVER_PASSWORD`
+  when exposing the server. An unauthenticated server on a reachable interface
+  is the operator's responsibility.
+- **Provider data handling** is governed by the configured model provider, not
+  by UMBA CODE.
+- **MCP servers, plugins, and user configuration** are outside the trust
+  boundary. Installing or enabling one is equivalent to running code with the
+  user's privileges.
+- **Deployment manifests** in this repository are templates. Production
+  hardening, network policy, secret management, backups, and monitoring remain
+  the operator's responsibility.
 
-# Reporting Security Issues
+## Out of scope
 
-We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
+| Category | Rationale |
+| --- | --- |
+| Server access after the operator enables server mode | Expected behaviour of the feature |
+| Sandbox escapes | The permission system is not a sandbox |
+| Malicious provider, MCP server, plugin, or config supplied by the user | User-controlled trust boundary |
+| Findings that require a compromised host, root, or physical access | Outside the application threat model |
+| Automated reports without a reproducible impact | Not actionable; may be closed |
+| Upstream OpenCode vulnerabilities that do not affect UMBA CODE changes | Report upstream (see below) |
 
-To report a security issue, please use the GitHub Security Advisory ["Report a Vulnerability"](https://github.com/anomalyco/opencode/security/advisories/new) tab.
+## Upstream OpenCode
 
-The team will send a response indicating the next steps in handling your report. After the initial reply to your report, the security team will keep you informed of the progress towards a fix and full announcement, and may ask for additional information or guidance.
+If a vulnerability is in unmodified upstream OpenCode code, please also report
+it to the upstream project through
+[anomalyco/opencode security advisories](https://github.com/anomalyco/opencode/security/advisories/new).
+The upstream policy and contact (`security@anoma.ly`) apply to upstream only.
+Do not use the upstream address for UMBA CODE-specific reports.
 
-## Escalation
+## Repository security controls
 
-If you do not receive an acknowledgement of your report within 6 business days, you may send an email to security@anoma.ly
+The current control state, open owner actions, dependency and container
+findings, and historical-credential disposition are recorded in:
+
+- [Phase 22 public security closure report](docs/PHASE22_PUBLIC_SECURITY_CLOSURE_REPORT.md)
+- [Phase 22 GitHub governance report](docs/PHASE22_GITHUB_GOVERNANCE_REPORT.md)
+- [Public repository security audit](docs/PUBLIC_REPOSITORY_SECURITY_AUDIT.md)
+- [Security vulnerability register](docs/SECURITY_VULNERABILITY_REGISTER.md)
+
+## Licence and attribution
+
+UMBA CODE is distributed under the MIT License. Upstream OpenCode copyright and
+licence text are retained in [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The
+UMBA name and marks are not licensed under MIT. See
+[`docs/ATTRIBUTION.md`](docs/ATTRIBUTION.md) where present and the licensing
+section of [`README.md`](README.md).

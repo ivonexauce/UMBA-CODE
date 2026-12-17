@@ -3,12 +3,21 @@ description: Suggest an idea, feature, or enhancement
 title: "[FEATURE]:"
 
 body:
+  - type: markdown
+    attributes:
+      value: |
+        UMBA CODE is a pre-release fork with an owner-controlled roadmap. Large
+        features need design review before implementation. Do not open a large
+        implementation PR before a maintainer accepts the proposal.
+
   - type: checkboxes
     id: verified
     attributes:
-      label: Feature hasn't been suggested before.
+      label: Before requesting
       options:
         - label: I have verified this feature I'm about to request hasn't been suggested before.
+          required: true
+        - label: I understand this is a UMBA CODE request, not an upstream OpenCode request.
           required: true
 
   - type: textarea

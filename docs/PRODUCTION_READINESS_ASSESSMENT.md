@@ -1,5 +1,15 @@
 # UMBA CODE — Production Readiness Assessment
 
+> **Historical assessment (superseded).** This document records the 15 December
+> 2026 pre-publication assessment. The repository is now **public**
+> (`ivonexauce/UMBA-CODE`, branch `umba-rebrand`). The current verdict and
+> evidence are maintained in
+> [`FINAL_PRODUCTION_READINESS_ASSESSMENT.md`](FINAL_PRODUCTION_READINESS_ASSESSMENT.md):
+> **public production release NO-GO**, **controlled pilot NOT AUTHORIZED** (the
+> earlier “CONDITIONAL GO for a controlled, source-based internal/private pilot”
+> statement is superseded by unsigned gates G6–G8 and D1–D5), and **public source
+> availability CONDITIONAL GO** pending Phase 22 owner actions.
+
 **Assessment date:** 15 December 2026 (updated after release-engineering, hosting, security and governance hardening)
 **Subject:** UMBA CODE ecosystem on branch `umba-rebrand`
 **Original audit baseline commit:** `d6f770e565dac5672aa239b7b803afe0a1685fd6` (`d6f770e565`)

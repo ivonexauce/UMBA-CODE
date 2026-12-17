@@ -218,6 +218,42 @@ jobs:
           (cd packages/browser-mcp && bun run typecheck)
           (cd packages/devops && bun run typecheck)
 
+  core:
+    name: Core package tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      # Full packages/core suite. Node must be on PATH for MCP/PTY tests; the 30s
+      # timeout covers slower hosted-runner filesystem and process tests. Cap
+      # concurrency at 8 so process/git-heavy tests are not starved on a 4-vCPU
+      # runner (Bun defaults to 20 concurrent tests).
+      - name: Run core tests
+        working-directory: packages/core
+        run: |
+          set -o pipefail
+          bun test --timeout 30000 --max-concurrency=8 2>&1 | tee core-test.log
+
+      - name: Upload core test log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: core-test-log
+          path: packages/core/core-test.log
+          if-no-files-found: warn
+
   postgres:
     name: Gateway PostgreSQL integration
     runs-on: ubuntu-24.04

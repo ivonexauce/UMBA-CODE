@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   close-non-compliant:
+    # Upstream-only policy automation; this fork has no `dev` branch or
+    # upstream team roster to evaluate.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ubuntu-latest
     steps:
       - name: Close non-compliant issues and PRs after 72 hours

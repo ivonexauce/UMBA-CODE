@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   nix-eval:
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.repository == 'anomalyco/opencode' && !github.event.pull_request.draft }}
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15
     outputs:
@@ -126,7 +126,7 @@ jobs:
 
   nix-build-desktop:
     needs: nix-eval
-    if: ${{ !github.event.pull_request.draft && (needs.nix-eval.outputs.build_desktop == 'true' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ github.repository == 'anomalyco/opencode' && !github.event.pull_request.draft && (needs.nix-eval.outputs.build_desktop == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 45
     steps:

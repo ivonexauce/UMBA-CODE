@@ -1,3 +1,4 @@
-# CI and releases. Release jobs that hold secrets run only .github/workflows/release.yml and .github/release/,
-# which makes this path the release security boundary. It is the only path that needs a code owner review.
-/.github/ @thdxr @Hona
+# CI and release configuration is the highest-risk path in this repository.
+# Only the UMBA CODE owner reviews changes here. Upstream handles are not used:
+# they do not have review rights on this fork.
+/.github/ @ivonexauce

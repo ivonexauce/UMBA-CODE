@@ -6,6 +6,9 @@ on:
 
 jobs:
   add-contributor-label:
+    # Upstream contributor-label policy only; UMBA CODE uses its own review
+    # process and must not inherit upstream label automation.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

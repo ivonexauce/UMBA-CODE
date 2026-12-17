@@ -28,6 +28,8 @@ defaults:
 jobs:
   miri:
     name: Miri (callback ownership)
+    # Inherited upstream Rust pipeline; UMBA CODE's verification path is UMBA verify.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
@@ -50,6 +52,7 @@ jobs:
 
   test:
     name: Core (${{ matrix.os }})
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -82,6 +85,7 @@ jobs:
 
   windows:
     name: Windows (${{ matrix.arch }})
+    if: github.repository == 'anomalyco/opencode'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:

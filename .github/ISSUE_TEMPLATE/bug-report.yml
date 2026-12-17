@@ -1,6 +1,13 @@
 name: Bug report
 description: Report an issue that should be fixed (avoid pasting giant AI generated summaries or your issue may be closed/ignored)
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues:** do not file them here. Follow the private route in
+        [SECURITY.md](https://github.com/ivonexauce/UMBA-CODE/blob/umba-rebrand/SECURITY.md).
+        Never paste tokens, customer data, or private repository contents.
+
   - type: textarea
     id: description
     attributes:

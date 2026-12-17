@@ -1,123 +1,144 @@
-# Contributing to OpenCode
+# Contributing to UMBA CODE
 
-The changes most likely to be accepted are:
+UMBA CODE is a public, pre-release fork of the MIT-licensed OpenCode project,
+maintained by UMBA Consulting Engineers. Contributions are welcome, but this is
+not the upstream OpenCode repository: please do not open UMBA CODE pull requests
+against `anomalyco/opencode`, and do not present UMBA branding as an official
+OpenCode release.
 
-- Bug fixes
-- Additional LSPs and formatters
-- LLM performance improvements
-- Environment-specific fixes
-- Missing standard behavior
-- Documentation improvements
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md) and to
+license your contribution under the MIT License.
 
-UI and core product features require design review before implementation. If you are unsure whether a change fits, ask a maintainer or choose an issue labeled [`help wanted`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3Ahelp-wanted), [`good first issue`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22), [`bug`](https://github.com/anomalyco/opencode/issues?q=is%3Aissue%20state%3Aopen%20label%3Abug), or [`perf`](https://github.com/anomalyco/opencode/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22perf%22).
+## Where contributions are most useful
 
-Want to take on an issue? Leave a comment and a maintainer may assign it unless it is already being worked on.
+- Bug fixes with a reproducible test case
+- Tests, documentation, accessibility, and developer-experience improvements
+- Security hardening that preserves the documented threat model
+- Provider, LSP, formatter, and environment fixes that do not change product
+  direction
+- Deployment-manifest fixes that keep the existing security posture
 
-> [!NOTE]
-> PRs that ignore these guardrails will likely be closed.
+Large features and UI changes need design review before implementation. Open a
+feature request and wait for a maintainer decision; unsolicited large PRs may be
+closed.
 
-## Adding Providers
+## Branch and pull-request workflow
 
-New providers should rarely require OpenCode changes. Add the provider to [models.dev](https://github.com/anomalyco/models.dev) first.
+1. Branch from the current `umba-rebrand` branch.
+2. Keep the change focused. Do not mix formatting, dependency updates, and
+   behaviour changes in one PR.
+3. Open the PR against **`ivonexauce/UMBA-CODE:umba-rebrand`**.
+4. Use a conventional title: `type(scope): summary`, where `type` is one of
+   `feat`, `fix`, `docs`, `chore`, `refactor`, or `test`.
+5. Complete the pull-request template, including the security and licence
+   checklist.
+6. Wait for all `UMBA verify` jobs to pass and for maintainer review. Do not
+   merge on a red or pending run.
 
-## Development
+Branch protection and required reviews are being enabled as a Phase 22 owner
+action. Until they are enforced by GitHub, maintainers must apply the same rules
+manually: no direct pushes to `umba-rebrand`, no force-push, and no merge
+without green checks.
 
-OpenCode requires the Bun version in the `packageManager` field of [`package.json`](./package.json) or newer. From the repository root:
+### Required checks
+
+Every PR must pass all jobs in the `UMBA verify` workflow:
+
+| Job | What it proves |
+| --- | --- |
+| Compose, Kubernetes and Helm manifests | Manifests render and validate |
+| Lint, typecheck and dependency audit | Workspace lint/typecheck, licence inventory, action pinning, workflow syntax, CRITICAL dependency gate |
+| Application tests | Package, app, gateway, extension, eval-harness, and documentation tests |
+| Core package tests | Full `packages/core` suite with Node on `PATH` and a 30s timeout |
+| Gateway PostgreSQL integration | PostgreSQL adapter integration |
+| Container images and Compose | Images build, run read-only, fail closed without credentials, and pass the CRITICAL image gate |
+| Kubernetes deployment (kind) | Manifests deploy and become ready in a real kind cluster |
+| Secret and vulnerability scan | Gitleaks plus filesystem CRITICAL gate and HIGH report |
+
+The workflow definitions are the source of truth. A check is required only when
+the branch-protection/ruleset configuration says so; the list above is the
+intended set for the Phase 22 owner action.
+
+## Local development
+
+UMBA CODE requires the Bun version in the `packageManager` field of
+[`package.json`](package.json) (currently Bun 1.4.5) or newer, plus Node.js on
+`PATH` for the core/MCP/PTY tests.
 
 ```bash
 bun install
-bun dev [directory]
+bun run check                 # lint + typecheck
+bun run licenses:check        # licence inventory/SBOM freshness
+bun script/check-actions-pinned.ts
 ```
 
-`bun dev` runs the V2 CLI and TUI. Pass a directory to open another project, or `.` to open this repository.
-
-To test a development TUI against your installed OpenCode V2 background service and live sessions:
+Run tests from the affected package rather than the repository root:
 
 ```bash
-bun run dev:live [directory]
+(cd packages/core && bun test --timeout 30000)   # Node must be on PATH
+(cd services/gateway && bun test)
 ```
 
-Other interfaces have root scripts (run the backend alongside the client in separate terminals when developing against a local server):
+`cd packages/core && bun run test` uses the project’s isolated test runner, which
+also enforces a 30-second timeout and a clean HOME. Either form is acceptable
+locally; hosted CI runs the direct `bun test --timeout 30000` command.
 
-```bash
-bun dev serve --port 4096
-bun run dev:desktop
-bun run dev:site
-```
+Follow package-specific instructions in nearby `AGENTS.md` files. The desktop
+package has no automated test suite by policy; use its guardrails script and
+manual app verification. After changing the public Protocol or Server `HttpApi`,
+regenerate the client from `packages/client`; never edit generated client files
+directly.
 
-For **OpenCode (Rune)** in `packages/desktop`, always run Cargo and `scripts/*` commands with `packages/desktop` as the working directory — never pass `--manifest-path packages/desktop/Cargo.toml` from the monorepo root:
+## Dependency and container changes
 
-```bash
-# Fast native desktop iteration (macOS / Linux)
-cd packages/desktop && scripts/dev-fast.sh
-# Fast native desktop iteration (Windows PowerShell)
-cd packages/desktop && pwsh scripts/dev-fast.ps1
-# WebGPU browser app (wasm32)
-cd packages/desktop && pwsh scripts/web.ps1
-```
+- Update `bun.lock` with `bun install`; do not hand-edit it.
+- Regenerate `licenses/inventory.json`, `licenses/sbom.cdx.json`, and
+  `THIRD_PARTY_NOTICES.md` with `bun run licenses:inventory`, then verify with
+  `bun run licenses:check`.
+- Do not raise or bypass an audit/scan gate to make a PR green. If a finding is
+  a false positive, document the advisory ID, resolved version, and why the
+  range does not apply.
+- Container base-image changes must keep digest pinning and be rescanned by the
+  hosted image job.
 
-When compiling `packages/cli` (`cd packages/cli && bun run build` or `bun run build:node`), the build embeds the Rune Web bundle from `packages/desktop/target/web` (`index.html`, `boot.js`, `app.js`, `app_bg.wasm`). Build it first with `cd packages/desktop && pwsh scripts/web.ps1 -NoServe` (or point `OPENCODE_WEB_DIR` at a prebuilt bundle), or pass `--skip-web-ui` (`bun run script/build.ts --single --skip-web-ui`) for a headless CLI binary without embedded web UI assets.
+## Security and secrets
 
-### Packages
+- Never commit credentials, private keys, customer data, or live tokens.
+- Use the placeholder-only `.env.example`; do not add a real `.env`.
+- Report vulnerabilities through the private route in [SECURITY.md](SECURITY.md),
+  not through a public issue.
+- If you discover a historical credential in the repository, do not test it or
+  copy it into an issue/PR. Notify a maintainer and the provider.
 
-- `packages/schema`: shared wire and storage contracts
-- `packages/core`: domain behavior and persistence
-- `packages/protocol`: public API definitions
-- `packages/server`: HTTP server and runtime composition
-- `packages/client`: generated TypeScript clients
-- `packages/cli`: command-line entrypoint and service lifecycle
-- `packages/tui`: terminal interface
-- `packages/desktop`: OpenCode (Rune) native desktop and WebGPU browser workspace (Rust)
-- `packages/plugin`: plugin API
+## Upstream synchronization
 
-### Verification
+Inherited upstream code and workflows are governed by the
+[upstream synchronization policy](docs/UPSTREAM_SYNC_POLICY.md). In short:
+`origin` is upstream and is never pushed to; `umba` is the only push target;
+upstream workflows must remain gated to `anomalyco/opencode` unless the owner
+explicitly adopts them; branding, notices, and the MIT licence must survive
+every merge.
 
-Run typechecks, and tests where defined, from the affected package rather than the repository root:
+## Pull-request expectations
 
-```bash
-cd packages/core
-bun run test
-bun typecheck
-```
-
-Follow package-specific instructions in nearby `AGENTS.md` files. Note that `packages/desktop` (OpenCode Rune) has no automated tests by policy; verify changes there by running the app and `cd packages/desktop && scripts/guardrails.sh` (or `pwsh scripts/guardrails.ps1` on Windows) — see [`packages/desktop/AGENTS.md`](./packages/desktop/AGENTS.md). After changing the public Protocol or Server `HttpApi`, run `bun run generate` from `packages/client`; never edit generated client files directly.
-
-Follow the repository [style guide](./AGENTS.md).
-
-## Pull Requests
-
-### Link Issues When Required
-
-Bug fixes, chores, and tests must reference an existing issue. Documentation, refactor, and feature PRs are exempt from the automated linked-issue check. When required, use `Fixes #123` or `Closes #123` in the PR description.
-
-Before implementing new functionality, open a feature request describing the problem, why it belongs in OpenCode, and your proposed approach if you have one. Wait for design approval before opening the implementation PR.
-
-Base branches on `dev` and complete the provided pull request template.
-
-### Keep It Focused
-
-- Keep PRs small and focused.
-- Explain the problem and why the change fixes it.
-- Check whether the functionality already exists.
-- For UI changes, include before-and-after screenshots or video.
-- For logic changes, explain what you tested and how a reviewer can verify it.
-
-### Keep It Brief
-
-Long, AI-generated PR descriptions and issues may be ignored. Write a short explanation in your own words. If the change cannot be explained briefly, the PR may be too large.
-
-### Use Conventional Titles
-
-Use `type(scope): summary`. Supported types are `feat`, `fix`, `docs`, `chore`, `refactor`, and `test`. The scope is optional.
-
-Examples:
-
-- `docs: update contributing guide`
-- `fix(tui): restore scroll position`
-- `feat(desktop): add workspace search`
+- Explain the problem, the fix, and how you verified it.
+- Include a regression test for behaviour changes.
+- For UI changes, include before/after screenshots or a recording.
+- Keep AI-assisted descriptions short and factual. You are responsible for
+  understanding and testing the change.
+- Do not include unrelated generated files or dependency churn.
 
 ## Issues
 
-Bug reports and feature requests must use their issue templates. Blank issues are not allowed; ask support and how-to questions in the [Discord community](https://discord.gg/opencode).
+Use the bug-report or feature-request template. Blank issues are disabled.
+Support and how-to questions should use [SUPPORT.md](SUPPORT.md). Security
+reports must not be filed as issues.
 
-Automated checks flag missing templates, placeholder text, AI-generated walls of text, and missing meaningful content. You have two hours to correct a flagged issue before it closes automatically. Ask a maintainer if an issue was flagged incorrectly.
+## Licence and attribution
+
+UMBA CODE is MIT licensed. The upstream OpenCode copyright and licence text are
+retained in [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). UMBA additions are
+Copyright (c) 2026 UMBA Consulting Engineers. “UMBA”, “UMBA CODE”, and the UMBA
+lion mark are trademarks of UMBA Consulting Engineers and are not licensed under
+MIT. “OpenCode” remains the upstream project name and does not imply upstream
+endorsement.

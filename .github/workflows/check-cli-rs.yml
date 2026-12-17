@@ -33,6 +33,9 @@ concurrency:
 
 jobs:
   check:
+    # Inherited upstream Blacksmith workflow; UMBA CODE does not provision
+    # Blacksmith runners.
+    if: github.repository == 'anomalyco/opencode'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 45
     defaults:

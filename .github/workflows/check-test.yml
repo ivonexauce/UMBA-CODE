@@ -46,7 +46,9 @@ env:
 jobs:
   unit:
     name: unit (${{ matrix.settings.name }})
-    if: ${{ !github.event.pull_request.draft }}
+    # Upstream Blacksmith-based test matrix; UMBA CODE runs its own hosted
+    # core and application test jobs in umba-verify.yml.
+    if: ${{ github.repository == 'anomalyco/opencode' && !github.event.pull_request.draft }}
     strategy:
       fail-fast: false
       matrix:
@@ -163,7 +165,7 @@ jobs:
 
   build-web:
     name: build web
-    if: ${{ !inputs.packages && github.event_name != 'pull_request' && !github.event.pull_request.draft }}
+    if: ${{ github.repository == 'anomalyco/opencode' && !inputs.packages && github.event_name != 'pull_request' && !github.event.pull_request.draft }}
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 90
     defaults:
@@ -213,7 +215,7 @@ jobs:
     name: build (${{ matrix.settings.name }})
     needs: [build-web]
     # Compiling the CLI and smoke-testing its service lifecycle is part of the full tier.
-    if: ${{ !inputs.packages && github.event_name != 'pull_request' && !github.event.pull_request.draft }}
+    if: ${{ github.repository == 'anomalyco/opencode' && !inputs.packages && github.event_name != 'pull_request' && !github.event.pull_request.draft }}
     strategy:
       fail-fast: false
       matrix:
