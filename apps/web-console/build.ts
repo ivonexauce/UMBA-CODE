@@ -28,7 +28,7 @@ async function exists(path: string): Promise<boolean> {
 const REQUIRED = [
   "index.html",
   "styles.css",
-  "app.js",
+  "app.ts",
   "api.ts",
   "manifest.webmanifest",
   "assets/lockup.svg",
@@ -69,6 +69,21 @@ async function build() {
     for (const log of result.logs) console.error(log)
     throw new Error("failed to bundle api.ts")
   }
+
+  const appResult = await Bun.build({
+    entrypoints: [join(source, "app.ts")],
+    outdir: dist,
+    target: "browser",
+    format: "esm",
+    minify: false,
+    naming: "app.js",
+  })
+  if (!appResult.success) {
+    for (const log of appResult.logs) console.error(log)
+    throw new Error("failed to bundle app.ts")
+  }
+
+  await rm(join(dist, "app.ts"), { recursive: false, force: true })
 
   await writeFile(
     join(dist, "console.json"),

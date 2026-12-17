@@ -31,18 +31,17 @@ import {
   gatewayListSessions,
   gatewayRevokeSession,
   gatewayLogout,
-  type GatewayAuth,
-  type GatewayWorkspace,
-  type GatewayTenant,
-  type GatewayIDEConfig,
-  type GatewayIDETicket,
-  type GatewayIDESession,
-  type GatewayUsage,
-  type GatewayBilling,
-  type GatewayAuditEvent,
-  type GatewaySession,
+  GatewayAuth,
+  GatewayWorkspace,
+  GatewayTenant,
+  GatewayIDEConfig,
+  GatewayIDETicket,
+  GatewayIDESession,
+  GatewayUsage,
+  GatewayBilling,
+  GatewayAuditEvent,
+  GatewaySession,
 } from "./api.js";
-
 const GATEWAY_STORAGE_KEY = "umba.console.gateway.v1";
 
 const baseEl = document.getElementById("gateway-url");
@@ -58,7 +57,7 @@ const productNav = document.getElementById("product-nav");
 const sessionNav = document.getElementById("session-nav");
 
 let gatewayBase = "";
-let auth: GatewayAuth | null = null;
+let auth = null;
 
 function show(node: Element | null, message: string) {
   if (!(node instanceof HTMLElement)) return;
