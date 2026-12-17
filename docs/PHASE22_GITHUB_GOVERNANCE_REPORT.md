@@ -1,6 +1,6 @@
 # Phase 22 — GitHub Governance Report
 
-**Date:** 16 December 2026  
+**Date:** 16–17 December 2026  
 **Repository:** [`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE)  
 **Branch:** `umba-rebrand`  
 **Mode:** Verification and owner-action planning only. **No repository setting was changed.**
@@ -160,8 +160,10 @@ gh api repos/ivonexauce/UMBA-CODE/rulesets
 gh api repos/ivonexauce/UMBA-CODE/rulesets/<id>
 ```
 
-Do not apply the ruleset until the first 8/8 `UMBA verify` run exists; otherwise
-the required checks cannot be satisfied.
+The first 8/8 `UMBA verify` run now exists (implementation commit
+`a1d47ad592`, run `50004742755`, 17 December 2026), so the required check
+contexts exist. Applying the ruleset remains an owner action; re-verify the
+check names if workflow job titles change.
 
 ---
 

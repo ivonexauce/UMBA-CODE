@@ -10,7 +10,7 @@
 
 ---
 
-## Project status — 16 December 2026
+## Project status — 17 December 2026
 
 UMBA CODE is **pre-release** and not yet a distributable production product:
 
@@ -29,14 +29,17 @@ UMBA CODE is **pre-release** and not yet a distributable production product:
   dry-run deployment workflow exist in `deploy/web/`, but the public hostnames
   (`code.umbaconsulting.com`, `app.code.umbaconsulting.com`, `docs.code.umbaconsulting.com`,
   `downloads.code.umbaconsulting.com`) do not resolve and no site has been deployed.
-- **Hosted CI:** `UMBA verify` passed 7/7 jobs on `3c202dad27` (run `49770573441`) on standard public
-  `ubuntu-24.04` runners. Phase 22 adds an eighth **Core package tests** job, which runs the full
-  `packages/core` suite with Node on `PATH` and a 30-second timeout. The public-repository billing block is
-  resolved for standard runners; no billing, payment, or spending-limit setting was changed. `UMBA web
-  deploy` (dry run) and `UMBA evals` (deterministic self-test; live model mode **BLOCKED** without provider
-  credentials) have also run in hosted CI; the release dry-run builds the full candidate bundle without
-  publishing. Local verification (`bun run check`, core/gateway tests, release tooling, licences, Gitleaks,
-  Trivy FS) remains green.
+- **Hosted CI:** `UMBA verify` passed **8/8** jobs on `a1d47ad592` (run `50004742755`) on standard
+  public `ubuntu-24.04` runners. This includes the Phase 22 **Core package tests** job (`packages/core`:
+  9,051 tests, 8,716 pass, 335 skip, 0 fail, 207.41 s; Node on `PATH`, pinned ripgrep 16.0.0, 30 s
+  timeout) alongside the seven existing jobs (CRITICAL dependency gate, application tests, PostgreSQL
+  integration, image builds/scans, kind deployment, manifests, secret scan). The public-repository
+  billing block is resolved for standard runners; no billing, payment, or spending-limit setting was
+  changed. `UMBA web deploy` (dry run) and `UMBA evals` (deterministic self-test; live model mode
+  **BLOCKED** without provider credentials) have also run in hosted CI; the release dry-run builds the
+  full candidate bundle without publishing. Local verification: `bun run check` passed 40/40 tasks and
+  `bun run licenses:check` verified 1,149 packages; the local full core run was 9,007 pass / 37 skip /
+  5 load-induced timeouts, all five passing on isolated rerun.
 - **Production:** no release, tag, container registry image, signed installer or hosted service exists.
   Publishing is blocked on GHCR ownership (`umba-consulting-engineers` org is not accessible from the
   current repository owner), protected GitHub Environments, signing credentials and explicit owner
@@ -45,7 +48,7 @@ UMBA CODE is **pre-release** and not yet a distributable production product:
 Read the full [Production Readiness Assessment](docs/FINAL_PRODUCTION_READINESS_ASSESSMENT.md), the
 [Phase 22 public security closure report](docs/PHASE22_PUBLIC_SECURITY_CLOSURE_REPORT.md), and the
 [Phase 22 hosted CI integrity report](docs/PHASE22_HOSTED_CI_INTEGRITY_REPORT.md) for evidence, risks and
-the NO-GO / conditional-pilot decision. Security reports follow [SECURITY.md](SECURITY.md); contribution
+the separate public-source, local-test, hosted-CI, controlled-pilot and production verdicts. Security reports follow [SECURITY.md](SECURITY.md); contribution
 rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Installation

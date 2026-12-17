@@ -1,10 +1,12 @@
 # Phase 22 — Hosted CI Integrity Report
 
-**Date:** 16 December 2026  
+**Date:** 17 December 2026  
 **Repository:** [`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE) (public)  
 **Branch:** `umba-rebrand`  
 **Baseline commit:** `3c202dad2773d9659991b7c472040822be59ff41`  
-**Baseline hosted run:** `49770573441` — **7/7 jobs green**, 16 December 2026, standard GitHub-hosted runners
+**Baseline hosted run:** `49770573441` — **7/7 jobs green**, 16 December 2026, standard GitHub-hosted runners  
+**Final implementation commit:** `a1d47ad592a08ca2f76ff9dadd5076f3a6fc9cab`  
+**Final hosted run:** `50004742755` — **8/8 jobs green**, 17 December 2026, standard GitHub-hosted runners
 
 ---
 
@@ -137,6 +139,7 @@ core:
     - actions/setup-node (Node 24)
     - oven-sh/setup-bun (Bun 1.4.5)
     - bun install --frozen-lockfile
+    - install pinned ripgrep 16.0.0 (Linux x64, SHA-256 verified)
     - bun test --timeout 30000 --max-concurrency=8   # packages/core; tee to core-test.log
     - actions/upload-artifact (always, core-test-log)
 ```
@@ -146,6 +149,13 @@ Rationale:
 - `ubuntu-24.04` is a standard GitHub-hosted runner; no Blacksmith or larger
   runner is used.
 - Node is required on `PATH` for MCP, PTY, and process tests.
+- The core test harness refuses non-loopback network requests and resolves `rg`
+  from `PATH`. The hosted `ubuntu-24.04` image has no `rg`, so the first hosted
+  run (`50003677277`) failed 25 ripgrep/search tests after the binary layer tried
+  to download ripgrep. The job now installs the same pinned 16.0.0 asset declared
+  in `packages/core/src/ripgrep/release.ts`
+  (`ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz`) and verifies its SHA-256
+  (`54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0`).
 - The 30-second per-test timeout matches the project runner
   (`packages/core/script/test.ts`) and avoids the 5-second default on slow
   hosted filesystems.
@@ -161,13 +171,22 @@ Rationale:
 
 | Check | Command | Result |
 | --- | --- | --- |
-| YAML parse, all workflows | Python `yaml.safe_load` | 34 files / 118 jobs parsed |
-| Workflow lint | `actionlint 1.7.12` on 16 changed workflows, custom runner labels ignored | **0 errors** |
+| YAML parse, all workflows | Ruby `YAML.load_file` | 34 files / 118 jobs parsed |
+| Workflow lint | `actionlint 1.7.12` on all 34 workflows, custom runner labels ignored | **0 errors** |
 | Action pinning | `bun script/check-actions-pinned.ts` | **Pass** — 86 refs in 5 UMBA workflows |
 | Direct `uses:` inventory | all 34 workflow files | **293 refs**, all SHA/digest/local pinned |
-| Licence/SBOM freshness | `bun run licenses:check` | **Pass** — 1,142 packages verified |
+| Licence/SBOM freshness | `bun run licenses:check` | **Pass** — 1,149 packages verified |
 | Full lint/typecheck | `bun run check` | **Pass** — see below |
 | Core suite | `bun run test` in `packages/core` (isolated HOME/XDG, 3 shards, `--timeout=30000`) | **See §5.1** |
+
+`licenses:check` passes against the 1,149-package inventory. The inventory must
+be generated with all supported platforms installed
+(`bun install --frozen-lockfile --os="*" --cpu="*" --libc="*"`, as
+`script/licenses.ts` documents): a macOS-only regeneration on
+`48fcdacd3a` omitted `@rolldown/binding-linux-x64-gnu@1.2.19`, which failed the
+`Licence inventory freshness` step in hosted run `50003677277`. Commit
+`a1d47ad592` restored the full inventory; `licenses:check` passes on both macOS
+and hosted Linux.
 
 `actionlint` was downloaded from its official release and run without Docker.
 The only diagnostics were unknown custom Blacksmith labels, which are expected
@@ -224,17 +243,55 @@ Dependency changes are limited to the CRITICAL `vite` advisory response: `vite`
 `8.2.4` → `8.2.6` for `@opencode/data-app` and `@opencode/site`, with the
 existing backport patch renamed to `vite@8.2.6.patch` and applied cleanly.
 `bun.lock`, `THIRD_PARTY_NOTICES.md`, `licenses/inventory.json`, and
-`licenses/sbom.cdx.json` were regenerated and pass `licenses:check`. A `tar`
-override was tested and reverted after it broke `pacote` extraction; see the
-security closure report.
+`licenses/sbom.cdx.json` were regenerated and pass `licenses:check`. The licence
+inventory was rebuilt after installing all supported platforms (1,149 packages).
+The core job installs pinned ripgrep 16.0.0 (SHA-256 verified) because the
+hosted `ubuntu-24.04` image lacks `rg`. A `tar` override was tested and reverted
+after it broke `pacote` extraction; see the security closure report.
 
 ---
 
 ## 7. Hosted verification of the final Phase 22 commit
 
-This report is committed with the Phase 22 changes; the hosted `UMBA verify`
-run for this commit is recorded in the follow-up evidence commit and must show
-**8/8** jobs green, including `Core package tests`.
+The final implementation commit is
+`a1d47ad592a08ca2f76ff9dadd5076f3a6fc9cab`. Hosted run
+[`50004742755`](https://github.com/ivonexauce/UMBA-CODE/actions/runs/50004742755)
+completed **8/8 jobs green** on 17 December 2026 on standard `ubuntu-24.04`
+GitHub-hosted runners (workflow started 07:53:23Z, last job completed
+07:57:19Z):
+
+| Job | Result | Key evidence |
+| --- | --- | --- |
+| Compose, Kubernetes and Helm manifests | **Success** | Render, Helm lint and schema validation |
+| Lint, typecheck and dependency audit | **Success** | `bun run check`, `licenses:check` (1,149 packages), release tooling tests, 86 pinned refs, actionlint, `bun audit --audit-level=critical` (0 CRITICAL) |
+| Application tests | **Success** | Brand assets, browser/MCP/DevOps/CLI/website/console/mobile/docs suites |
+| Core package tests | **Success** | 3 m 56 s job; **9,051 tests / 430 files: 8,716 pass, 335 skip, 0 fail** (207.41 s test runtime); artifact `core-test-log` uploaded |
+| Gateway PostgreSQL integration | **Success** | Gateway integration suite |
+| Container images and Compose | **Success** | Engine/gateway image build, Trivy scans, Compose fail-closed checks |
+| Kubernetes deployment (kind) | **Success** | Kind cluster deployment checks |
+| Secret and vulnerability scan | **Success** | Gitleaks and Trivy filesystem scans |
+
+### 7.1 First hosted attempt and fixes
+
+Run
+[`50003677277`](https://github.com/ivonexauce/UMBA-CODE/actions/runs/50003677277)
+on commit `48fcdacd3a` passed 6/8 jobs and exposed two environment/reproducibility
+gaps, both fixed in `a1d47ad592`:
+
+1. **Licence inventory:** `Lint, typecheck and dependency audit` failed because
+   the inventory had been regenerated with macOS packages only and lacked
+   `@rolldown/binding-linux-x64-gnu@1.2.19`. The inventory was regenerated after
+   the documented all-platform install (`1,149 packages`), and
+   `bun run licenses:check` passed on both macOS and hosted Linux.
+2. **Ripgrep in the core job:** 25 ripgrep/search tests failed because the
+   `ubuntu-24.04` hosted image has no `rg` on `PATH` and the core test harness
+   refuses non-loopback downloads. The core job now installs the pinned
+   ripgrep 16.0.0 Linux x64 asset with SHA-256 verification before running the
+   suite.
+
+The docs-only follow-up commit containing this report changes no code, workflow,
+lockfile, or licence artefact; its own `UMBA verify` run verifies the same 8/8
+gate.
 
 ---
 

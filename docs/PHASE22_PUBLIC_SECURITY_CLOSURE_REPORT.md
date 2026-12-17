@@ -1,9 +1,9 @@
 # Phase 22 — Public Security Closure Report
 
-**Date:** 16 December 2026  
+**Date:** 17 December 2026  
 **Repository:** [`ivonexauce/UMBA-CODE`](https://github.com/ivonexauce/UMBA-CODE) (public)  
 **Branch:** `umba-rebrand`  
-**Assessment basis:** repository at `3c202dad2773d9659991b7c472040822be59ff41` plus the Phase 22 hardening changes on `umba-rebrand`  
+**Assessment basis:** repository baseline at `3c202dad2773d9659991b7c472040822be59ff41` plus the Phase 22 hardening changes through implementation commit `a1d47ad592a08ca2f76ff9dadd5076f3a6fc9cab` (8/8 hosted run `50004742755`)  
 **Type:** Internal engineering assessment; **not** an independent audit or penetration test
 
 ---
@@ -219,8 +219,13 @@ Image scan evidence from hosted run `49770573441` on `3c202dad27`:
   digest refresh alone does not guarantee removal; the images must be rebuilt and
   rescanned against current bases, and remaining findings individually
   dispositioned before any distribution.
-- Container CRITICAL gates pass; **production distribution remains blocked** by
-  the open HIGH population and the absence of an owner risk decision.
+- Besides `49770573441`, the final implementation run `50004742755` repeated
+  the `Container images and Compose` and `Secret and vulnerability scan` jobs
+  successfully. Image scan counts may change when base images refresh; the table
+  above is the recorded baseline scan evidence.
+
+Container CRITICAL gates pass; **production distribution remains blocked** by
+the open HIGH population and the absence of an owner risk decision.
 
 ---
 
@@ -274,7 +279,8 @@ GitHub private advisories and is an explicit owner action.
 | Engine image scan | 0 CRITICAL, 39 HIGH, 0 secrets, 0 misconfigs |
 | Gateway image scan | 0 CRITICAL, 33 HIGH, 0 secrets, 0 misconfigs |
 | Upstream-gated workflow jobs | 47 / 118 |
-| MIT licence / attribution | preserved (`LICENSE`, `NOTICE`, notices and SBOM regenerated) |
+| Hosted `UMBA verify` | **8/8 green** on `a1d47ad592` (run `50004742755`); core job 9,051 tests, 0 fail; CRITICAL audit/scan gates pass |
+| MIT licence / attribution | preserved (`LICENSE`, `NOTICE`, notices and SBOM regenerated for 1,149 packages across supported platforms) |
 
 ---
 
@@ -311,8 +317,11 @@ GitHub private advisories and is an explicit owner action.
   readable while the owner actions above are completed, with no production or
   distribution claim. The unrevoked historical credentials and disabled secret
   scanning are the principal residual risks.
-- **Local test verification:** see the hosted CI integrity report; passing tests
-  do not change the security disposition.
+- **Local test verification:** `bun run check` passed 40/40 workspace tasks;
+  the local full core run was 9,007 pass / 37 skip / 5 load-induced timeout
+  failures, with the four affected files passing 38/0 on isolated rerun; hosted
+  `Core package tests` passed 9,051 tests with 0 failures in run `50004742755`.
+  Passing tests do not change the security disposition.
 - **Controlled pilot:** **NOT AUTHORIZED.** G6–G8 and D1–D5 remain unresolved.
 - **Public production release:** **NO-GO.** Open HIGH findings, unprotected
   branches/environments, disabled secret scanning, unrevoked historical
