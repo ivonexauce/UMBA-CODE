@@ -26,6 +26,7 @@ import {
   canGrantWorkspaceRole,
   canManageUsers,
   canModifyUser,
+  canReadWorkspace,
   canViewAudit,
   canWriteWorkspace,
   resolveWorkspaceAccess,
@@ -69,6 +70,23 @@ import {
   type TenantStatus,
   type TenantQuotas,
 } from "./tenancy"
+import {
+  configureIDE,
+  consumeIDETicket,
+  createIDESession,
+  createIDETicket,
+  deleteIDEWorkspace,
+  findIDEWorkspace,
+  findIDESession,
+  ideWorkspaceView,
+  listIDESessions,
+  listIDETickets,
+  revokeIDESession,
+  revokeIDETicket,
+  validateIDEOrigin,
+  type IDEKind,
+  type IDEWorkspace,
+} from "./ide"
 import {
   assertUsageQuota,
   listUsageEvents,
@@ -1506,6 +1524,286 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     return new Response(null, { status: 204 })
   }
 
+  /* ======================== IDE gateway ======================== */
+
+  async function handleIDEConfigure(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canAdminWorkspace(access.role)) throw forbidden("Only workspace administrators can configure the IDE.")
+    const tenant = await tenantForWorkspace(store, workspaceId)
+    if (!tenant) throw notFound("This workspace is not bound to a tenant.")
+    const tenantAccessResult = await tenantAccess(store, auth.user, tenant.id)
+    if (!tenantAccessResult) throw forbidden("You are not a member of this workspace's tenant.")
+    assertTenantActive(tenantAccessResult)
+    if (req.method === "GET") {
+      const ide = await findIDEWorkspace(store, workspaceId)
+      return json(200, { ide: ide ? ideWorkspaceView(ide) : null })
+    }
+    if (req.method === "PUT") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const ide = await configureIDE(
+        store,
+        {
+          workspaceId,
+          kind: body.kind,
+          upstreamUrl: body.upstreamUrl,
+          enabled: body.enabled,
+          createdBy: auth.user.id,
+          policy: {
+            allowLoopback: config.allowLoopbackEngines,
+            allowInsecure: config.allowInsecureEngines,
+            allowPrivateRanges: config.allowPrivateRanges,
+          },
+        },
+      )
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "ide_configured",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId: tenant.id, kind: ide.kind, upstreamUrl: ide.upstreamUrl, enabled: ide.enabled },
+        ip,
+      })
+      return json(200, { ide: ideWorkspaceView(ide) })
+    }
+    if (req.method === "DELETE") {
+      await deleteIDEWorkspace(store, workspaceId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "ide_deconfigured",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId: tenant.id },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  async function handleIDETicket(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canWriteWorkspace(access.role)) throw forbidden("Only workspace members can request IDE tickets.")
+    const tenant = await tenantForWorkspace(store, workspaceId)
+    if (!tenant) throw notFound("This workspace is not bound to a tenant.")
+    const tenantAccessResult = await tenantAccess(store, auth.user, tenant.id)
+    if (!tenantAccessResult) throw forbidden("You are not a member of this workspace's tenant.")
+    assertTenantActive(tenantAccessResult)
+    const ide = await findIDEWorkspace(store, workspaceId)
+    if (!ide || !ide.enabled) throw notFound("IDE is not configured for this workspace.")
+    if (req.method === "POST") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const ttlMs = typeof body.ttlMs === "number" ? body.ttlMs : undefined
+      if (ttlMs !== undefined && (!Number.isSafeInteger(ttlMs) || ttlMs < 60_000 || ttlMs > 8 * 60 * 60 * 1000)) {
+        throw badRequest("ttlMs must be between 60000 and 28800000 milliseconds.")
+      }
+      const ticket = await createIDETicket(store, { workspaceId, userId: auth.user.id, ttlMs })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "ide_ticket_created",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId: tenant.id, expiresAt: ticket.expiresAt },
+        ip,
+      })
+      return json(201, { ticket: { token: ticket.token, expiresAt: ticket.expiresAt } })
+    }
+    if (req.method === "GET") {
+      const tickets = await listIDETickets(store, workspaceId)
+      return json(200, { tickets })
+    }
+    throw notFound()
+  }
+
+  async function handleIDETicketRevoke(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    tokenHash: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canAdminWorkspace(access.role)) throw forbidden("Only workspace administrators can revoke IDE tickets.")
+    const existing = await store.database.query<{ token_hash: string }>(
+      "SELECT token_hash FROM ide_tickets WHERE token_hash = ? AND workspace_id = ? LIMIT 1",
+      [tokenHash, workspaceId],
+    )
+    if (!existing[0]) throw notFound("IDE ticket not found.")
+    await revokeIDETicket(store, tokenHash)
+    await audit({
+      requestId: request,
+      actor: auth.user,
+      action: "ide_ticket_revoked",
+      workspaceId,
+      outcome: "success",
+      detail: { tokenHash: tokenHash.slice(0, 12) },
+      ip,
+    })
+    return new Response(null, { status: 204 })
+  }
+
+  async function handleIDESession(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canWriteWorkspace(access.role)) throw forbidden("Only workspace members can manage IDE sessions.")
+    if (req.method === "GET") {
+      const sessions = await listIDESessions(store, workspaceId)
+      return json(200, { sessions })
+    }
+    throw notFound()
+  }
+
+  async function handleIDESessionRevoke(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    tokenHash: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canAdminWorkspace(access.role)) throw forbidden("Only workspace administrators can revoke IDE sessions.")
+    const session = await findIDESession(store, tokenHash)
+    if (!session || session.workspaceId !== workspaceId) throw notFound("IDE session not found.")
+    await revokeIDESession(store, tokenHash)
+    await audit({
+      requestId: request,
+      actor: auth.user,
+      action: "ide_session_revoked",
+      workspaceId,
+      outcome: "success",
+      detail: { targetUserId: session.userId, tokenHash: tokenHash.slice(0, 12) },
+      ip,
+    })
+    return new Response(null, { status: 204 })
+  }
+
+  async function handleIDEProxy(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    rawPath: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canReadWorkspace(access.role)) throw forbidden("You do not have access to this workspace's IDE.")
+    const tenant = await tenantForWorkspace(store, workspaceId)
+    if (!tenant) throw notFound("This workspace is not bound to a tenant.")
+    const tenantAccessResult = await tenantAccess(store, auth.user, tenant.id)
+    if (!tenantAccessResult) throw forbidden("You are not a member of this workspace's tenant.")
+    assertTenantActive(tenantAccessResult)
+    const ide = await findIDEWorkspace(store, workspaceId)
+    if (!ide || !ide.enabled) throw notFound("IDE is not configured for this workspace.")
+
+    // Validate the IDE access ticket or session.
+    const ticket = req.headers.get("x-umba-ide-ticket") ?? ""
+    const sessionCookie = req.headers.get("cookie") ?? ""
+    let sessionValid = false
+    if (ticket) {
+      const bound = await consumeIDETicket(store, ticket)
+      if (!bound || bound.workspaceId !== workspaceId) {
+        throw new GatewayError(401, "unauthorized", "Invalid or expired IDE ticket.")
+      }
+      sessionValid = true
+    } else {
+      // Fall back to session cookie validation for browser-based IDE access.
+      const match = sessionCookie.match(/umba_ide_session=([^;]+)/)
+      if (match) {
+        const session = await findIDESession(store, sha256(decodeURIComponent(match[1])))
+        if (!session || !session.active || session.workspaceId !== workspaceId) {
+          throw new GatewayError(401, "unauthorized", "Invalid or expired IDE session.")
+        }
+        sessionValid = true
+      }
+    }
+    if (!sessionValid) {
+      throw new GatewayError(401, "unauthorized", "An IDE access ticket or session is required.")
+    }
+
+    // Strict origin validation.
+    const origin = req.headers.get("origin")
+    if (origin && !validateIDEOrigin(origin, config.ideProxy?.publicOrigin ?? null)) {
+      throw new GatewayError(403, "origin_rejected", "The request origin is not allowed for IDE access.")
+    }
+
+    const segments = normalizeEngineSegments(rawPath)
+    if (!segments) throw notFound("Unknown IDE endpoint.")
+
+    const allowance = limiter.check(`ide_proxy:${auth.user.id}`, PROXY_LIMIT, PROXY_WINDOW_MS)
+    if (!allowance.allowed) {
+      throw new GatewayError(429, "rate_limited", "Too many IDE requests. Slow down.")
+    }
+
+    let upstream: Response
+    try {
+      upstream = await fetch(`${ide.upstreamUrl}/${segments.join("/")}${url.search}`, {
+        method: req.method,
+        headers: {
+          "user-agent": "umba-gateway/0.1",
+          "accept": req.headers.get("accept") ?? "*/*",
+          ...(req.headers.get("content-type") ? { "content-type": req.headers.get("content-type")! } : {}),
+        },
+        body: req.method === "GET" ? undefined : req.body,
+        redirect: "manual",
+        signal: req.signal,
+        cache: "no-store",
+      })
+    } catch {
+      throw new GatewayError(503, "workspace_offline", "The IDE upstream is offline or unreachable.")
+    }
+
+    const responseHeaders = new Headers()
+    for (const [name, value] of upstream.headers) {
+      if (name.toLowerCase() === "connection" || name.toLowerCase() === "keep-alive") continue
+      responseHeaders.set(name, value)
+    }
+    responseHeaders.set("cache-control", "no-store")
+    responseHeaders.set("x-content-type-options", "nosniff")
+    responseHeaders.set("x-frame-options", "DENY")
+
+    await audit({
+      requestId: request,
+      actor: auth.user,
+      action: "ide_proxy",
+      workspaceId,
+      outcome: upstream.ok ? "success" : "rejected",
+      detail: { tenantId: tenant.id, kind: ide.kind, path: segments.join("/"), status: upstream.status },
+      ip,
+    })
+
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: responseHeaders,
+    })
+  }
+
   /* ======================== Metrics ======================== */
 
   async function handleMetrics(
@@ -1605,6 +1903,28 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
       const modelRouteMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/model-route$/)
       if (modelRouteMatch) {
         return handleWorkspaceModelRoute(req, url, auth, parseId(modelRouteMatch[1]), ip, request)
+      }
+      const ideConfigMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/ide$/)
+      if (ideConfigMatch) {
+        return handleIDEConfigure(req, url, auth, parseId(ideConfigMatch[1]), ip, request)
+      }
+      const ideTicketMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/ide\/tickets(?:\/([^/]+))?$/)
+      if (ideTicketMatch) {
+        if (ideTicketMatch[2]) {
+          return handleIDETicketRevoke(req, url, auth, ideTicketMatch[1], ideTicketMatch[2], ip, request)
+        }
+        return handleIDETicket(req, url, auth, ideTicketMatch[1], ip, request)
+      }
+      const ideSessionMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/ide\/sessions(?:\/([^/]+))?$/)
+      if (ideSessionMatch) {
+        if (ideSessionMatch[2]) {
+          return handleIDESessionRevoke(req, url, auth, ideSessionMatch[1], ideSessionMatch[2], ip, request)
+        }
+        return handleIDESession(req, url, auth, ideSessionMatch[1], ip, request)
+      }
+      const ideProxyMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/ide\/proxy(?:\/(.*))?$/)
+      if (ideProxyMatch) {
+        return handleIDEProxy(req, url, auth, parseId(ideProxyMatch[1]), ideProxyMatch[2] ?? "", ip, request)
       }
       return handleWorkspaces(req, url, auth, ip, request)
     }
