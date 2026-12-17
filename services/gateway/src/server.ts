@@ -1,9 +1,10 @@
 import type { Server } from "bun"
+import { join } from "node:path"
 import { loadConfig, type GatewayConfig } from "./config"
 import { decryptSecret, encryptSecret, hashPassword, loadMasterKey, randomToken, safeEqualText, sha256, verifyPassword } from "./crypto"
 import { openDatabase, type Database } from "./db"
 import { engineApiPath, matchEngineRoute, normalizeEngineSegments } from "./engine-routes"
-import { badRequest, conflict, forbidden, GatewayError, notFound, unauthorized } from "./errors"
+import { badRequest, conflict, forbidden, GatewayError, notFound, quotaExceeded, unauthorized } from "./errors"
 import {
   FixedWindowLimiter,
   json,
@@ -32,6 +33,75 @@ import {
 import { GatewayStore, isRole, type AuthSession, type Role, type User, type Workspace, type WorkspaceAccess } from "./store"
 import { validateEngineUrl, isLoopbackAddress, isPrivateAddress } from "./workspace-url"
 import { atLeast } from "./rbac"
+import {
+  addTenantMember,
+  bindWorkspaceToTenant,
+  canGrantTenantRole,
+  canManageTenantBilling,
+  canViewTenantUsage,
+  countTenantMembers,
+  countTenantOwners,
+  countTenantWorkspaces,
+  createTenant,
+  findTenant,
+  findTenantMembership,
+  listTenantsForUser,
+  listTenantMembers,
+  parseTenantName,
+  parseTenantPlan,
+  parseTenantRole,
+  PLAN_CATALOG,
+  removeTenantMember,
+  requireTenantAccess,
+  assertTenantActive,
+  tenantAccess,
+  tenantForWorkspace,
+  tenantIdForWorkspace,
+  tenantView,
+  updateTenant,
+  updateTenantMember,
+  type AccessibleWorkspace,
+  type Tenant,
+  type TenantAccess,
+  type TenantMemberView,
+  type TenantPlan,
+  type TenantRole,
+  type TenantStatus,
+  type TenantQuotas,
+} from "./tenancy"
+import {
+  assertUsageQuota,
+  listUsageEvents,
+  recordUsage,
+  usageSummary,
+  type UsageKind,
+} from "./usage"
+import { collectMetrics, GatewayMetrics } from "./metrics"
+import {
+  clearWorkspaceModelRoute,
+  createModelProvider,
+  deleteModelProvider,
+  findModelProvider,
+  findWorkspaceModelRoute,
+  listModelProviders,
+  modelProviderView,
+  setWorkspaceModelRoute,
+  updateModelProvider,
+  validateModelBaseUrl,
+} from "./models"
+import {
+  beginSsoLogin,
+  completeSsoLogin,
+  createSsoProvider,
+  deleteSsoProvider,
+  findSsoProvider,
+  listSsoProviders,
+  ssoProviderView,
+  updateSsoProvider,
+} from "./sso"
+import { getBillingState, sandboxCheckout } from "./billing"
+import { startBackup, listBackups, restoreBackup, backupIntegrity, BACKUP_FILE_PREFIX, type BackupResult } from "./backup"
+import type { SsoProvider } from "./sso"
 
 const SESSION_COOKIE = "umba_gateway_session"
 const CSRF_COOKIE = "umba_gateway_csrf"
@@ -41,6 +111,12 @@ const LOGIN_WINDOW_MS = 5 * 60 * 1000
 const BOOTSTRAP_LIMIT = 5
 const PROXY_LIMIT = 240
 const PROXY_WINDOW_MS = 60 * 1000
+const METRICS_LIMIT = 60
+const METRICS_WINDOW_MS = 60 * 1000
+const SSO_LOGIN_LIMIT = 20
+const SSO_LOGIN_WINDOW_MS = 5 * 60 * 1000
+const IDE_TICKET_LIMIT = 60
+const IDE_TICKET_WINDOW_MS = 60 * 1000
 
 type AuthMode = "cookie" | "bearer"
 
@@ -121,6 +197,7 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
   const store = new GatewayStore(options.database ?? (await openDatabase(config)), options.now)
   const encryptionKey = options.encryptionKey ?? (await loadMasterKey(config.dataDir, config.encryptionKey))
   const limiter = new FixedWindowLimiter()
+  const metrics = new GatewayMetrics()
   const startedAt = Date.now()
   let server: Server<unknown> | undefined
 
@@ -651,7 +728,812 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
       },
       ip,
     })
+    const outcome = result.response.ok ? (route.sse ? "stream_opened" : "success") : "rejected"
+    metrics.observeProxy(outcome)
+    if (result.response.ok) {
+      const tenant = await tenantForWorkspace(store, workspaceId).catch(() => undefined)
+      if (tenant) {
+        await recordUsage(
+          store,
+          {
+            tenantId: tenant.id,
+            workspaceId,
+            userId: auth.user.id,
+            kind: "engine_request",
+            quantity: 1,
+            metadata: { method: route.method, path: engineApiPath(segments), status: result.upstreamStatus },
+          },
+          Date.now(),
+        ).catch(() => undefined)
+      }
+    }
     return result.response
+  }
+
+  /* ======================== Tenants ======================== */
+
+  async function handleTenants(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method === "GET" && url.pathname === "/api/gateway/tenants") {
+      const rows = await listTenantsForUser(store, auth.user)
+      return json(200, { tenants: rows.map(({ tenant, role }) => tenantView(tenant, role)) })
+    }
+    if (req.method === "POST" && url.pathname === "/api/gateway/tenants") {
+      if (!atLeast(auth.user.role, "admin")) throw forbidden("Only administrators can create tenants.")
+      const body = await readJson(req, config.maxBodyBytes)
+      const slug = stringField(body.slug, "Tenant slug", 40)
+      const name = parseTenantName(body.name)
+      const plan = parseTenantPlan(body.plan, "sandbox")
+      const tenant = await createTenant(store, { slug, name, plan, createdBy: auth.user })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "tenant_created",
+        outcome: "success",
+        detail: { tenantId: tenant.id, slug, plan },
+        ip,
+      })
+      return json(201, { tenant: tenantView(tenant, "owner") })
+    }
+    throw notFound()
+  }
+
+  async function handleTenant(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (req.method === "GET") {
+      return json(200, { tenant: tenantView(access.tenant, access.role) })
+    }
+    if (req.method === "PATCH") {
+      if (!canAdminTenant(access.role) && !access.platformOwner) {
+        throw forbidden("Only tenant administrators can update this tenant.")
+      }
+      const body = await readJson(req, config.maxBodyBytes)
+      const patch: { name?: string; plan?: TenantPlan; status?: TenantStatus; quotas?: Partial<TenantQuotas> } = {}
+      if (body.name !== undefined) patch.name = parseTenantName(body.name)
+      if (body.plan !== undefined) patch.plan = parseTenantPlan(body.plan)
+      if (body.status !== undefined) patch.status = body.status === "suspended" ? "suspended" : "active"
+      if (body.quotas !== undefined) {
+        if (typeof body.quotas !== "object" || Array.isArray(body.quotas) || body.quotas === null) {
+          throw badRequest("quotas must be an object.")
+        }
+        patch.quotas = body.quotas as Partial<TenantQuotas>
+      }
+      const tenant = await updateTenant(store, access.tenant, patch)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "tenant_updated",
+        outcome: "success",
+        detail: { tenantId, fields: Object.keys(patch) },
+        ip,
+      })
+      return json(200, { tenant: tenantView(tenant, access.role) })
+    }
+    throw notFound()
+  }
+
+  function canAdminTenant(role: TenantRole): boolean {
+    return role === "owner" || role === "admin"
+  }
+
+  async function handleTenantMembers(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (!canAdminTenant(access.role) && !access.platformOwner) {
+      throw forbidden("Only tenant administrators can manage members.")
+    }
+    if (req.method === "GET" && !url.pathname.endsWith("/members")) {
+      return notFoundResponse()
+    }
+    if (req.method === "GET") {
+      const members: TenantMemberView[] = await listTenantMembers(store, tenantId)
+      return json(
+        200,
+        { members: members.map(({ email, name, role, createdAt, disabled }) => ({ email, name, role, createdAt, disabled })) },
+      )
+    }
+    if (req.method === "POST") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const email = parseEmail(body.email)
+      const role = parseTenantRole(body.role, "member")
+      const actorRole = access.platformOwner ? ("owner" as TenantRole) : access.role
+      if (!canGrantTenantRole(actorRole, role)) throw forbidden("You cannot grant that tenant role.")
+      const user = await store.findUserByEmail(email)
+      if (!user) throw notFound("User not found.")
+      if (user.disabled) throw conflict("That user is disabled.")
+      const memberCount = await countTenantMembers(store, tenantId)
+      const plan = PLAN_CATALOG[access.tenant.plan]
+      if (memberCount >= plan.quotas.users) {
+        await assertUsageQuota(store, access.tenant, "engine_request", 0)
+        throw quotaExceeded("The tenant's user quota has been reached.")
+      }
+      const membership = await addTenantMember(store, { tenantId, userId: user.id, role })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "tenant_member_added",
+        outcome: "success",
+        detail: { tenantId, userId: user.id, role },
+        ip,
+      })
+      return json(201, { member: { tenantId, userId: membership.userId, role: membership.role, createdAt: membership.createdAt } })
+    }
+    throw notFound()
+  }
+
+  async function handleTenantMember(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    userId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (!canAdminTenant(access.role) && !access.platformOwner) {
+      throw forbidden("Only tenant administrators can manage members.")
+    }
+    if (req.method === "PATCH") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const role = parseTenantRole(body.role)
+      const actorRole = access.platformOwner ? ("owner" as TenantRole) : access.role
+      if (!canGrantTenantRole(actorRole, role)) throw forbidden("You cannot grant that tenant role.")
+      const ownerCount = await countTenantOwners(store, tenantId)
+      const current = await findTenantMembership(store, tenantId, userId)
+      if (!current) throw notFound("Membership not found.")
+      if (current.role === "owner" && role !== "owner" && ownerCount <= 1) {
+        throw conflict("The last tenant owner cannot be demoted.")
+      }
+      const membership = await updateTenantMember(store, tenantId, userId, role)
+      if (!membership) throw notFound("Membership not found.")
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "tenant_member_updated",
+        outcome: "success",
+        detail: { tenantId, userId, role },
+        ip,
+      })
+      return json(200, { member: { tenantId, userId: membership.userId, role: membership.role, updatedAt: membership.updatedAt } })
+    }
+    if (req.method === "DELETE") {
+      const ownerCount = await countTenantOwners(store, tenantId)
+      const current = await findTenantMembership(store, tenantId, userId)
+      if (!current) throw notFound("Membership not found.")
+      if (current.role === "owner" && ownerCount <= 1) {
+        throw conflict("The last tenant owner cannot be removed.")
+      }
+      if (userId === auth.user.id) throw badRequest("You cannot remove yourself from a tenant.")
+      await removeTenantMember(store, tenantId, userId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "tenant_member_removed",
+        outcome: "success",
+        detail: { tenantId, userId },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  function notFoundResponse(): Response {
+    return json(404, { error: { code: "not_found", message: "Not found.", requestId: "" } })
+  }
+
+  async function handleWorkspaceTenant(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    if (!canAdminWorkspace(access.role)) throw forbidden("Only workspace administrators can manage the tenant binding.")
+    if (req.method === "GET") {
+      const tenant = await tenantForWorkspace(store, workspaceId)
+      return json(200, { tenant: tenant ? tenantView(tenant) : null })
+    }
+    if (req.method === "POST") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const tenantId = stringField(body.tenantId, "Tenant ID", 64)
+      const tenantAccessResult = await requireTenantAccess(store, auth.user, tenantId)
+      assertTenantActive(tenantAccessResult)
+      if (!canAdminTenant(tenantAccessResult.role) && !tenantAccessResult.platformOwner) {
+        throw forbidden("Only tenant administrators can bind workspaces.")
+      }
+      const workspaceCount = await countTenantWorkspaces(store, tenantId)
+      const plan = PLAN_CATALOG[tenantAccessResult.tenant.plan]
+      if (workspaceCount >= plan.quotas.workspaces) {
+        throw quotaExceeded("The tenant's workspace quota has been reached.")
+      }
+      await bindWorkspaceToTenant(store, { tenantId, workspaceId })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "workspace_bound_to_tenant",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId },
+        ip,
+      })
+      return json(201, { workspaceId, tenantId })
+    }
+    if (req.method === "DELETE") {
+      const tenantId = await tenantIdForWorkspace(store, workspaceId)
+      if (!tenantId) throw notFound("This workspace is not bound to a tenant.")
+      const tenantAccessResult = await requireTenantAccess(store, auth.user, tenantId)
+      if (!canAdminTenant(tenantAccessResult.role) && !tenantAccessResult.platformOwner) {
+        throw forbidden("Only tenant administrators can unbind workspaces.")
+      }
+      await store.database.execute("DELETE FROM tenant_workspaces WHERE workspace_id = ?", [workspaceId])
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "workspace_unbound_from_tenant",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  /* ======================== SSO providers ======================== */
+
+  async function handleSsoProviders(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method === "GET" && url.pathname === "/api/gateway/sso/providers") {
+      const providers = await listSsoProviders(store)
+      return json(200, { providers: providers.map(ssoProviderView) })
+    }
+    if (req.method === "POST" && url.pathname === "/api/gateway/sso/providers") {
+      if (!atLeast(auth.user.role, "admin")) throw forbidden("Only administrators can configure SSO providers.")
+      const body = await readJson(req, config.maxBodyBytes)
+      const provider = await createSsoProvider(store, encryptionKey, body)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "sso_provider_created",
+        outcome: "success",
+        detail: { providerId: provider.id, name: provider.name },
+        ip,
+      })
+      return json(201, { provider: ssoProviderView(provider) })
+    }
+    throw notFound()
+  }
+
+  async function handleSsoProvider(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    providerId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const provider = await findSsoProvider(store, providerId)
+    if (!provider) throw notFound("SSO provider not found.")
+    if (!atLeast(auth.user.role, "admin")) throw forbidden("Only administrators can manage SSO providers.")
+    if (req.method === "PATCH") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const updated = await updateSsoProvider(store, encryptionKey, provider, body)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "sso_provider_updated",
+        outcome: "success",
+        detail: { providerId, fields: Object.keys(body) },
+        ip,
+      })
+      return json(200, { provider: ssoProviderView(updated) })
+    }
+    if (req.method === "DELETE") {
+      await deleteSsoProvider(store, providerId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "sso_provider_deleted",
+        outcome: "success",
+        detail: { providerId },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  async function handleSsoLogin(
+    req: Request,
+    url: URL,
+    auth: AuthContext | undefined,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method !== "GET") throw notFound()
+    const providerId = url.searchParams.get("provider")
+    if (!providerId) throw badRequest("provider is required.")
+    const provider = await findSsoProvider(store, providerId)
+    if (!provider) throw notFound("SSO provider not found.")
+    const redirectUri = url.searchParams.get("redirectUri") || config.publicOrigin || `${url.protocol}//${url.host}`
+    const returnTo = url.searchParams.get("returnTo") || "/"
+    const allowance = limiter.check(`sso_login:${ip}`, SSO_LOGIN_LIMIT, SSO_LOGIN_WINDOW_MS)
+    if (!allowance.allowed) {
+      throw new GatewayError(429, "rate_limited", "Too many SSO sign-in attempts. Wait and try again.")
+    }
+    const { url: authorizationUrl, expiresAt } = await beginSsoLogin(
+      store,
+      encryptionKey,
+      provider,
+      { redirectUri, returnTo, now: Date.now() },
+    )
+    await audit({
+      requestId: request,
+      actor: auth?.user,
+      action: "sso_login_begin",
+      outcome: "success",
+      detail: { providerId },
+      ip,
+    })
+    return json(200, { url: authorizationUrl, expiresAt })
+  }
+
+  async function handleSsoCallback(
+    req: Request,
+    url: URL,
+    auth: AuthContext | undefined,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method !== "GET") throw notFound()
+    const providerId = url.searchParams.get("provider")
+    const code = url.searchParams.get("code")
+    const state = url.searchParams.get("state")
+    const redirectUri = url.searchParams.get("redirectUri") || config.publicOrigin || `${url.protocol}//${url.host}`
+    if (!providerId || !code || !state) throw badRequest("provider, code and state are required.")
+    const provider = await findSsoProvider(store, providerId)
+    if (!provider) throw notFound("SSO provider not found.")
+    const { user, token, csrf, expiresAt, returnTo } = await completeSsoLogin(
+      store,
+      encryptionKey,
+      {
+        provider,
+        code,
+        state,
+        redirectUri,
+        now: Date.now(),
+        sessionTtlMs: config.sessionTtlMs,
+        clientIp: ip,
+        userAgent: req.headers.get("user-agent") ?? "",
+      },
+    )
+    await audit({
+      requestId: request,
+      actor: user,
+      action: "sso_login_complete",
+      outcome: "success",
+      detail: { providerId, userId: user.id },
+      ip,
+    })
+    const headers = new Headers()
+    headers.set("location", returnTo)
+    headers.append(
+      "set-cookie",
+      serializeCookie(SESSION_COOKIE, token, { maxAgeSeconds: Math.max(1, Math.floor(config.sessionTtlMs / 1000)), secure: config.cookieSecure, httpOnly: true }),
+    )
+    headers.append(
+      "set-cookie",
+      serializeCookie(CSRF_COOKIE, csrf, { maxAgeSeconds: Math.max(1, Math.floor(config.sessionTtlMs / 1000)), secure: config.cookieSecure, httpOnly: false }),
+    )
+    return new Response(null, { status: 303, headers })
+  }
+
+  /* ======================== Sessions (listing + revocation) ======================== */
+
+  async function handleSessions(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method === "GET" && url.pathname === "/api/gateway/sessions") {
+      const sessions = await store.listAuthSessions(auth.user.id)
+      return json(200, { sessions: sessions.map((session) => ({ ...session, tokenHash: session.tokenHash.slice(0, 12) + "…" })) })
+    }
+    if (req.method === "DELETE") {
+      const match = url.pathname.match(/^\/api\/gateway\/sessions\/([^/]+)$/)
+      if (!match) throw notFound()
+      const tokenHash = sha256(match[1])
+      const session = await store.findAuthSession(tokenHash)
+      if (!session) throw notFound("Session not found.")
+      if (session.user.id !== auth.user.id && !canManageUsers(auth.user)) {
+        throw forbidden("You can only revoke your own sessions.")
+      }
+      await store.revokeAuthSession(tokenHash)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "session_revoked",
+        outcome: "success",
+        detail: { targetUserId: session.user.id },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  async function handleUserSessions(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    userId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (!canManageUsers(auth.user)) throw forbidden("Only administrators can revoke user sessions.")
+    const target = await store.findUserById(userId)
+    if (!target) throw notFound("User not found.")
+    if (req.method === "DELETE" && url.pathname === `/api/gateway/users/${userId}/sessions`) {
+      await store.revokeUserSessions(userId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "user_sessions_revoked",
+        outcome: "success",
+        detail: { targetUserId: userId },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  /* ======================== Model providers ======================== */
+
+  async function handleModelProviders(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (req.method === "GET" && url.pathname === `/api/gateway/tenants/${tenantId}/models/providers`) {
+      const providers = await listModelProviders(store, tenantId)
+      return json(200, { providers: providers.map(modelProviderView) })
+    }
+    if (req.method === "POST" && url.pathname === `/api/gateway/tenants/${tenantId}/models/providers`) {
+      if (!canAdminTenant(access.role) && !access.platformOwner) {
+        throw forbidden("Only tenant administrators can configure model providers.")
+      }
+      const body = await readJson(req, config.maxBodyBytes)
+      const provider = await createModelProvider(
+        store,
+        encryptionKey,
+        {
+          tenantId,
+          name: body.name,
+          kind: body.kind,
+          baseUrl: body.baseUrl,
+          apiKey: body.apiKey,
+          models: body.models,
+          defaultModel: body.defaultModel,
+          enabled: body.enabled,
+          createdBy: auth.user.id,
+          policy: {
+            allowLoopback: config.allowLoopbackEngines,
+            allowInsecure: config.allowInsecureEngines,
+            allowPrivateRanges: config.allowPrivateRanges,
+          },
+        },
+      )
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "model_provider_created",
+        outcome: "success",
+        detail: { tenantId, providerId: provider.id, name: provider.name, kind: provider.kind },
+        ip,
+      })
+      return json(201, { provider: modelProviderView(provider) })
+    }
+    throw notFound()
+  }
+
+  async function handleModelProvider(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    providerId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    const provider = await findModelProvider(store, providerId)
+    if (!provider || provider.tenantId !== tenantId) throw notFound("Model provider not found.")
+    if (!canAdminTenant(access.role) && !access.platformOwner) {
+      throw forbidden("Only tenant administrators can manage model providers.")
+    }
+    if (req.method === "PATCH") {
+      const body = await readJson(req, config.maxBodyBytes)
+      const updated = await updateModelProvider(store, encryptionKey, provider, body, {
+        allowLoopback: config.allowLoopbackEngines,
+        allowInsecure: config.allowInsecureEngines,
+        allowPrivateRanges: config.allowPrivateRanges,
+      })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "model_provider_updated",
+        outcome: "success",
+        detail: { tenantId, providerId, fields: Object.keys(body) },
+        ip,
+      })
+      return json(200, { provider: modelProviderView(updated) })
+    }
+    if (req.method === "DELETE") {
+      await deleteModelProvider(store, providerId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "model_provider_deleted",
+        outcome: "success",
+        detail: { tenantId, providerId },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  async function handleWorkspaceModelRoute(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    workspaceId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireWorkspaceAccess(auth.user, workspaceId)
+    const tenant = await tenantForWorkspace(store, workspaceId)
+    if (!tenant) throw notFound("This workspace is not bound to a tenant.")
+    const tenantAccessResult = await tenantAccess(store, auth.user, tenant.id)
+    if (!tenantAccessResult) throw forbidden("You are not a member of this workspace's tenant.")
+    if (req.method === "GET") {
+      const route = await findWorkspaceModelRoute(store, workspaceId)
+      return json(200, { route: route ? { ...route, provider: route.provider ? modelProviderView(route.provider) : null } : null })
+    }
+    if (req.method === "PUT") {
+      if (!canWriteWorkspace(access.role)) throw forbidden("Viewers cannot set the model route.")
+      const body = await readJson(req, config.maxBodyBytes)
+      const providerId = stringField(body.providerId, "Provider ID", 64)
+      const model = stringField(body.model, "Model", 200)
+      const route = await setWorkspaceModelRoute(store, {
+        workspaceId,
+        providerId,
+        model,
+        updatedBy: auth.user.id,
+        workspaceTenantId: tenant.id,
+      })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "workspace_model_route_set",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId: tenant.id, providerId, model },
+        ip,
+      })
+      return json(200, { route })
+    }
+    if (req.method === "DELETE") {
+      if (!canWriteWorkspace(access.role)) throw forbidden("Viewers cannot clear the model route.")
+      await clearWorkspaceModelRoute(store, workspaceId)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "workspace_model_route_cleared",
+        workspaceId,
+        outcome: "success",
+        detail: { tenantId: tenant.id },
+        ip,
+      })
+      return new Response(null, { status: 204 })
+    }
+    throw notFound()
+  }
+
+  /* ======================== Usage ======================== */
+
+  async function handleUsage(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (!canViewTenantUsage(access.role) && !access.platformOwner) {
+      throw forbidden("You cannot view this tenant's usage.")
+    }
+    if (req.method === "GET" && url.pathname === `/api/gateway/tenants/${tenantId}/usage`) {
+      const summary = await usageSummary(store, access.tenant, url.searchParams.get("month") ?? undefined, Date.now())
+      return json(200, { usage: summary })
+    }
+    if (req.method === "GET" && url.pathname === `/api/gateway/tenants/${tenantId}/usage/events`) {
+      const events = await listUsageEvents(store, tenantId, url.searchParams.get("month") ?? undefined, parseLimit(url.searchParams.get("limit")), Date.now())
+      return json(200, { events })
+    }
+    throw notFound()
+  }
+
+  /* ======================== Billing ======================== */
+
+  async function handleBilling(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    tenantId: string,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    const access = await requireTenantAccess(store, auth.user, tenantId)
+    assertTenantActive(access)
+    if (!canManageTenantBilling(access.role) && !access.platformOwner) {
+      throw forbidden("You cannot manage this tenant's billing.")
+    }
+    if (req.method === "GET" && url.pathname === `/api/gateway/tenants/${tenantId}/billing`) {
+      const state = await getBillingState(store, access.tenant, config.billingMode ?? "disabled", Date.now())
+      return json(200, { billing: state })
+    }
+    if (req.method === "POST" && url.pathname === `/api/gateway/tenants/${tenantId}/billing/checkout`) {
+      if (!canManageTenantBilling(access.role) && !access.platformOwner) {
+        throw forbidden("You cannot manage this tenant's billing.")
+      }
+      const body = await readJson(req, config.maxBodyBytes)
+      const result = await sandboxCheckout(store, {
+        tenant: access.tenant,
+        plan: body.plan,
+        actorId: auth.user.id,
+        mode: config.billingMode ?? "disabled",
+        now: Date.now(),
+      })
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "billing_checkout_created",
+        outcome: "success",
+        detail: { tenantId, plan: result.tenant.plan, simulated: result.simulated },
+        ip,
+      })
+      return json(201, { checkout: result.checkout, tenant: tenantView(result.tenant, access.role), simulated: result.simulated })
+    }
+    throw notFound()
+  }
+
+  /* ======================== Backup / restore ======================== */
+
+  async function handleBackup(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (!atLeast(auth.user.role, "admin")) throw forbidden("Only administrators can manage backups.")
+    const backupDir = join(config.dataDir, "backups")
+    if (req.method === "GET") {
+      const backups = await listBackups(backupDir)
+      return json(200, { backups })
+    }
+    if (req.method === "POST") {
+      const result = await startBackup(config.database.kind === "sqlite" ? config.database.path : "", backupDir)
+      await audit({
+        requestId: request,
+        actor: auth.user,
+        action: "backup_created",
+        outcome: "success",
+        detail: { backupId: result.id, size: result.size, integrity: result.integrity },
+        ip,
+      })
+      return json(201, { backup: result })
+    }
+    throw notFound()
+  }
+
+  async function handleRestore(
+    req: Request,
+    url: URL,
+    auth: AuthContext,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (auth.user.role !== "owner") throw forbidden("Only the platform owner can restore backups.")
+    const body = await readJson(req, config.maxBodyBytes)
+    const backupId = stringField(body.backupId, "Backup ID", 64)
+    const backupDir = join(config.dataDir, "backups")
+    const backupPath = join(backupDir, `${BACKUP_FILE_PREFIX}${backupId}.sqlite`)
+    const integrity = await backupIntegrity(backupPath)
+    if (integrity !== "ok") throw new GatewayError(400, "bad_request", "The backup failed integrity verification.")
+    await restoreBackup(backupPath, config.database.kind === "sqlite" ? config.database.path : "")
+    await audit({
+      requestId: request,
+      actor: auth.user,
+      action: "backup_restored",
+      outcome: "success",
+      detail: { backupId },
+      ip,
+    })
+    return new Response(null, { status: 204 })
+  }
+
+  /* ======================== Metrics ======================== */
+
+  async function handleMetrics(
+    req: Request,
+    url: URL,
+    ip: string,
+    request: string,
+  ): Promise<Response> {
+    if (req.method !== "GET") throw notFound()
+    if (config.metricsToken) {
+      const authorization = req.headers.get("authorization") ?? ""
+      const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : ""
+      if (!safeEqualText(bearer, config.metricsToken)) throw unauthorized("Invalid metrics token.")
+    }
+    const allowance = limiter.check(`metrics:${ip}`, METRICS_LIMIT, METRICS_WINDOW_MS)
+    if (!allowance.allowed) {
+      throw new GatewayError(429, "rate_limited", "Too many metrics requests. Wait and try again.")
+    }
+    const output = await collectMetrics(store, metrics, {
+      version: GATEWAY_VERSION,
+      database: store.database.dialect,
+      startedAt,
+    })
+    metrics.observeRequest("GET", 200)
+    return new Response(output, {
+      status: 200,
+      headers: { "content-type": "text/plain; version=0.0.4; charset=utf-8", "cache-control": "no-store" },
+    })
   }
 
   type RequestMeta = { userId?: string; workspaceId?: string }
@@ -687,6 +1569,10 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     if (url.pathname === "/api/gateway/auth/login" && req.method === "POST") return handleLogin(req, url, ip, request)
     if (url.pathname === "/api/gateway/auth/bootstrap" && req.method === "POST") return handleBootstrap(req, ip, request)
 
+    if (url.pathname === "/metrics" && req.method === "GET") return handleMetrics(req, url, ip, request)
+    if (url.pathname === "/api/gateway/sso/login" && req.method === "GET") return handleSsoLogin(req, url, undefined, ip, request)
+    if (url.pathname === "/api/gateway/sso/callback" && req.method === "GET") return handleSsoCallback(req, url, undefined, ip, request)
+
     const auth = await requireAuth(req)
     meta.userId = auth.user.id
     if (["POST", "PATCH", "PUT", "DELETE"].includes(req.method)) requireCsrf(req, auth, cookies)
@@ -694,9 +1580,17 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
     if (url.pathname === "/api/gateway/auth/logout" && req.method === "POST") return handleLogout(req, auth, cookies)
     if (url.pathname === "/api/gateway/me" && req.method === "GET") return handleMe(req, auth, cookies)
     if (url.pathname === "/api/gateway/users" || url.pathname.startsWith("/api/gateway/users/")) {
+      const sessionRevokeMatch = url.pathname.match(/^\/api\/gateway\/users\/([^/]+)\/sessions$/)
+      if (sessionRevokeMatch && req.method === "DELETE") {
+        return handleUserSessions(req, url, auth, sessionRevokeMatch[1], ip, request)
+      }
       return handleUsers(req, url, auth, ip, request)
     }
     if (url.pathname === "/api/gateway/audit" && req.method === "GET") return handleAudit(req, url, auth)
+
+    if (url.pathname === "/api/gateway/sessions" || url.pathname.startsWith("/api/gateway/sessions/")) {
+      return handleSessions(req, url, auth, ip, request)
+    }
 
     const proxyMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/engine(?:\/(.*))?$/)
     if (proxyMatch) {
@@ -704,8 +1598,65 @@ export async function createGateway(options: CreateOptions = {}): Promise<Gatewa
       return handleProxy(req, url, auth, parseId(proxyMatch[1]), proxyMatch[2] ?? "", cookies, ip, request)
     }
     if (url.pathname === "/api/gateway/workspaces" || url.pathname.startsWith("/api/gateway/workspaces/")) {
+      const tenantMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/tenant$/)
+      if (tenantMatch) {
+        return handleWorkspaceTenant(req, url, auth, parseId(tenantMatch[1]), ip, request)
+      }
+      const modelRouteMatch = url.pathname.match(/^\/api\/gateway\/workspaces\/([^/]+)\/model-route$/)
+      if (modelRouteMatch) {
+        return handleWorkspaceModelRoute(req, url, auth, parseId(modelRouteMatch[1]), ip, request)
+      }
       return handleWorkspaces(req, url, auth, ip, request)
     }
+
+    if (url.pathname === "/api/gateway/tenants" || url.pathname.startsWith("/api/gateway/tenants/")) {
+      const membersMatch = url.pathname.match(/^\/api\/gateway\/tenants\/([^/]+)\/members(?:\/([^/]+))?$/)
+      if (membersMatch) {
+        if (membersMatch[2]) {
+          return handleTenantMember(req, url, auth, membersMatch[1], membersMatch[2], ip, request)
+        }
+        return handleTenantMembers(req, url, auth, membersMatch[1], ip, request)
+      }
+      const modelsMatch = url.pathname.match(/^\/api\/gateway\/tenants\/([^/]+)\/models\/providers(?:\/([^/]+))?$/)
+      if (modelsMatch) {
+        if (modelsMatch[2]) {
+          return handleModelProvider(req, url, auth, modelsMatch[1], modelsMatch[2], ip, request)
+        }
+        return handleModelProviders(req, url, auth, modelsMatch[1], ip, request)
+      }
+      const usageMatch = url.pathname.match(/^\/api\/gateway\/tenants\/([^/]+)\/usage(?:\/events)?$/)
+      if (usageMatch) {
+        return handleUsage(req, url, auth, usageMatch[1], ip, request)
+      }
+      const billingMatch = url.pathname.match(/^\/api\/gateway\/tenants\/([^/]+)\/billing(?:\/checkout)?$/)
+      if (billingMatch) {
+        if (billingMatch[1] && url.pathname.endsWith("/checkout")) {
+          return handleBilling(req, url, auth, billingMatch[1], ip, request)
+        }
+        return handleBilling(req, url, auth, billingMatch[1], ip, request)
+      }
+      const tenantMatch = url.pathname.match(/^\/api\/gateway\/tenants\/([^/]+)$/)
+      if (tenantMatch) {
+        return handleTenant(req, url, auth, tenantMatch[1], ip, request)
+      }
+      return handleTenants(req, url, auth, ip, request)
+    }
+
+    if (url.pathname === "/api/gateway/sso/providers" || url.pathname.startsWith("/api/gateway/sso/providers/")) {
+      const providerMatch = url.pathname.match(/^\/api\/gateway\/sso\/providers\/([^/]+)$/)
+      if (providerMatch) {
+        return handleSsoProvider(req, url, auth, providerMatch[1], ip, request)
+      }
+      return handleSsoProviders(req, url, auth, ip, request)
+    }
+
+    if (url.pathname === "/api/gateway/backup" || url.pathname.startsWith("/api/gateway/backup/")) {
+      if (url.pathname === "/api/gateway/backup/restore" && req.method === "POST") {
+        return handleRestore(req, url, auth, ip, request)
+      }
+      return handleBackup(req, url, auth, ip, request)
+    }
+
     throw notFound()
   }
 

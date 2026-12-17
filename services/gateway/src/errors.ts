@@ -14,6 +14,10 @@ export type GatewayErrorCode =
   | "workspace_auth_failed"
   | "workspace_error"
   | "endpoint_not_allowed"
+  | "quota_exceeded"
+  | "billing_disabled"
+  | "not_configured"
+  | "sso_error"
   | "internal_error"
 
 export class GatewayError extends Error {
@@ -46,4 +50,8 @@ export function notFound(message = "Not found."): GatewayError {
 
 export function conflict(message: string): GatewayError {
   return new GatewayError(409, "conflict", message)
+}
+
+export function quotaExceeded(message = "Quota exceeded."): GatewayError {
+  return new GatewayError(429, "quota_exceeded", message)
 }

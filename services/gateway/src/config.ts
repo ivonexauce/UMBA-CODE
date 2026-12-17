@@ -23,6 +23,19 @@ export type GatewayConfig = {
   maxBodyBytes: number
   proxyTimeoutMs: number
   trustProxy: boolean
+  /** Sandbox-only commercial foundations. Live billing is rejected by config validation. */
+  billingMode?: "disabled" | "sandbox"
+  /** Bearer token required to scrape /metrics. Metrics disabled when unset. */
+  metricsToken?: string
+  /** Optional isolated IDE gateway origin for code-server / Remix upstreams. */
+  ideProxy?: {
+    host: string
+    port: number
+    /** Base domain for workspace subdomains, e.g. `localhost` or `ide.code.example.com`. */
+    domain: string
+    /** Public base origin when behind TLS ingress, e.g. `https://ide.code.example.com`. */
+    publicOrigin?: string
+  }
 }
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"])
@@ -67,6 +80,32 @@ function parseEncryptionKey(value: string | undefined): Buffer | undefined {
   }
   if (key.length !== 32) throw new Error("UMBA_GATEWAY_ENCRYPTION_KEY must decode to exactly 32 bytes.")
   return key
+}
+
+function parseBillingMode(value: string | undefined): "disabled" | "sandbox" {
+  if (value === undefined || value === "" || value === "disabled") return "disabled"
+  if (value === "sandbox") return "sandbox"
+  throw new Error(
+    "UMBA_GATEWAY_BILLING_MODE must be disabled or sandbox. Live billing is not implemented and is refused.",
+  )
+}
+
+function parseIdeProxy(env: Record<string, string | undefined>): GatewayConfig["ideProxy"] {
+  const enabled = parseBoolean(env.UMBA_GATEWAY_IDE_ENABLED, false)
+  if (!enabled) return undefined
+  const domain = (env.UMBA_GATEWAY_IDE_DOMAIN || "localhost").trim().toLowerCase()
+  if (!/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/.test(domain) || domain.includes("..")) {
+    throw new Error("UMBA_GATEWAY_IDE_DOMAIN must be a lowercase DNS name without a scheme, path or port.")
+  }
+  const publicOrigin = env.UMBA_GATEWAY_IDE_PUBLIC_ORIGIN?.trim()
+    ? parseOrigin(env.UMBA_GATEWAY_IDE_PUBLIC_ORIGIN, "UMBA_GATEWAY_IDE_PUBLIC_ORIGIN")
+    : undefined
+  return {
+    host: env.UMBA_GATEWAY_IDE_HOST?.trim() || "127.0.0.1",
+    port: parsePositiveInt(env.UMBA_GATEWAY_IDE_PORT, 8091, "UMBA_GATEWAY_IDE_PORT", 65_535),
+    domain,
+    ...(publicOrigin ? { publicOrigin } : {}),
+  }
 }
 
 /** Read a value, or a Docker/Kubernetes secret file when `<NAME>_FILE` is set. */
@@ -130,6 +169,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     throw new Error("UMBA_GATEWAY_BOOTSTRAP_TOKEN must contain at least 24 characters.")
   }
   const encryptionKeyValue = secretValue(env, "UMBA_GATEWAY_ENCRYPTION_KEY")
+  const metricsToken = secretValue(env, "UMBA_GATEWAY_METRICS_TOKEN")?.trim() || undefined
+  if (metricsToken !== undefined && (metricsToken.length < 16 || metricsToken.length > 512)) {
+    throw new Error("UMBA_GATEWAY_METRICS_TOKEN must contain 16 to 512 characters.")
+  }
+  const ideProxy = parseIdeProxy(env)
 
   const defaultWorkspaceUrl = env.UMBA_GATEWAY_DEFAULT_ENGINE_URL?.trim()
   const defaultEnginePassword = secretValue(env, "UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD")
@@ -166,5 +210,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     maxBodyBytes: parsePositiveInt(env.UMBA_GATEWAY_MAX_BODY_BYTES, 1024 * 1024, "UMBA_GATEWAY_MAX_BODY_BYTES", 64 * 1024 * 1024),
     proxyTimeoutMs: parsePositiveInt(env.UMBA_GATEWAY_PROXY_TIMEOUT_MS, 60_000, "UMBA_GATEWAY_PROXY_TIMEOUT_MS", 10 * 60 * 1000),
     trustProxy: parseBoolean(env.UMBA_GATEWAY_TRUST_PROXY, false),
+    billingMode: parseBillingMode(env.UMBA_GATEWAY_BILLING_MODE),
+    ...(metricsToken ? { metricsToken } : {}),
+    ...(ideProxy ? { ideProxy } : {}),
   }
 }

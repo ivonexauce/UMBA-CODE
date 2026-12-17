@@ -46,6 +46,16 @@ export type AuthSession = {
   user: User
 }
 
+export type AuthSessionRecord = {
+  tokenHash: string
+  createdAt: number
+  expiresAt: number
+  revokedAt: number | null
+  ip: string | null
+  userAgent: string | null
+  active: boolean
+}
+
 export type AuditEvent = {
   id: string
   at: number
@@ -291,6 +301,33 @@ export class GatewayStore {
       this.now(),
       userId,
     ])
+  }
+
+  async listAuthSessions(userId: string): Promise<AuthSessionRecord[]> {
+    const now = this.now()
+    const rows = await this.database.query<{
+      token_hash: string
+      created_at: number
+      expires_at: number
+      revoked_at: number | null
+      ip: string | null
+      user_agent: string | null
+    }>(
+      `SELECT token_hash, created_at, expires_at, revoked_at, ip, user_agent
+         FROM gateway_sessions
+        WHERE user_id = ?
+        ORDER BY created_at DESC`,
+      [userId],
+    )
+    return rows.map((row) => ({
+      tokenHash: row.token_hash,
+      createdAt: Number(row.created_at),
+      expiresAt: Number(row.expires_at),
+      revokedAt: row.revoked_at === null ? null : Number(row.revoked_at),
+      ip: row.ip,
+      userAgent: row.user_agent,
+      active: row.revoked_at === null && Number(row.expires_at) > now,
+    }))
   }
 
   async createWorkspace(input: { name: string; engineUrl: string; credentials: string; createdBy: string }): Promise<Workspace> {

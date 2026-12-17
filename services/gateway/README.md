@@ -21,14 +21,32 @@ signed release exists, and no hosted gateway is deployed. See
   protection, or bearer tokens for native clients.
 - **Workspaces** — registry of engine URLs with AES-256-GCM encrypted engine
   passwords. Clients never receive engine credentials.
+- **Multi-tenancy** — tenants with plans (`sandbox`/`team`/`enterprise`), quotas,
+  and tenant-scoped memberships. Workspaces can be bound to a tenant; cross-tenant
+  access is denied by default.
 - **RBAC** — global roles `owner`, `admin`, `member`, `viewer`; workspace roles
-  `admin`, `member`, `viewer`. Workspace membership is explicit; the global
-  owner has implicit access to every workspace.
+  `admin`, `member`, `viewer`; tenant roles `owner`, `admin`, `member`, `billing`, `viewer`.
+  Workspace membership is explicit; the global owner has implicit access to every workspace.
+- **SSO / OIDC** — discover OIDC providers, start authorization flows, verify ID token
+  signatures (RS/ES algorithms), auto-provision or link accounts, and bind sessions.
+- **Session revocation** — list active sessions, revoke individual sessions or all
+  sessions for a user (admin+).
+- **Model registry** — tenant-scoped, provider-independent model providers with
+  AES-256-GCM encrypted API keys. Workspaces can be routed to a specific provider/model.
 - **Curated proxy** — an allowlist of engine endpoints (`src/engine-routes.ts`)
   over HTTP with SSE passthrough. Arbitrary URLs, redirects, terminals, model
-  credentials and the browser bridge are not proxied.
-- **Audit** — append-only events for sign-in, user/workspace administration and
-  every proxied request, without secrets or request bodies.
+  credentials and the browser bridge are not proxied. Engine requests increment
+  tenant usage counters.
+- **Usage accounting** — monthly engine request and model token counters per tenant
+  with quota enforcement at 429.
+- **Commercial foundations (sandbox only)** — simulated plan checkouts with no
+  external payment provider. Live billing is refused by config validation.
+- **Metrics** — Prometheus-format exposition at `/metrics` (optional bearer token).
+- **Backup/restore** — SQLite `VACUUM INTO` backups with integrity verification
+  and restore (owner only).
+- **Audit** — append-only events for sign-in, user/workspace/tenant administration,
+  SSO, model provider, usage, billing, backup and every proxied request, without
+  secrets or request bodies.
 - **Storage** — SQLite (single replica, local and small teams) or PostgreSQL
   (enterprise, multi-replica).
 
@@ -98,6 +116,13 @@ Kubernetes secrets). Setting both is an error.
 | `UMBA_GATEWAY_DEFAULT_ENGINE_URL` | unset | Provision a default workspace on first owner creation. |
 | `UMBA_GATEWAY_DEFAULT_ENGINE_PASSWORD` | unset | Password for that workspace. |
 | `UMBA_GATEWAY_DEFAULT_WORKSPACE_NAME` | `Default workspace` | Name for that workspace. |
+| `UMBA_GATEWAY_BILLING_MODE` | `disabled` | `disabled` or `sandbox`. `sandbox` enables simulated checkouts only; live payments are refused. |
+| `UMBA_GATEWAY_METRICS_TOKEN` | unset | Bearer token required to scrape `/metrics`. Metrics disabled when unset. |
+| `UMBA_GATEWAY_IDE_ENABLED` | `0` | Enable the isolated IDE gateway for code-server/Remix upstreams. |
+| `UMBA_GATEWAY_IDE_HOST` | `127.0.0.1` | IDE gateway bind host. |
+| `UMBA_GATEWAY_IDE_PORT` | `8091` | IDE gateway bind port. |
+| `UMBA_GATEWAY_IDE_DOMAIN` | `localhost` | Base domain for workspace subdomains (no scheme, path or port). |
+| `UMBA_GATEWAY_IDE_PUBLIC_ORIGIN` | unset | Public HTTPS origin for the IDE gateway when behind TLS ingress. |
 
 `UMBA_GATEWAY_ENCRYPTION_KEY_FILE` and the other `*_FILE` variants hold the
 secret in a file instead of the environment.
@@ -109,16 +134,36 @@ All JSON errors use `{ "error": { "code", "message", "requestId" } }`.
 | Method | Path | Role |
 | --- | --- | --- |
 | GET | `/healthz`, `/readyz` | public |
+| GET | `/metrics` | public (or bearer token when `UMBA_GATEWAY_METRICS_TOKEN` is set) |
 | POST | `/api/gateway/auth/login` | public, rate limited |
 | POST | `/api/gateway/auth/bootstrap` | public, token + rate limited, first owner only |
 | POST | `/api/gateway/auth/logout` | session |
+| GET | `/api/gateway/sso/login?provider=:id&redirectUri=:url&returnTo=:path` | public, rate limited |
+| GET | `/api/gateway/sso/callback?provider=:id&code=:code&state=:state&redirectUri=:url` | public |
 | GET | `/api/gateway/me` | session |
 | GET/POST | `/api/gateway/users` | admin+ (create owner: owner only) |
 | GET/PATCH | `/api/gateway/users/:id` | admin+ (owner boundary enforced) |
+| DELETE | `/api/gateway/users/:id/sessions` | admin+ (revoke all sessions for a user) |
+| GET | `/api/gateway/sessions` | session (list own sessions) |
+| DELETE | `/api/gateway/sessions/:token` | session (revoke own session; admin+ can revoke any) |
+| GET/POST | `/api/gateway/tenants` | list: any authenticated; create: admin+ |
+| GET/PATCH | `/api/gateway/tenants/:id` | tenant member (read); tenant admin+ (patch) |
+| GET/POST | `/api/gateway/tenants/:id/members` | tenant admin+ |
+| GET/PATCH/DELETE | `/api/gateway/tenants/:id/members/:userId` | tenant admin+ |
+| GET/POST | `/api/gateway/tenants/:id/models/providers` | list: tenant member; create: tenant admin+ |
+| GET/PATCH/DELETE | `/api/gateway/tenants/:id/models/providers/:providerId` | tenant admin+ |
+| GET | `/api/gateway/tenants/:id/usage` | tenant member+ |
+| GET | `/api/gateway/tenants/:id/usage/events` | tenant member+ |
+| GET | `/api/gateway/tenants/:id/billing` | tenant admin/billing+ |
+| POST | `/api/gateway/tenants/:id/billing/checkout` | tenant admin/billing+ (sandbox only) |
+| GET/POST | `/api/gateway/backup` | admin+ |
+| POST | `/api/gateway/backup/restore` | owner only |
 | GET/POST | `/api/gateway/workspaces` | list: member; create: admin+ |
 | GET/PATCH | `/api/gateway/workspaces/:id` | workspace member; patch: workspace admin |
 | GET/POST | `/api/gateway/workspaces/:id/members` | workspace admin |
 | DELETE | `/api/gateway/workspaces/:id/members/:userId` | workspace admin |
+| GET/POST/DELETE | `/api/gateway/workspaces/:id/tenant` | workspace admin |
+| GET/PUT/DELETE | `/api/gateway/workspaces/:id/model-route` | workspace member (read); workspace member+ (write) |
 | GET | `/api/gateway/audit` | global admin; workspace filter requires workspace admin |
 | any | `/api/gateway/workspaces/:id/engine/*` | workspace member, allowlisted route |
 
@@ -173,10 +218,15 @@ is a local fake.
 
 ## Current limits
 
-- No password reset, email verification or OIDC/SAML federation yet.
+- No password reset, email verification or SAML federation (OIDC is implemented).
 - Sessions are opaque random tokens stored as SHA-256 hashes, not JWT; the
   gateway must see every request.
 - The audit log is append-only in the database; export/retention policies are
   operational work.
 - The gateway proxies the engine API; it does not yet serve the web console
   bundle itself.
+- Billing is sandbox-only: checkouts are simulated locally and never contact a
+  payment provider. Live payments are refused by config validation.
+- Backups require SQLite; PostgreSQL restores are not yet supported through the
+  API.
+- No hosted gateway is deployed; GHCR image state is unverified.
