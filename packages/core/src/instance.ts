@@ -36,6 +36,7 @@ import { ModelResolver } from "./model-resolver.js"
 import { Mcp } from "./mcp/index.js"
 import { Permission } from "./permission.js"
 import { Delegation } from "./delegation.js"
+import { Workflow } from "./workflow.js"
 import { Plugin } from "./plugin.js"
 import { QC } from "./qc.js"
 import { PluginHooks } from "./plugin/hooks.js"
@@ -113,6 +114,7 @@ const nodes = [
   Permission.node,
   QC.node,
   Delegation.node,
+  Workflow.node,
   Tool.node,
   CodeModeSnapshotSweep.node,
   CodeModeWarmup.node,

@@ -9,6 +9,7 @@ import { Context, Effect, Scope } from "effect"
 import { Agent } from "../agent.js"
 import { AgentRole } from "../agent-role.js"
 import { Delegation } from "../delegation.js"
+import { Workflow } from "../workflow.js"
 import { App } from "../app.js"
 import { QC } from "../qc.js"
 import { Artifact } from "../artifact.js"
@@ -186,6 +187,7 @@ const nodes = [
   Permission.node,
   QC.node,
   Delegation.node,
+  Workflow.node,
   Form.node,
   ProviderRefresh.node,
   Reference.node,

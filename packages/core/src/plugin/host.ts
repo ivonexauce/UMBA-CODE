@@ -10,6 +10,7 @@ import { Clock, Effect, Schema, Stream } from "effect"
 import { Agent } from "../agent.js"
 import { AgentRole } from "../agent-role.js"
 import { Delegation } from "../delegation.js"
+import { Workflow } from "../workflow.js"
 import { Artifact } from "../artifact.js"
 import { QC } from "../qc.js"
 import { AISDK } from "../aisdk.js"
@@ -762,6 +763,7 @@ export const requirements = LayerNode.group([
   Permission.node,
   QC.node,
   Delegation.node,
+  Workflow.node,
   PluginHooks.node,
   Session.node,
   InstructionEntry.node,
