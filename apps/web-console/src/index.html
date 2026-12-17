@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Console — UMBA CODE</title>
-    <meta name="description" content="UMBA CODE web console preview: connect to a local or self-hosted engine." />
+    <meta name="description" content="UMBA CODE web console: organisations, workspaces, IDE access, governance and usage." />
     <meta name="theme-color" content="#14243A" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* wss://*; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="/assets/brand/favicon/favicon-32.png" sizes="32x32" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -22,102 +22,302 @@
   <body>
     <header class="topbar">
       <div class="wrap">
-        <a class="brand" href="https://code.umbaconsulting.com/" aria-label="UMBA CODE">
+        <a class="brand" href="#" data-nav="dashboard" aria-label="UMBA CODE">
           <img src="/assets/brand/lockup.svg" alt="UMBA CODE" width="140" height="40" />
-          <span class="badge">Console preview</span>
+          <span class="badge">Console</span>
         </a>
-        <nav aria-label="Product">
-          <a href="https://code.umbaconsulting.com/">Website</a>
-          <a href="https://code.umbaconsulting.com/download.html">Download</a>
-          <a href="https://code.umbaconsulting.com/licensing.html">Licensing</a>
+        <nav aria-label="Product" id="product-nav" hidden>
+          <a href="#" data-nav="dashboard">Dashboard</a>
+          <a href="#" data-nav="organisations">Organisations</a>
+          <a href="#" data-nav="workspaces">Workspaces</a>
+          <a href="#" data-nav="ide">IDE Access</a>
+          <a href="#" data-nav="sessions">Sessions</a>
+          <a href="#" data-nav="audit">Audit Log</a>
+          <a href="#" data-nav="usage">Usage</a>
+          <a href="#" data-nav="billing">Billing</a>
+        </nav>
+        <nav aria-label="Session" id="session-nav" hidden>
+          <span id="nav-user-email"></span>
+          <button class="secondary" id="nav-signout">Sign out</button>
         </nav>
       </div>
     </header>
 
     <main class="wrap">
-      <section class="login" id="login" aria-labelledby="login-title">
-        <h1 id="login-title">Connect to your engine.</h1>
-        <p>
-          Use the URL and server password from <code>opencode serve</code>. The password is kept in this tab's
-          session storage and is never written to durable storage.
-        </p>
-        <form id="connect-form" novalidate>
+      <!-- Login / connect -->
+      <section class="view" id="view-login">
+        <h1>Connect to UMBA CODE</h1>
+        <p>Sign in to your UMBA CODE gateway. The session cookie is kept in this tab only.</p>
+        <form id="gateway-login-form" novalidate>
           <div class="field">
-            <label for="server-url">Server URL</label>
+            <label for="gateway-url">Gateway URL</label>
             <input
-              id="server-url"
-              name="server"
+              id="gateway-url"
+              name="gatewayUrl"
               type="url"
               inputmode="url"
               autocomplete="url"
               spellcheck="false"
-              placeholder="http://127.0.0.1:4096"
+              placeholder="http://127.0.0.1:8090"
               required
             />
-            <div class="hint">Loopback by default. HTTPS is required for remote servers.</div>
+            <div class="hint">The URL of your UMBA CODE gateway (e.g. http://127.0.0.1:8090).</div>
           </div>
           <div class="field">
-            <label for="server-password">Server password</label>
-            <input
-              id="server-password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-            />
-            <div class="hint">Basic auth user is <code>opencode</code>.</div>
+            <label for="gateway-email">Email</label>
+            <input id="gateway-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="gateway-password">Password</label>
+            <input id="gateway-password" name="password" type="password" autocomplete="current-password" required />
           </div>
           <div class="actions">
-            <button type="submit" id="connect-button">Connect</button>
-            <button type="button" class="secondary" id="use-local">Use local engine</button>
+            <button type="submit" id="gateway-login-button">Sign in</button>
+            <button type="button" class="secondary" id="use-local-gateway">Use local gateway</button>
           </div>
-          <div class="alert" id="login-error" role="alert" hidden></div>
+          <div class="alert" id="gateway-login-error" role="alert" hidden></div>
         </form>
-        <p class="note">
-          Read-only preview. It lists sessions and message text; sending prompts, approvals and deployments
-          are not wired here yet.
-        </p>
       </section>
 
-      <section class="app" id="app" hidden aria-label="Connected console">
-        <div class="statusbar" aria-live="polite">
-          <span class="ok">● Connected</span>
-          <span>Server <strong id="server-label"></strong></span>
-          <span>Version <strong id="version-label"></strong></span>
-          <span>Sessions <strong id="session-count">0</strong></span>
-          <span class="status-actions">
-            <button class="secondary" id="refresh" type="button">Refresh</button>
-            <button class="secondary" id="disconnect" type="button">Disconnect</button>
-          </span>
+      <!-- Dashboard -->
+      <section class="view" id="view-dashboard" hidden>
+        <header class="view-header">
+          <h1>Dashboard</h1>
+          <button class="secondary" id="dashboard-refresh" type="button">Refresh</button>
+        </header>
+        <div class="grid">
+          <div class="card">
+            <h3>Organisations</h3>
+            <div id="dashboard-org-count" class="big-number">–</div>
+            <p class="muted">Tenants you belong to.</p>
+          </div>
+          <div class="card">
+            <h3>Workspaces</h3>
+            <div id="dashboard-workspace-count" class="big-number">–</div>
+            <p class="muted">Development workspaces across your organisations.</p>
+          </div>
+          <div class="card">
+            <h3>Active Sessions</h3>
+            <div id="dashboard-session-count" class="big-number">–</div>
+            <p class="muted">Your active gateway sessions.</p>
+          </div>
+          <div class="card">
+            <h3>Monthly Engine Requests</h3>
+            <div id="dashboard-engine-count" class="big-number">–</div>
+            <p class="muted">Engine requests this month.</p>
+          </div>
         </div>
+        <div id="dashboard-orgs" class="org-list"></div>
+      </section>
 
-        <div class="layout">
-          <section class="panel" aria-labelledby="sessions-heading">
-            <header>
-              <span id="sessions-heading">Sessions</span>
-              <span class="count" id="session-count-2">0</span>
-            </header>
-            <ul class="sessions" id="sessions"></ul>
-            <p class="empty" id="sessions-empty">No sessions returned by this server.</p>
-          </section>
+      <!-- Organisations -->
+      <section class="view" id="view-organisations" hidden>
+        <header class="view-header">
+          <h1>Organisations</h1>
+          <button class="secondary" id="org-create-button" type="button">+ Create organisation</button>
+        </header>
+        <form id="org-create-form" hidden novalidate>
+          <div class="field">
+            <label for="org-slug">Slug</label>
+            <input id="org-slug" name="slug" type="text" maxlength="40" placeholder="acme" required />
+            <div class="hint">3–40 lowercase letters, digits or hyphens.</div>
+          </div>
+          <div class="field">
+            <label for="org-name">Name</label>
+            <input id="org-name" name="name" type="text" maxlength="80" placeholder="Acme Corp" required />
+          </div>
+          <div class="field">
+            <label for="org-plan">Plan</label>
+            <select id="org-plan" name="plan">
+              <option value="sandbox">Sandbox (free)</option>
+              <option value="team">Team ($49/month)</option>
+              <option value="enterprise">Enterprise ($199/month)</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="submit">Create</button>
+            <button type="button" class="secondary" id="org-create-cancel">Cancel</button>
+          </div>
+          <div class="alert" id="org-create-error" role="alert" hidden></div>
+        </form>
+        <div id="org-list"></div>
+      </section>
 
-          <section class="panel" aria-labelledby="transcript-heading">
-            <header>
-              <span id="transcript-heading">Transcript</span>
-              <span id="session-title">Select a session</span>
-            </header>
-            <div class="transcript" id="transcript">
-              <p class="empty">Choose a session on the left to read its text messages.</p>
+      <!-- Workspaces -->
+      <section class="view" id="view-workspaces" hidden>
+        <header class="view-header">
+          <h1>Workspaces</h1>
+          <button class="secondary" id="workspace-create-button" type="button">+ Add workspace</button>
+        </header>
+        <form id="workspace-create-form" hidden novalidate>
+          <div class="field">
+            <label for="workspace-name">Name</label>
+            <input id="workspace-name" name="name" type="text" maxlength="80" placeholder="My workspace" required />
+          </div>
+          <div class="field">
+            <label for="workspace-engine-url">Engine URL</label>
+            <input id="workspace-engine-url" name="engineUrl" type="url" placeholder="http://127.0.0.1:4096" required />
+            <div class="hint">URL of the opencode engine this workspace connects to.</div>
+          </div>
+          <div class="field">
+            <label for="workspace-engine-password">Engine Password</label>
+            <input id="workspace-engine-password" name="enginePassword" type="password" required />
+            <div class="hint">The engine password from <code>opencode serve</code>.</div>
+          </div>
+          <div class="actions">
+            <button type="submit">Add</button>
+            <button type="button" class="secondary" id="workspace-create-cancel">Cancel</button>
+          </div>
+          <div class="alert" id="workspace-create-error" role="alert" hidden></div>
+        </form>
+        <div id="workspace-list"></div>
+      </section>
+
+      <!-- IDE Access -->
+      <section class="view" id="view-ide" hidden>
+        <header class="view-header">
+          <h1>IDE Access</h1>
+          <p class="muted">Open a code-server or Remix IDE for a development workspace. Access tickets are short-lived and bound to a single workspace.</p>
+        </header>
+        <div id="ide-workspace-select"></div>
+        <div id="ide-config-card" class="card" hidden>
+          <h3>IDE Configuration</h3>
+          <p><strong>Kind:</strong> <span id="ide-kind"></span></p>
+          <p><strong>Upstream:</strong> <span id="ide-upstream"></span></p>
+          <p><strong>Enabled:</strong> <span id="ide-enabled"></span></p>
+          <div class="actions">
+            <button class="secondary" id="ide-request-ticket" type="button">Request access ticket</button>
+            <button class="secondary" id="ide-open" type="button">Open IDE</button>
+          </div>
+          <div id="ide-ticket" class="card" hidden>
+            <h4>Access Ticket</h4>
+            <p><code id="ide-ticket-value"></code></p>
+            <p class="muted" id="ide-ticket-expires"></p>
+            <button class="secondary" id="ide-copy-ticket" type="button">Copy</button>
+            <button class="secondary" id="ide-revoke-ticket" type="button">Revoke</button>
+          </div>
+          <div id="ide-tickets-list"></div>
+          <div id="ide-sessions-list"></div>
+        </div>
+        <div class="alert" id="ide-error" role="alert" hidden></div>
+      </section>
+
+      <!-- Sessions -->
+      <section class="view" id="view-sessions" hidden>
+        <header class="view-header">
+          <h1>Sessions</h1>
+          <p class="muted">Manage your gateway sessions. Revoke any session you no longer use.</p>
+        </header>
+        <div id="sessions-list"></div>
+      </section>
+
+      <!-- Audit Log -->
+      <section class="view" id="view-audit" hidden>
+        <header class="view-header">
+          <h1>Audit Log</h1>
+          <p class="muted">Append-only audit events for sign-in, workspace, organisation, IDE, SSO, billing and proxy activity.</p>
+        </header>
+        <div id="audit-list"></div>
+      </section>
+
+      <!-- Usage -->
+      <section class="view" id="view-usage" hidden>
+        <header class="view-header">
+          <h1>Usage</h1>
+          <p class="muted">Monthly engine request and model token consumption by organisation.</p>
+        </header>
+        <div id="usage-select"></div>
+        <div id="usage-card" class="card" hidden>
+          <h3>Usage for <span id="usage-org"></span></h3>
+          <p><strong>Month:</strong> <span id="usage-month"></span></p>
+          <p><strong>Engine requests:</strong> <span id="usage-engine"></span> / <span id="usage-engine-limit"></span></p>
+          <p><strong>Model tokens:</strong> <span id="usage-tokens"></span> / <span id="usage-tokens-limit"></span></p>
+          <p><strong>Remaining engine requests:</strong> <span id="usage-engine-remaining"></span></p>
+          <p><strong>Remaining model tokens:</strong> <span id="usage-tokens-remaining"></span></p>
+        </div>
+        <div id="usage-events"></div>
+      </section>
+
+      <!-- Billing -->
+      <section class="view" id="view-billing" hidden>
+        <header class="view-header">
+          <h1>Billing</h1>
+          <p class="muted">Sandbox billing. Checkouts are simulated locally and never contact a payment provider.</p>
+        </header>
+        <div id="billing-select"></div>
+        <div id="billing-card" class="card" hidden>
+          <h3>Billing for <span id="billing-org"></span></h3>
+          <p><strong>Mode:</strong> <span id="billing-mode"></span></p>
+          <p><strong>Enabled:</strong> <span id="billing-enabled"></span></p>
+          <p><strong>Notice:</strong> <span id="billing-notice"></span></p>
+          <form id="billing-checkout-form" novalidate>
+            <div class="field">
+              <label for="billing-plan">Upgrade to plan</label>
+              <select id="billing-plan" name="plan">
+                <option value="sandbox">Sandbox (free)</option>
+                <option value="team">Team ($49/month)</option>
+                <option value="enterprise">Enterprise ($199/month)</option>
+              </select>
             </div>
-          </section>
+            <div class="actions">
+              <button type="submit">Create simulated checkout</button>
+            </div>
+            <div class="alert" id="billing-checkout-error" role="alert" hidden></div>
+          </form>
+          <div id="billing-checkouts"></div>
         </div>
-
-        <p class="note" id="app-error" role="alert" hidden></p>
-        <p class="footer-note">
-          Page content and transcripts are untrusted data. This console renders message text only; it does not
-          execute tool output.
-        </p>
       </section>
     </main>
+
+    <template id="org-item-template">
+      <div class="card org-item">
+        <div class="org-item-header">
+          <strong class="org-item-name"></strong>
+          <span class="org-item-plan"></span>
+          <span class="org-item-status"></span>
+        </div>
+        <p class="org-item-slug"></p>
+        <div class="org-item-quotas"></div>
+        <div class="actions" style="margin-top: 0.75rem">
+          <button class="secondary org-btn-members" type="button">Members</button>
+          <button class="secondary org-btn-usage" type="button">Usage</button>
+          <button class="secondary org-btn-billing" type="button">Billing</button>
+        </div>
+        <div class="org-item-members" style="margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; display: none;"></div>
+      </div>
+    </template>
+
+    <template id="workspace-item-template">
+      <div class="card workspace-item">
+        <div class="workspace-item-header">
+          <strong class="workspace-item-name"></strong>
+          <span class="workspace-item-role"></span>
+        </div>
+        <p class="workspace-item-url"></p>
+        <div class="actions" style="margin-top: 0.75rem">
+          <button class="secondary ws-btn-ide" type="button">IDE Access</button>
+          <button class="secondary ws-btn-sessions" type="button">IDE Sessions</button>
+        </div>
+        <div class="workspace-item-ide" style="margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; display: none;"></div>
+      </div>
+    </template>
+
+    <template id="audit-event-template">
+      <div class="audit-item">
+        <span class="audit-time"></span>
+        <span class="audit-action"></span>
+        <span class="audit-outcome"></span>
+        <span class="audit-actor"></span>
+        <span class="audit-detail"></span>
+      </div>
+    </template>
+
+    <template id="session-item-template">
+      <div class="session-item">
+        <span class="session-active"></span>
+        <span class="session-info"></span>
+        <button class="secondary session-revoke" type="button">Revoke</button>
+      </div>
+    </template>
   </body>
 </html>
