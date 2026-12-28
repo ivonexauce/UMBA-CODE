@@ -1,6 +1,9 @@
 # Windows core.autocrlf breaks byte-for-byte comparisons of generated files.
 * text=auto eol=lf
 
+# Treat the inherited site documentation as documentation, not application language.
+services/site/src/docs/content/** linguist-documentation
+
 packages/core/migration/**/snapshot.json linguist-generated
 packages/core/src/database/migration.gen.ts linguist-generated
 packages/core/src/models-dev/snapshot.txt linguist-generated
